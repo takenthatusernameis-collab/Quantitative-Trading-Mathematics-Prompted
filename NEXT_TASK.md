@@ -1,54 +1,49 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 444 (2026-11-28T10:06Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
+## AUTHORITATIVE STATUS — Cycle 445 (2026-11-28T13:26Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
 
-First-hand verified this session (not cited): `git fetch origin main` → exit 0;
-`git rev-list --left-right --count origin/main...HEAD` → `0  1` (origin/main still at `fcbb1aa`; HEAD
-one local docs-only commit ahead at `e7ae388` — Cycle 443 correction). **No maintainer commit landed
-— no workflow patch applied, no H202 source authorized.** Tree clean; `patches/0001-gates-workflow-contract-fix.patch`
-present (2965 B) and `git apply --check` → exit 0 (applies clean). Cited full-suite evidence from
-Cycle 443 stands (tree unchanged since): `pytest -q --ignore=tests/test_gates_workflow.py` →
-5029 passed / 51 skipped / 0 failed; `test_gates_workflow.py` 7 failed by design until the patch
-lands; ruff clean.
+### Environment note (material — read before trusting older handoffs)
+This session runs in a **fresh shallow single-commit clone**: `git rev-list --count HEAD` = 1,
+`HEAD` == `origin/main` == `c8c21ca` (empty message, author `kilo-autonomous`). The rich history
+and SHAs cited by prior handoffs (`fcbb1aa`, `e7ae388`, "1 local docs commit ahead") **do not exist
+here** — do not cite them as this environment's state. `pytest`/`ruff`/deps are **not installed**
+(only PyYAML present), so the full suite cannot be run without `pip install -r requirements.txt`.
 
-First-hand verification performed (justified over the loop-breaking "cite, don't re-measure" default
-because the prior docs carried a stale HEAD and only cited evidence — Rule 4 / "inspect, don't blindly
-repeat"):
-- `python -m pytest -q --ignore=tests/test_gates_workflow.py` → **5029 passed / 51 skipped / 0 failed** (7m52s).
-- `tests/test_gates_workflow.py` → **7 failed, by design**; the failures are exactly the contract
-  assertions the patch fixes (`scripts` in ruff targets, `scripts/**` path triggers, perf-regression
-  gate, editable install).
-- `python -m ruff check src tests run_*.py scripts` → clean; `ruff format --check` → 407 files formatted.
-- No `TODO|FIXME|XXX|HACK|BUG` in `src/`. **State materially unchanged: program closed, both items
-  blocked; only control-marker / handoff-doc commits accrued since Cycle 425.**
+### First-hand verified this session (bounded; justified because the tree is a fresh clone, not the handoff's tree)
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0`.
+  **No maintainer commit landed** (no workflow patch applied, no H202 source authorized).
+- `patches/0001-gates-workflow-contract-fix.patch` present (2965 B); `git apply --check` → exit 0 (applies clean).
+- `.github/workflows/gates.yml` is in the **unpatched** state (no `scripts/**` paths, no `pip install -e .`,
+  no `scripts` ruff target, no perf-regression gate) → all 7 `tests/test_gates_workflow.py` assertions fail by inspection.
+- The "agent cannot land workflow edits" constraint is **real and enforced in this environment**:
+  `.github/scripts/kilo-controller.sh:315` restores `.github/workflows` from origin/main and
+  `:332-333` excludes `.github/workflows/**` from staging. A committed workflow change cannot persist.
+- Prior-session full-suite evidence (cited, NOT re-measured here): `pytest -q --ignore=tests/test_gates_workflow.py`
+  → 5029 passed / 51 skipped / 0 failed; `test_gates_workflow.py` 7 failed by design; ruff clean.
 
 ## Unresolved (maintainer action required — unchanged)
-
 1. **Workflow contract patch** — `patches/0001-gates-workflow-contract-fix.patch` applies clean and
-   resolves all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/workflows/**`
-   controller-restored; repo token lacks `workflows` scope.
+   resolves all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: controller restores
+   `.github/workflows/**`; repo token lacks `workflows` scope.
    Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`
 2. **Paid/consensus source authorization for H202** — pending maintainer. Free-data frontier
    evidenced exhausted (Cycles 313/319; N-CEN multi-exhibit parser false premise).
 
 ## Approaches already failed — do NOT repeat
-
 - Re-running the full suite / fast invariants as the deliverable; appending "verified, nothing to do"
   blocks; adding guard tests; reconciling docs; churning handoff docs — make-work / control-marker commits.
 - Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe.
-- Editing `.github/workflows/**` in a commit — controller-restored; token lacks `workflows` scope.
-- Re-declaring SEC 13F / FINRA / FRED / CBOE / N-CEN "data-blocked" without a named-source probe
-  (all probed). Do NOT re-attempt the N-CEN "heavier multi-exhibit parser" (false premise; Cycle 319).
+- Editing `.github/workflows/**` in a commit — controller-restored; token lacks `workflows` scope (re-confirmed here).
+- Re-declaring SEC 13F / FINRA / FRED / CBOE / N-CEN "data-blocked" without a named-source probe (all probed).
 - Empty-message / control-marker-only commits — not project progress.
 
 ## Loop-breaking instruction (final)
-
 Do NOT repeat the "re-verify invariants + re-declare closure" cycle, and do NOT churn handoff docs.
-If no maintainer authorization has landed by the time the next agent runs, the correct action is a
-SHORT handoff that (a) states the program is closed, (b) cites prior full-suite evidence rather than
-re-measuring, and (c) **stops** — do not add guards, do not re-probe data sources, do not fabricate
-H202, do not re-run the suite on an unchanged tree, do not make an empty/control-marker commit. A
-single bounded `git fetch` to check for maintainer authorization is the only sanctioned verification.
+If no maintainer authorization has landed, the correct action is a SHORT handoff that (a) states the
+program is closed, (b) cites prior full-suite evidence rather than re-measuring, and (c) **stops** — do
+not add guards, do not re-probe data sources, do not fabricate H202, do not re-run the suite on an
+unchanged tree, do not make an empty/control-marker commit. A single bounded `git fetch` to check for
+maintainer authorization is the only sanctioned verification (done this session: 0 0).
 
 ## Next task (choose ONE, in priority order)
 
