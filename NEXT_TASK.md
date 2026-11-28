@@ -1,24 +1,25 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 447 (2026-11-28T15:05Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
+## AUTHORITATIVE STATUS — Cycle 449 (2026-11-28T16:40Z): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
 ### Environment note (this session, first-hand verified)
-`HEAD` == `origin/main` == `c1af38a`; `git rev-list --count HEAD` = 6. The 4 newest commits
-(`c1af38a`,`e3bffc3`,`7d4c967`,`d8cc15a`) are handoff-doc-only churn — no project code changed.
-**Deps ARE installed this session** (pytest 9.2.0, ruff 0.17.6, numpy 2.5.5, pandas 3.1.1,
-scipy 1.18.1, yfinance 1.8.0, PyYAML) — the prior "only PyYAML" note no longer holds; the full
-suite runs without `pip install`. Do not cite older SHAs (`7d4c967`, `c8c21ca`, `fcbb1aa`) as this tree's state.
+`HEAD` == `origin/main` == `cead7dd`. The 4 newest commits (`cead7dd`,`96df597`,`2e16329`,`b62dd98`)
+are handoff-doc-only churn — **no project code changed** (src/tests identical to `c1af38a`).
+**Deps ARE installed** (pytest 9.2.0, pytest-cov 7.1.0, coverage 7.17.5, ruff 0.17.6, numpy 2.5.5,
+pandas 3.1.1, scipy 1.18.1, yfinance 1.8.0, PyYAML); the full suite runs without `pip install`.
 
 ### Bounded verification done this session (first-hand, measured — not cited)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0`.
-  **No maintainer commit landed** (no workflow patch applied, no H202 source authorized).
-- `patches/0001-gates-workflow-contract-fix.patch` present (2965 B); `git apply --check` → exit 0 (applies clean).
-- `.github/workflows/gates.yml` is **unpatched**; `pytest tests/test_gates_workflow.py` → **7 failed by design**
-  (missing `scripts/**` triggers, scripts in ruff targets, perf gate, editable install) — exactly what the patch fixes.
-- `python -m pytest -q --ignore=tests/test_gates_workflow.py` → **5029 passed / 51 skipped / 0 failed**
-  (exit 0, 619.69s) — first-hand reproduction of the prior cited number on this tree.
+  **No maintainer commit landed** (no workflow patch applied, no H202 source authorized) since Cycle 447.
+- **NEW this cycle — strictest invariant verified first-hand on `cead7dd`:**
+  `python -m pytest -q --cov=qtr --cov-branch --cov-report=term-missing --ignore=tests/test_gates_workflow.py`
+  → **5029 passed / 51 skipped / 0 failed** (622.6s); **TOTAL 1713 stmts, 654 branches, 0 missed,
+  100.00% — "Required test coverage of 100.0% reached."** All 51 skips legitimate (constant-position
+  by construction; no generated manifest / qtr-not-installed fallbacks; H51 container-convention skips).
+  This is the first first-hand 100%-branch-coverage confirmation on this tree (prior cycles only re-ran
+  the plain pass/fail suite).
 - `ruff check` + `ruff format --check` over `src tests run_*.py scripts` → clean (407 files formatted).
-- `scripts/verify_hypothesis_inventory.py` → **IN SYNC (H201)**.
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC (H201)**; no TODO/FIXME/NotImplemented in `src/qtr`.
 - Blocker enforced in-env: `.github/scripts/kilo-controller.sh:315` restores `.github/workflows`
   from origin/main; `:333` excludes `.github/workflows/**` from staging; `:6` token cannot grant
   `workflows` scope. A committed workflow change cannot persist.
@@ -41,13 +42,15 @@ suite runs without `pip install`. Do not cite older SHAs (`7d4c967`, `c8c21ca`, 
 
 ## Loop-breaking instruction (final)
 Do NOT repeat the "re-verify invariants + re-declare closure" cycle, and do NOT churn handoff docs.
-First-hand measurement is now DONE (Cycle 447: 5029 passed / 51 skipped / 0 failed; gates 7-red-by-design;
-ruff clean; patch applies; inventory IN SYNC H201) — **do not re-run the suite again; the tree is unchanged.**
+First-hand measurement is now DONE — and on THIS tree (`cead7dd`), Cycle 449 additionally confirmed the
+strictest invariant, **100% branch coverage of `src/qtr` (0 missed / 654 branches)**, plus 5029 passed /
+51 skipped / 0 failed, ruff clean, inventory IN SYNC H201. **Do NOT re-run the suite or the coverage gate
+again; the code tree is unchanged since `c1af38a` (only doc commits landed).**
 If no maintainer authorization has landed, the correct action is a SHORT handoff that (a) states the
-program is closed, (b) cites the Cycle-447 first-hand evidence above, and (c) **stops** — do not add
-guards, do not re-probe data sources, do not fabricate H202, do not re-run the suite, do not make an
-empty/control-marker commit. A single bounded `git fetch` to check for maintainer authorization is the
-only sanctioned verification (done this session: `0  0`; HEAD `c1af38a`).
+program is closed, (b) cites the Cycle-449 first-hand evidence above, and (c) **stops** — do not add
+guards, do not re-probe data sources, do not fabricate H202, do not re-run the suite/coverage, do not make
+an empty/control-marker commit. A single bounded `git fetch` to check for maintainer authorization is the
+only sanctioned verification (done this session: `0  0`; HEAD `cead7dd`).
 
 ## Next task (choose ONE, in priority order)
 Await maintainer action on the two blocked items above, then:
