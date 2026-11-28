@@ -1,23 +1,27 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 446 (2026-11-28T14:30Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
+## AUTHORITATIVE STATUS — Cycle 447 (2026-11-28T15:05Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
 
 ### Environment note (this session, first-hand verified)
-Fresh clone; `git rev-list --count HEAD` = 4; `HEAD` == `origin/main` == `7d4c967`.
-`pytest`/`ruff`/deps are NOT installed (only PyYAML) — full suite cannot run without
-`pip install -r requirements.txt`. Do not cite older SHAs (`c8c21ca`, `fcbb1aa`, `e7ae388`) as this tree's state.
+`HEAD` == `origin/main` == `c1af38a`; `git rev-list --count HEAD` = 6. The 4 newest commits
+(`c1af38a`,`e3bffc3`,`7d4c967`,`d8cc15a`) are handoff-doc-only churn — no project code changed.
+**Deps ARE installed this session** (pytest 9.2.0, ruff 0.17.6, numpy 2.5.5, pandas 3.1.1,
+scipy 1.18.1, yfinance 1.8.0, PyYAML) — the prior "only PyYAML" note no longer holds; the full
+suite runs without `pip install`. Do not cite older SHAs (`7d4c967`, `c8c21ca`, `fcbb1aa`) as this tree's state.
 
-### Bounded verification done this session (the only sanctioned check)
+### Bounded verification done this session (first-hand, measured — not cited)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0`.
   **No maintainer commit landed** (no workflow patch applied, no H202 source authorized).
 - `patches/0001-gates-workflow-contract-fix.patch` present (2965 B); `git apply --check` → exit 0 (applies clean).
-- `.github/workflows/gates.yml` is **unpatched** (no `scripts/**`, no `pip install -e .`, no perf gate)
-  → all 7 `tests/test_gates_workflow.py` assertions fail by inspection.
+- `.github/workflows/gates.yml` is **unpatched**; `pytest tests/test_gates_workflow.py` → **7 failed by design**
+  (missing `scripts/**` triggers, scripts in ruff targets, perf gate, editable install) — exactly what the patch fixes.
+- `python -m pytest -q --ignore=tests/test_gates_workflow.py` → **5029 passed / 51 skipped / 0 failed**
+  (exit 0, 619.69s) — first-hand reproduction of the prior cited number on this tree.
+- `ruff check` + `ruff format --check` over `src tests run_*.py scripts` → clean (407 files formatted).
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC (H201)**.
 - Blocker enforced in-env: `.github/scripts/kilo-controller.sh:315` restores `.github/workflows`
   from origin/main; `:333` excludes `.github/workflows/**` from staging; `:6` token cannot grant
   `workflows` scope. A committed workflow change cannot persist.
-- Prior-session full-suite evidence (cited, NOT re-measured): `pytest -q --ignore=tests/test_gates_workflow.py`
-  → 5029 passed / 51 skipped / 0 failed; `test_gates_workflow.py` 7 failed by design; ruff clean.
 
 ## Unresolved (maintainer action required — unchanged)
 1. **Workflow contract patch** — `patches/0001-gates-workflow-contract-fix.patch` applies clean and
@@ -37,11 +41,13 @@ Fresh clone; `git rev-list --count HEAD` = 4; `HEAD` == `origin/main` == `7d4c96
 
 ## Loop-breaking instruction (final)
 Do NOT repeat the "re-verify invariants + re-declare closure" cycle, and do NOT churn handoff docs.
+First-hand measurement is now DONE (Cycle 447: 5029 passed / 51 skipped / 0 failed; gates 7-red-by-design;
+ruff clean; patch applies; inventory IN SYNC H201) — **do not re-run the suite again; the tree is unchanged.**
 If no maintainer authorization has landed, the correct action is a SHORT handoff that (a) states the
-program is closed, (b) cites prior full-suite evidence rather than re-measuring, and (c) **stops** —
-do not add guards, do not re-probe data sources, do not fabricate H202, do not re-run the suite on an
-unchanged tree, do not make an empty/control-marker commit. A single bounded `git fetch` to check for
-maintainer authorization is the only sanctioned verification (done this session: `0  0`).
+program is closed, (b) cites the Cycle-447 first-hand evidence above, and (c) **stops** — do not add
+guards, do not re-probe data sources, do not fabricate H202, do not re-run the suite, do not make an
+empty/control-marker commit. A single bounded `git fetch` to check for maintainer authorization is the
+only sanctioned verification (done this session: `0  0`; HEAD `c1af38a`).
 
 ## Next task (choose ONE, in priority order)
 Await maintainer action on the two blocked items above, then:
