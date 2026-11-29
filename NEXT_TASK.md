@@ -1,14 +1,17 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 463 (2026-11-29T01:25Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
+## AUTHORITATIVE STATUS — Cycle 467 (2026-11-29T03:11Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
 
-### Cycle 463 first-hand check (this session)
+### This session's first-hand check
 - `git fetch origin main` → exit 0 (network reachable); `git rev-list --left-right --count origin/main...HEAD` → `0  0`.
-  **No maintainer commit landed** (no workflow patch applied, no H202 source authorized). `HEAD` == `origin/main` == `eef50aa`, a docs/kilo-autonomous harness snapshot, not a maintainer commit.
+  **No maintainer commit landed** (no workflow patch applied, no H202 source authorized). `HEAD` == `origin/main` == `55febe1`.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0 (**applies clean, not applied** → blocker 1 valid).
 - `H202` absent from `HYPOTHESIS_SPEC.md` (count 0) → blocker 2 valid.
-- `git status --short` → empty; code unchanged. Cycle-449 green baseline still holds: `tests/test_verify_hypothesis_inventory.py` 28 passed; ruff clean; inventory IN SYNC H201.
-  Suite/coverage deliberately NOT re-run (code identical → make-work per AGENTS.md).
+- `git status --short` → empty; code unchanged.
+- `python -m ruff check src tests run_*.py scripts` → clean; `ruff format --check` → 407 files formatted.
+- `python -m pytest -q tests/test_verify_hypothesis_inventory.py -W error` → 28 passed; inventory IN SYNC H201.
+- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (all resolve once the workflow patch lands).
+- Suite/coverage deliberately NOT re-run (code identical → make-work per AGENTS.md).
 
 ### Unresolved (maintainer action required — unchanged)
 1. **Workflow contract patch** — `patches/0001-gates-workflow-contract-fix.patch` applies clean and resolves all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` after every session and excludes those paths from staging; the repo-scoped GitHub App token has no `workflows` scope.
