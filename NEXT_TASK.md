@@ -1,16 +1,17 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 482 (2026-11-29T10:16Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
+## AUTHORITATIVE STATUS — Cycle 482 (2026-11-29T12:14Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
 
-### This session's first-hand check (NEW evidence vs prior handoffs)
-- `git rev-parse HEAD` → `324c885fee683342ea3baf8e06f10f7572c1e514`; `git fetch origin main` → exit 0;
-  `git rev-list --left-right --count origin/main...HEAD` → `0  0`. **HEAD == origin/main == `324c885`.**
-  (Prior handoff's `c409bbc` was from Cycle 481; actual snapshot is `324c885` — no maintainer commit since.)
+### This session's first-hand check (fresh evidence)
+- `git rev-parse HEAD` → `75c848899b5d38d29bc09fda1fa09a05ccc040e9`; `git fetch origin main` → exit 0;
+  `git rev-list --left-right --count origin/main...HEAD` → `0  0`. **HEAD == origin/main — no maintainer commit since.**
+  (Prior handoff's `324c885` was a stale hash; the `0 0` sync conclusion holds.)
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0 (**applies clean, not applied** → blocker 1 valid).
 - `H202` absent from `HYPOTHESIS_SPEC.md` (count 0) → blocker 2 valid. `AGENTS.md` still records next unused H-ID = H202.
 - Deps installed (`pip install -r requirements.txt`, exit 0). `pytest tests/test_verify_hypothesis_inventory.py
   tests/test_runner_import_contract.py` → **344 passed**; `ruff check` clean; `ruff format --check` → 407 files already formatted;
   `scripts/verify_hypothesis_inventory.py` → IN SYNC H201 (exit 0), README range `H1–H201`.
+- `tests/test_gates_workflow.py` → **7 failed** (red on `origin/main` by design; fix is the maintainer-applied patch).
 - `git status --short` → empty; no source, gate, runner, or frozen artifact changed this session.
 
 ### Unresolved (maintainer action required — unchanged)
