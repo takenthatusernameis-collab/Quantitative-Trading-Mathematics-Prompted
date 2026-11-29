@@ -1,18 +1,18 @@
-# Handoff — Cycle 425 (2026-11-28T04:00Z)
+# Handoff — Cycle 488 (2026-11-29T20:09Z)
 
 Program CLOSED. Both items maintainer-blocked. No agent-executable work. Stopped per loop-breaking rule.
 
 ## What Changed
-- No code changes. Working tree clean (HEAD == origin/main).
+- No code changes. Working tree clean (HEAD `27b778a` == `origin/main`).
 
 ## Verification (single bounded check — re-confirmed this session)
 - `git fetch origin main` → exit 0 (network reachable)
 - `git rev-list --left-right --count origin/main...HEAD` → `0 0` (no maintainer commit landed; none ahead of or behind HEAD)
 - `git status --short` → empty
-
-## Prior Full-Suite Evidence (cited, NOT re-measured; tree unchanged since Cycle 332)
-- Cycle 332: `python -m pytest -q --ignore=tests/test_gates_workflow.py` → **5029 passed / 51 skipped / 0 failed**
-- `tests/test_gates_workflow.py` red by design (7 failed) until `patches/0001-gates-workflow-contract-fix.patch` lands
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean
+- `tests/test_gates_workflow.py` → 7 failed (all resolve once patch lands)
+- `tests/test_verify_hypothesis_inventory.py` + `tests/test_runner_import_contract.py` → 344 passed
+- `python -m ruff check src tests run_*.py scripts` → All checks passed
 
 ## Unresolved (maintainer action required — unchanged)
 1. **Workflow contract patch** — `patches/0001-gates-workflow-contract-fix.patch` applies cleanly; agent cannot land (`.github/workflows/**` controller-restored; token lacks `workflows` scope). Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`
