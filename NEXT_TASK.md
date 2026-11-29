@@ -1,6 +1,6 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 474 (2026-11-29T05:15Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
+## AUTHORITATIVE STATUS — Cycle 477 (2026-11-29T07:15Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
 
 ### This session's first-hand check (NEW evidence vs prior handoffs)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0`.
@@ -8,6 +8,7 @@
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0 (**applies clean, not applied** → blocker 1 valid).
 - `H202` absent from `HYPOTHESIS_SPEC.md` (count 0) → blocker 2 valid.
 - `tests/test_verify_hypothesis_inventory.py` 28 passed; `ruff check` clean; inventory IN SYNC H201.
+- `tests/test_runner_import_contract.py` 316 passed.
 - `git status --short` → empty; code unchanged.
 
 ### Unresolved (maintainer action required — unchanged)
