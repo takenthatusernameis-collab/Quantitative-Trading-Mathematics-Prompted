@@ -3,9 +3,9 @@
 ## AUTHORITATIVE STATUS — Cycle 482 (2026-11-29T10:16Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
 
 ### This session's first-hand check (NEW evidence vs prior handoffs)
-- `git rev-parse HEAD` → `449d364f84d66fa0cd5aaa0e64adb38a1b5c1de2`; `git fetch origin main` → exit 0;
-  `git rev-list --left-right --count origin/main...HEAD` → `0  0`. **HEAD == origin/main == `449d364f`.**
-  (Prior handoff's `c409bbc` was from Cycle 481; actual snapshot is `449d364f` — no maintainer commit since.)
+- `git rev-parse HEAD` → `324c885fee683342ea3baf8e06f10f7572c1e514`; `git fetch origin main` → exit 0;
+  `git rev-list --left-right --count origin/main...HEAD` → `0  0`. **HEAD == origin/main == `324c885`.**
+  (Prior handoff's `c409bbc` was from Cycle 481; actual snapshot is `324c885` — no maintainer commit since.)
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0 (**applies clean, not applied** → blocker 1 valid).
 - `H202` absent from `HYPOTHESIS_SPEC.md` (count 0) → blocker 2 valid. `AGENTS.md` still records next unused H-ID = H202.
 - Deps installed (`pip install -r requirements.txt`, exit 0). `pytest tests/test_verify_hypothesis_inventory.py
