@@ -1,4 +1,4 @@
-# Handoff — Next Agent (Cycle 477, 2026-11-29T07:15Z)
+# Handoff — Next Agent (Cycle 477, 2026-11-29T07:20Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work. Stopped per loop-breaking rule.
@@ -9,16 +9,14 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work. Stopped
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **applies clean** (blocker 1 still valid).
 - `H202` absent from `HYPOTHESIS_SPEC.md` (max H-ID = 201) → blocker 2 still valid.
 - Code unchanged; baseline green: `tests/test_verify_hypothesis_inventory.py` 28 passed; `tests/test_runner_import_contract.py` 316 passed; ruff check/format clean; inventory IN SYNC H201.
-- `python -m ruff check src tests run_*.py scripts` → All checks passed.
-- `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 
 ## What Was Verified (first-hand, this session)
 - Network reachable, `git fetch` successful.
 - `origin/main` == `HEAD` == `965d404` (no maintainer commit).
-- Patch still applies clean; `scripts/verify_gates_workflow_patch.py` confirms resolves all 7 violations.
+- Patch still applies clean.
 - `tests/test_gates_workflow.py` → 7 failed (all resolve once patch lands).
 - H202 still absent from hypothesis spec.
-- Code unchanged; Cycle-468 green baseline holds (inventory test 28/28 passed; ruff clean; 407 files formatted).
+- Code unchanged; green baseline holds.
 
 ## Unresolved (maintainer action required — unchanged)
 1. **Workflow contract patch** — `patches/0001-gates-workflow-contract-fix.patch` applies clean, resolves all 7 `test_gates_workflow.py` assertions. Agent cannot land (controller restores `.github/workflows/**`; token lacks `workflows` scope).
