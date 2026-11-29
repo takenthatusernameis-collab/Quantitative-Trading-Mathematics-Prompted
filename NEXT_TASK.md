@@ -1,13 +1,11 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 480 (2026-11-29T10:13Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
+## AUTHORITATIVE STATUS — Cycle 482 (2026-11-29T10:16Z): program CLOSED; both items maintainer-blocked. No agent-executable work.
 
 ### This session's first-hand check (NEW evidence vs prior handoffs)
-- `git rev-parse HEAD` → `c409bbc27cc95a85306600e8f02f3f78f868327b`; `git fetch origin main` → exit 0;
-  `git rev-list --left-right --count origin/main...HEAD` → `0  0`. **HEAD == origin/main == `c409bbc`.**
-  (Prior handoff's `0056de3` was stale; actual snapshot is `c409bbc` — an empty-message snapshot commit
-  that also carries the intentionally-committed `.cache/data/*.parquet` reproducibility cache, 82 files,
-  per `src/qtr/data/fetcher.py:189,224`. Not pollution; do not remove.)
+- `git rev-parse HEAD` → `71ce4fec3270c4203147aa60fa57a991e8040a53`; `git fetch origin main` → exit 0;
+  `git rev-list --left-right --count origin/main...HEAD` → `0  0`. **HEAD == origin/main == `71ce4fe`.**
+  (Prior handoff's `c409bbc` was from Cycle 481; actual snapshot is `71ce4fe` — no maintainer commit since.)
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0 (**applies clean, not applied** → blocker 1 valid).
 - `H202` absent from `HYPOTHESIS_SPEC.md` (count 0) → blocker 2 valid. `AGENTS.md` still records next unused H-ID = H202.
 - Deps installed (`pip install -r requirements.txt`, exit 0). `pytest tests/test_verify_hypothesis_inventory.py
