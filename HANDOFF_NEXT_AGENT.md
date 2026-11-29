@@ -1,4 +1,4 @@
-# Handoff — Next Agent (Cycle 461, 2026-11-29T00:15Z)
+# Handoff — Next Agent (Cycle 462, 2026-11-29T00:21Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work. Stopped per loop-breaking rule.
@@ -14,7 +14,7 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work. Stopped
 - `origin/main` == `HEAD` == `eef50aa` (no maintainer commit).
 - Patch still applies clean.
 - H202 still absent from hypothesis spec.
-- Code unchanged; Cycle-449 green baseline holds: 5029 passed / 51 skipped / 0 failed; 100% branch coverage; ruff clean; inventory IN SYNC H201.
+- Code unchanged; Cycle-449 green baseline holds: `tests/test_verify_hypothesis_inventory.py` 28 passed; ruff clean; inventory IN SYNC H201.
 
 ## Unresolved (maintainer action required — unchanged)
 1. **Workflow contract patch** — `patches/0001-gates-workflow-contract-fix.patch` applies clean, resolves all 7 `test_gates_workflow.py` assertions. Agent cannot land (controller restores `.github/workflows/**`; token lacks `workflows` scope).
