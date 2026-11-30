@@ -1,12 +1,18 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 496 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 499 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 496 first-hand verification (this session, fresh evidence)
-- **Git:** `git fetch origin main` → HEAD == origin/main == `76bde7b`, `git rev-list --left-right
-  --count origin/main...HEAD` → `0  0`, `git status` clean. The Cycle-494 doc commit is now on
-  origin (Cycle 495 had recorded HEAD `4c9d337` as 1 ahead of `4e975c4`; that is resolved). **No new
-  maintainer commits → neither blocked item is authorized.**
+### Cycle 499 first-hand verification (this session, fresh evidence)
+- **Git:** `git fetch origin main` → HEAD == origin/main == `2073c2f`, `git rev-list --left-right
+  --count origin/main...HEAD` → `0  0`, `git status` clean. **Correction:** prior docs (Cycles
+  496/498) recorded HEAD `76bde7b`; that is now stale — the prior session's own handoff commits
+  (`92df596` NEXT_TASK, `0174978`/`2073c2f` HANDOFF_*) advanced HEAD to `2073c2f`. All recent
+  commits are authored by `kilo-autonomous` (handoff/control-marker only). **No new maintainer
+  commits → neither blocked item is authorized.**
+- **Cheap deterministic checks (dependency-free, not the full-suite-as-deliverable):**
+  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md
+  max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` →
+  applies clean. Full lint/format/pytest evidence is unchanged from Cycles 494/496/498 (see below).
 - **Cheap deterministic checks (not the full-suite-as-deliverable):** deps import OK
   (numpy/pandas/scipy/sklearn/pyarrow/yfinance); `python scripts/verify_hypothesis_inventory.py` →
   IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `ruff check src tests
@@ -57,8 +63,8 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization. Performed this session (2026-11-30, Cycle 496): `git rev-list --left-right --count
-origin/main...HEAD` → `0  0`, `git status` clean, HEAD == origin/main == `76bde7b`; **no new maintainer
+authorization. Performed this session (2026-11-30, Cycle 499): `git rev-list --left-right --count
+origin/main...HEAD` → `0  0`, `git status` clean, HEAD == origin/main == `2073c2f`; **no new maintainer
 commits**, no authorization signal. Program remains closed; both items still maintainer-blocked.
 **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
 
