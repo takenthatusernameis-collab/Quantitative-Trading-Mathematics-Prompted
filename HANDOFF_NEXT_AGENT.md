@@ -1,16 +1,16 @@
-# Handoff — Next Agent (Cycle 490, 2026-11-30)
+# Handoff — Next Agent (Cycle 491, 2026-11-30)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 
 ## What Changed
-- No code changes. Working tree clean; HEAD `a83fdba` == `origin/main` (fully in sync; `0  0`), **no local commits ahead**.
+- No code changes. Working tree clean; HEAD `bae350b` == `origin/main` (fully in sync; `0  0`), **no local commits ahead**.
 - `tests/test_gates_workflow.py` → **7 failed** (the only red file; by design). `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED**: `patches/0001-gates-workflow-contract-fix.patch` resolves all 7 violations on a throwaway copy; worktree untouched.
 - `H202` absent from `HYPOTHESIS_SPEC.md` (max executed H-ID = H201) → blocker 2 still valid.
 - Baseline green: ruff check/format clean (407 files); no TODO/FIXME/HACK in `src/`; inventory IN SYNC H201.
 
 ## What Was Verified (first-hand, this session)
-- `git rev-parse HEAD` → `a83fdba`; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (in sync, no local commits ahead).
+- `git rev-parse HEAD` → `bae350b`; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (in sync, no local commits ahead).
 - `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (baseline, live gates.yml).
 - `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; applies to throwaway copy).
 - `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted.
