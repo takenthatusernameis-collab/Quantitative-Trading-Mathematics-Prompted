@@ -59,7 +59,9 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization (Cycle 495: HEAD `4c9d337` 1 ahead of `origin/main` `4e975c4`; no new maintainer commits).
+authorization. Performed this session (2026-11-30): `git rev-list --left-right --count origin/main...HEAD`
+→ `0  0`, `git status` clean, HEAD == origin/main == `9a836d6`; **no new maintainer commits**, no
+authorization signal. Program remains closed; both items still maintainer-blocked.
 **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
 
 (End)
