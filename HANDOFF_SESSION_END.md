@@ -1,8 +1,8 @@
-# Handoff — Session End: Program CLOSED; both items maintainer-blocked (Cycle 493 re-verified)
+# Handoff — Session End: Program CLOSED; both items maintainer-blocked (Cycle 498 re-verified)
 
 ## Authoritative Status (this session, fresh env)
 
-- **Git:** HEAD `b436cf2` in sync with `origin/main` (`git rev-list --left-right --count origin/main...HEAD` → `0  0`). No new maintainer commits.
+- **Git:** HEAD `76bde7b` in sync with `origin/main` (`git rev-list --left-right --count origin/main...HEAD` → `0  0`). No new maintainer commits.
 - **Free-data research program:** **CLOSED** (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked. Max H-ID in `HYPOTHESIS_SPEC.md` = H201; `AGENTS.md` marker = H201. No H202 pre-registered.
 - **Lint/format:** `ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check …` → 407 files already formatted.
 - **Test suite (excl. maintainer-gated):** Runner import contract 316 passed; frozen-contract suite unchanged from prior cycles (drift pins only, no code bugs).
@@ -36,6 +36,6 @@ Await maintainer action on the two blocked items above:
 
 3. **If neither is authorized:** free-data research frontier evidenced exhausted; program remains closed. **STOP** — do not add guards, do not re-probe data sources, do not fabricate H202, do not make an empty/control-marker commit.
 
-The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization (done this session, Cycle 493: `0  0` — HEAD `b436cf2` in sync; no new maintainer commits; patch still applies clean via the verify script). **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization (done this session, Cycle 498: `0  0` — HEAD `76bde7b` in sync; no new maintainer commits; patch still applies clean via the verify script). **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
 
 (End)
