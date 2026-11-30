@@ -1,17 +1,12 @@
-# Handoff — Next Agent (Cycle 498, 2026-11-30T05:56Z)
+# Handoff — Next Agent (Cycle 500, 2026-11-30T10:12Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 
 ## Verification Performed This Session
-- `git fetch origin main` → HEAD == origin/main == `76bde7b`, `git rev-list --left-right --count origin/main...HEAD` → `0 0`, `git status` clean.
+- `git fetch origin main` → HEAD == origin/main == `1944aa65`, `git rev-list --left-right --count origin/main...HEAD` → `0 0`, `git status` clean.
 - **No new maintainer commits** — neither blocked item is authorized.
-- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
-- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
-- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (only red file, by design; patch resolves all).
-- `ruff check src tests run_*.py scripts` → All checks passed.
-- `ruff format --check src tests run_*.py scripts` → 407 files already formatted.
-- `python -m pytest -q tests/test_runner_import_contract.py tests/test_verify_hypothesis_inventory.py` → 344 passed.
+- Patch still applies: `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean (unchanged tree, per Cycle 498).
 
 ## Unresolved (maintainer action required)
 1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `test_gates_workflow.py` assertions. Agent cannot land (controller restores `.github/workflows/**`; token lacks `workflows` scope). Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
