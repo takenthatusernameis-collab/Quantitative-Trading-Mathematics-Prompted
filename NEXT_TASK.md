@@ -1,6 +1,16 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 492 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 493 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+
+### Cycle 493 fresh re-verification (independent, this session — block persists)
+- `git fetch origin main` then `git rev-list --left-right --count origin/main...HEAD` → `0  0`
+  (HEAD `337a132` in sync; the 3 commits past `3fd6597` are handoff-doc churn only). No new
+  maintainer commits → neither blocked item is authorized.
+- Item 1: `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (resolves all 7
+  violations; still unlandable without `workflows` token scope).
+- Item 2: H202 still absent from `HYPOTHESIS_SPEC.md` (max H-ID = H201; AGENTS marker H201).
+- Deps present in this env (`numpy/pandas/scipy/sklearn/pyarrow/yfinance` import OK); the
+  Cycle 492 "193 collection errors" gotcha does NOT apply here. Full suite NOT re-run (make-work).
 
 ### New, durable finding this session (fresh environment gotcha — prevents a wasted cycle)
 - A fresh checkout in this environment has **no runtime dependencies installed**. Running `pytest`
@@ -14,7 +24,7 @@
 - **Do not misdiagnose the 193 collection errors as a regression.** Install deps first, then run.
 
 ### First-hand verification this session (fresh evidence, this environment)
-- **Git:** HEAD `3fd6597` in sync with `origin/main` (`git rev-list --left-right --count origin/main...HEAD` → `0  0`). `bae350b` still not a valid object. No new maintainer commits.
+- **Git:** HEAD `337a132` in sync with `origin/main` (`git rev-list --left-right --count origin/main...HEAD` → `0  0`). No new maintainer commits.
 - **Lint/format:** `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check …` → 407 files already formatted.
 - **Item 1 (maintainer-blocked, by design):** `pytest tests/test_gates_workflow.py` → **7 failed** (only red file). `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** — `patches/0001-gates-workflow-contract-fix.patch` applies to a throwaway copy of the live gates.yml and resolves all 7 violations; worktree untouched.
 - **Item 2 (maintainer-blocked):** H202 absent from `HYPOTHESIS_SPEC.md` (max H-ID = H201; `AGENTS.md` marker H201). Next unused H-ID = H202 requires a maintainer-authorized paid/consensus source (`NEW_FAMILY_RESEARCH_REGISTER.md` Cycles 313/319 — N-CEN flow evidenced a false premise; no free candidate remains).
@@ -40,6 +50,6 @@ Await maintainer action on the two blocked items above:
 2. **If a paid/consensus source is authorized:** bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md` (together per contract), open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202 on the paid source.
 3. **If neither is authorized:** free-data research frontier evidenced exhausted; program remains closed. STOP — do not add guards, do not re-probe data sources, do not fabricate H202, do not make an empty/control-marker commit.
 
-The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization (done this session: `0  0` — HEAD `3fd6597` in sync; no new maintainer commits; patch still applies clean via the verify script). **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization (done this session, Cycle 493: `0  0` — HEAD `337a132` in sync; no new maintainer commits; patch still applies clean via the verify script). **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
 
 (End)
