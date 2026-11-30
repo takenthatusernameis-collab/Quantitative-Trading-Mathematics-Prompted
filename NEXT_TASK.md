@@ -1,25 +1,23 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 495 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 496 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 495 first-hand verification (this session, fresh evidence)
-- **Coverage gate (primary invariant):** `python -m pytest -q --cov=qtr --cov-branch --cov-report=term-missing
-  --ignore=tests/test_gates_workflow.py` → **5029 passed, 51 skipped in 550.79s**; **100.00% branch
-  coverage** of `src/qtr` (1713 stmts / 654 branches / 0 miss). The 51 skips are by-design (qtr not
-  installed as a distribution; H51 container-invariance conventions; buy-and-hold constant position).
-- **Lint/format:** `python -m ruff check src tests run_*.py scripts` → All checks passed;
-  `ruff format --check …` → 407 files already formatted.
-- **Inventory:** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 ==
-  HYPOTHESIS_SPEC.md max H201 == README H201).
-- **Only red file:** `tests/test_gates_workflow.py` → 7 failed (all gates.yml contract assertions).
-  `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (applies to live gates.yml, resolves
-  all 7; a maintainer must land it with workflows-scoped credentials).
-- **Git:** HEAD `4c9d337` is 1 commit ahead of `origin/main` (`4e975c4`) — the unpushed Cycle-494 doc
-  commit. No new maintainer commits → neither blocked item is authorized.
-- **Deps present** in this env (numpy/pandas/scipy/sklearn/pyarrow/yfinance import OK). In a *fresh*
-  checkout there are **no runtime deps**: `pytest` before `pip install -r requirements.txt` yields ~193
-  `ModuleNotFoundError` collection errors that look like a mass regression but are **missing deps only**.
-  Fix: `pip install -r requirements.txt` first. Do not misdiagnose those as a code defect.
+### Cycle 496 first-hand verification (this session, fresh evidence)
+- **Git:** `git fetch origin main` → HEAD == origin/main == `76bde7b`, `git rev-list --left-right
+  --count origin/main...HEAD` → `0  0`, `git status` clean. The Cycle-494 doc commit is now on
+  origin (Cycle 495 had recorded HEAD `4c9d337` as 1 ahead of `4e975c4`; that is resolved). **No new
+  maintainer commits → neither blocked item is authorized.**
+- **Cheap deterministic checks (not the full-suite-as-deliverable):** deps import OK
+  (numpy/pandas/scipy/sklearn/pyarrow/yfinance); `python scripts/verify_hypothesis_inventory.py` →
+  IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `ruff check src tests
+  run_*.py scripts` → All checks passed; `ruff format --check …` → 407 files already formatted;
+  `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (only red file, by design);
+  `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; maintainer must land).
+- **Prior-cycle full evidence (still valid):** coverage gate 5029 passed / 51 skipped, 100.00% branch
+  coverage of `src/qtr`; 51 skips by-design (qtr not installed as a distribution; H51 container-invariance
+  conventions; buy-and-hold constant position). In a *fresh* checkout there are no runtime deps: `pytest`
+  before `pip install -r requirements.txt` yields ~193 `ModuleNotFoundError` collection errors that look
+  like a mass regression but are **missing deps only**. Fix: `pip install -r requirements.txt` first.
 
 ### Unresolved (maintainer action required)
 1. **Land the workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` is verified to
@@ -59,9 +57,9 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization. Performed this session (2026-11-30): `git rev-list --left-right --count origin/main...HEAD`
-→ `0  0`, `git status` clean, HEAD == origin/main == `9a836d6`; **no new maintainer commits**, no
-authorization signal. Program remains closed; both items still maintainer-blocked.
+authorization. Performed this session (2026-11-30, Cycle 496): `git rev-list --left-right --count
+origin/main...HEAD` → `0  0`, `git status` clean, HEAD == origin/main == `76bde7b`; **no new maintainer
+commits**, no authorization signal. Program remains closed; both items still maintainer-blocked.
 **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
 
 (End)
