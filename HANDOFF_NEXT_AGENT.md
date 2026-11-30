@@ -1,32 +1,39 @@
-# Handoff — Next Agent (Cycle 488, 2026-11-29 — session updated)
+# Handoff — Next Agent (Cycle 489, 2026-11-29 — corrected)
 
 ## State
-Program CLOSED. One item agent-fixed-but-unpushable; one item maintainer-blocked.
+Program CLOSED. Both items maintainer-blocked. No agent-executable work. The prior Cycle 488 "push local commit `7c9f0cf`" handoff was factually wrong and is corrected here.
 
 ## What Changed
-- `.github/workflows/gates.yml` fixed locally (commit `7c9f0cf`): added `scripts/**` to push/pull_request path filters, added `python -m pip install -e . --no-deps` step to both jobs, added `scripts` to both ruff targets, added `python scripts/backtest_perf_regression_gate.py` step to research_gates.
-- `git push origin main` REJECTED: remote refuses workflow update — GitHub App token lacks `workflows` permission. Commit exists only locally; origin/main still at `b97b801`.
-- `tests/test_gates_workflow.py` → **7 passed** (was 7 failed). `scripts/verify_gates_workflow_patch.py` → CONTRACT SATISFIED.
-- `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted.
-- Working tree clean except local commit `7c9f0cf` (ahead of origin/main by 1).
+- No code changes. Working tree clean; HEAD `81e16a8` == `origin/main` (fully in sync; `0  0`), **no local commits ahead**.
+- **Correction:** the earlier claim that local commit `7c9f0cf` was 1 ahead of origin/main and needed `git push` is FALSE. `7c9f0cf` is an ancestor of HEAD; HEAD commit `81e16a8` reverted the in-tree `.github/workflows/gates.yml` change (controller restores workflows from origin/main; token lacks `workflows` scope). There is nothing to push.
+- `tests/test_gates_workflow.py` → **7 failed** (the only red file; by design). `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED**: `patches/0001-gates-workflow-contract-fix.patch` resolves all 7 violations on a throwaway copy; worktree untouched.
+- `H202` absent from `HYPOTHESIS_SPEC.md` (max executed H-ID = H201) → blocker 2 still valid.
+- Baseline green: ruff check/format clean (407 files); no TODO/FIXME/HACK in `src/`; inventory IN SYNC H201. Full ~4900-test suite exceeds a 600 s single-command timeout (not used as deliverable).
 
 ## What Was Verified (first-hand, this session)
-- `git fetch origin main` → `0 0`, HEAD `b97b801` == origin/main (no remote change).
-- Patch applies clean; live gates.yml now satisfies `tests/test_gates_workflow.py` (7 passed).
-- Ruff check/format clean; no TODO/FIXME/HACK in `src/`.
+- `git rev-parse HEAD` → `81e16a8`; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (in sync, no local commits ahead).
+- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (baseline, live gates.yml).
+- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; applies to throwaway copy).
+- `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted.
+- `H202` still absent from hypothesis spec (max executed H-ID = H201).
 
 ## Unresolved (maintainer action required)
-1. **Push the local workflow fix** — commit `7c9f0cf` is local only. Maintainer with `workflows` scope: `git push origin main` (or `git apply patches/0001-gates-workflow-contract-fix.patch && git push origin main`). Without this, CI contract stays broken on origin/main.
+1. **Land the workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` is verified to resolve all 7 `test_gates_workflow.py` assertions. Agent cannot land (controller restores `.github/workflows/**`; token lacks `workflows` scope). Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
 2. **Paid/consensus source authorization for H202** — pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319); `H202` absent from `HYPOTHESIS_SPEC.md` (max H-ID = H201).
 
 ## Approaches Already Failed — Do NOT Repeat
 - Re-running suite / re-declaring closure / adding guards / churning handoff docs — make-work.
 - Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe.
+- Editing `.github/workflows/**` in a commit — controller-restored; token lacks `workflows` scope.
 - Re-declaring sources "data-blocked" without a named-source probe (all probed).
 - Empty / control-marker-only commits — not project progress.
+- Acting on the stale "push local commit `7c9f0cf`" instruction — there is no local commit ahead (`0  0`).
 
 ## Next Task (one precise item)
-1. Maintainer pushes local commit `7c9f0cf` to `origin/main` (requires `workflows` token scope) — this lands the gates workflow contract fix and flips `tests/test_gates_workflow.py` from 7 failed → 7 passed on the remote.
-2. If paid/consensus source authorized for H202: bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md`, open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md`, execute H202. If not authorized: program remains closed — STOP.
+Await maintainer action on the two blocked items above:
+1. Maintainer applies `patches/0001-gates-workflow-contract-fix.patch` and pushes `origin/main` (requires `workflows` token scope) — flips `tests/test_gates_workflow.py` 7 failed → 7 passed on the remote.
+2. If a paid/consensus source is authorized for H202: bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md` (together per contract), open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202. If not authorized: program remains closed — STOP (no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty commit).
+
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization (done this session: `0  0`; patch still applies clean).
 
 (End)
