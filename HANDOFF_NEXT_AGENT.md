@@ -1,4 +1,4 @@
-# Handoff — Next Agent (Cycle 502, 2026-11-30T12:13Z)
+# Handoff — Next Agent (Cycle 503, 2026-11-30T12:15Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
