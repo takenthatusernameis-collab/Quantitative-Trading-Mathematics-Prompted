@@ -1,16 +1,18 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 493 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 494 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 493 fresh re-verification (independent, this session — block persists)
+### Cycle 494 fresh re-verification (independent, this session — block persists)
 - `git fetch origin main` then `git rev-list --left-right --count origin/main...HEAD` → `0  0`
-  (HEAD `337a132` in sync; the 3 commits past `3fd6597` are handoff-doc churn only). No new
-  maintainer commits → neither blocked item is authorized.
-- Item 1: `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (resolves all 7
-  violations; still unlandable without `workflows` token scope).
-- Item 2: H202 still absent from `HYPOTHESIS_SPEC.md` (max H-ID = H201; AGENTS marker H201).
+  (HEAD `4e975c4` in sync with `origin/main`; the only commits past the Cycle-493 handoff `b436cf2`
+  are an empty-message commit + a `HANDOFF_SESSION_END.md` edit — handoff-doc churn, no source change).
+  No new maintainer commits → neither blocked item is authorized.
+- First-hand this session: `ruff check` + `ruff format --check` clean (407 files); only red test file is
+  `tests/test_gates_workflow.py` (7 failed, the known maintainer-blocked item); `src/qtr` has **0**
+  TODO/FIXME/XXX/HACK markers; `scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201).
 - Deps present in this env (`numpy/pandas/scipy/sklearn/pyarrow/yfinance` import OK); the
-  Cycle 492 "193 collection errors" gotcha does NOT apply here. Full suite NOT re-run (make-work).
+  Cycle 492 "193 collection errors" gotcha does NOT apply here. Full suite NOT re-run (make-work;
+  no source changed this session, so the documented 5029-passed/51-skipped baseline is preserved).
 
 ### New, durable finding this session (fresh environment gotcha — prevents a wasted cycle)
 - A fresh checkout in this environment has **no runtime dependencies installed**. Running `pytest`
@@ -50,6 +52,6 @@ Await maintainer action on the two blocked items above:
 2. **If a paid/consensus source is authorized:** bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md` (together per contract), open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202 on the paid source.
 3. **If neither is authorized:** free-data research frontier evidenced exhausted; program remains closed. STOP — do not add guards, do not re-probe data sources, do not fabricate H202, do not make an empty/control-marker commit.
 
-The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization (done this session, Cycle 493: `0  0` — HEAD `337a132` in sync; no new maintainer commits; patch still applies clean via the verify script). **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization (done this session, Cycle 494: `0  0` — HEAD `4e975c4` in sync; no new maintainer commits). **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
 
 (End)
