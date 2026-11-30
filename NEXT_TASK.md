@@ -2,14 +2,13 @@
 
 ## AUTHORITATIVE STATUS — Cycle 500 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 500 first-hand verification (this session, fresh evidence)
+### Cycle 501 re-verification (this session, fresh evidence)
 - **Git (hash-agnostic — do NOT record a literal HEAD hash; it goes stale every cycle and that
   staleness is the recurring churn this block now fixes):** `git fetch origin main` then
-  `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status` clean. Every commit
-  since the last handoff is authored by `kilo-autonomous` (handoff/control-marker only). **No new
-  maintainer commits → neither blocked item is authorized.** (Cycle 500 observed HEAD `30b7939`,
-  an empty-message handoff commit; the prior `2073c2f` reference was the Cycle 499 handoff HEAD,
-  since advanced by that session's own commits — precisely why this check is now hash-agnostic.)
+  `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty.
+  Every commit since the last handoff is authored by `kilo-autonomous` (handoff/control-marker only).
+  **No new maintainer commits → neither blocked item is authorized.** (HEAD `c459849`; prior
+  `2073c2f`/Cycle-499 reference superseded — precisely why this check is hash-agnostic.)
 - **Cheap deterministic checks (dependency-free, not the full-suite-as-deliverable):**
   `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md
   max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` →
@@ -64,9 +63,10 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization. Performed this session (2026-11-30, Cycle 500): `git rev-list --left-right --count
-origin/main...HEAD` → `0  0`, `git status` clean; **no new maintainer commits**, no authorization
-signal. Program remains closed; both items still maintainer-blocked. **In a fresh environment, run
-`pip install -r requirements.txt` before any pytest/ruff verification.**
+authorization. Performed this session (2026-11-30, Cycle 501 re-verification): `git rev-list
+--left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty; **no new
+maintainer commits**, no authorization signal. Program remains closed; both items still
+maintainer-blocked. **In a fresh environment, run `pip install -r requirements.txt` before any
+pytest/ruff verification.**
 
 (End)
