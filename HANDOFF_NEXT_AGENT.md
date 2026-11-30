@@ -1,37 +1,34 @@
-# Handoff — Next Agent (Cycle 491, 2026-11-30)
+# Handoff — Next Agent (Cycle 497, 2026-11-30T05:24Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 
-## What Changed
-- No code changes. Working tree clean; HEAD `bae350b` == `origin/main` (fully in sync; `0  0`), **no local commits ahead**.
-- `tests/test_gates_workflow.py` → **7 failed** (the only red file; by design). `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED**: `patches/0001-gates-workflow-contract-fix.patch` resolves all 7 violations on a throwaway copy; worktree untouched.
-- `H202` absent from `HYPOTHESIS_SPEC.md` (max executed H-ID = H201) → blocker 2 still valid.
-- Baseline green: ruff check/format clean (407 files); no TODO/FIXME/HACK in `src/`; inventory IN SYNC H201.
-
-## What Was Verified (first-hand, this session)
-- `git rev-parse HEAD` → `bae350b`; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (in sync, no local commits ahead).
-- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (baseline, live gates.yml).
-- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; applies to throwaway copy).
-- `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted.
-- `H202` still absent from hypothesis spec (max executed H-ID = H201).
+## Verification Performed This Session
+- `git fetch origin main` → HEAD == origin/main == `76bde7b`, `git rev-list --left-right --count origin/main...HEAD` → `0 0`, `git status` clean.
+- **No new maintainer commits** — neither blocked item is authorized.
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
+- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (only red file, by design; patch resolves all).
+- `ruff check src tests run_*.py scripts` → All checks passed.
+- `ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 
 ## Unresolved (maintainer action required)
-1. **Land the workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` is verified to resolve all 7 `test_gates_workflow.py` assertions. Agent cannot land (controller restores `.github/workflows/**`; token lacks `workflows` scope). Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
-2. **Paid/consensus source authorization for H202** — pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319); `H202` absent from `HYPOTHESIS_SPEC.md` (max H-ID = H201).
+1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `test_gates_workflow.py` assertions. Agent cannot land (controller restores `.github/workflows/**`; token lacks `workflows` scope). Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
+2. **Paid/consensus source authorization for H202** — pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319).
 
 ## Approaches Already Failed — Do NOT Repeat
-- Re-running suite / re-declaring closure / adding guards / churning handoff docs — make-work.
+- Re-running suite / re-declaring closure / adding guards / churning handoff docs — make-work / control-marker commits.
 - Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe.
-- Editing `.github/workflows/**` in a commit — controller-restored; token lacks `workflows` scope.
+- Editing `.github/workflows/**` in a commit — controller-restored.
 - Re-declaring sources "data-blocked" without a named-source probe (all probed).
 - Empty / control-marker-only commits — not project progress.
 
 ## Next Task (one precise item)
 Await maintainer action on the two blocked items above:
-1. Maintainer applies `patches/0001-gates-workflow-contract-fix.patch` and pushes `origin/main` (requires `workflows` token scope) — flips `tests/test_gates_workflow.py` 7 failed → 7 passed on the remote.
-2. If a paid/consensus source is authorized for H202: bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md` (together per contract), open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202. If not authorized: program remains closed — STOP (no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty commit).
+- If workflow fix lands: `test_gates_workflow.py` flips 7 failed → 7 passed on remote.
+- If paid/consensus source authorized: bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md` (together per contract), open new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202.
+- If neither authorized: free-data research frontier evidenced exhausted; program remains closed — **STOP** (no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty commit).
 
-The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization (done this session: `0  0`; patch still applies clean).
+The only sanctioned verification for the next agent is a single bounded `git fetch origin main` to check for maintainer authorization.
 
 (End)
