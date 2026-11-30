@@ -1,12 +1,12 @@
-# Handoff — Next Agent (Cycle 500, 2026-11-30T10:12Z)
+# Handoff — Next Agent (Cycle 501, 2026-11-30T10:16Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 
 ## Verification Performed This Session
-- `git fetch origin main` → HEAD == origin/main == `1944aa65`, `git rev-list --left-right --count origin/main...HEAD` → `0 0`, `git status` clean.
+- `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0 0`, `git status --porcelain` empty.
 - **No new maintainer commits** — neither blocked item is authorized.
-- Patch still applies: `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean (unchanged tree, per Cycle 498).
+- Patch still applies: `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean (unchanged tree).
 
 ## Unresolved (maintainer action required)
 1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `test_gates_workflow.py` assertions. Agent cannot land (controller restores `.github/workflows/**`; token lacks `workflows` scope). Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
