@@ -2,7 +2,7 @@
 
 ## AUTHORITATIVE STATUS — Cycle 500 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 502 re-verification (2026-12-01, fresh evidence; supersedes Cycle 501 dated 2026-11-30)
+### Cycle 503 re-verification (2026-12-01, fresh evidence; supersedes Cycle 502 dated 2026-12-01)
 - **Git (hash-agnostic — do NOT record a literal HEAD hash; it goes stale every cycle and that
   staleness is the recurring churn this block now fixes):** `git fetch origin main` then
   `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty.
