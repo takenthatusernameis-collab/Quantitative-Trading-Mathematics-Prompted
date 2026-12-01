@@ -1,8 +1,8 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 500 (2026-11-30): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 509 (2026-12-01): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 506 re-verification (2026-12-01, fresh evidence; supersedes Cycle 503 dated 2026-12-01)
+### Cycle 509 re-verification (2026-12-01, fresh evidence; supersedes Cycle 506 dated 2026-12-01)
 - **Git (hash-agnostic — do NOT record a literal HEAD hash; it goes stale every cycle and that
   staleness is the recurring churn this block now fixes):** `git fetch origin main` then
   `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty.
@@ -11,7 +11,7 @@
 - **Cheap deterministic checks (dependency-free, not the full-suite-as-deliverable):**
   `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md
   max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` →
-  applies clean. Full lint/format/pytest evidence is unchanged from Cycles 494/496/498 (see below).
+  applies clean. Full lint/format/pytest evidence is unchanged from Cycles 494/496/498/506 (see below).
 - **Cheap deterministic checks (not the full-suite-as-deliverable):** deps import OK
   (numpy/pandas/scipy/sklearn/pyarrow/yfinance); `python scripts/verify_hypothesis_inventory.py` →
   IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `ruff check src tests
@@ -62,7 +62,7 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization. Performed this session (2026-12-01, Cycle 506 re-verification): `git rev-list
+authorization. Performed this session (2026-12-01, Cycle 509 re-verification): `git rev-list
 --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty; **no new
 maintainer commits**, no authorization signal. Program remains closed; both items still
 maintainer-blocked. **In a fresh environment, run `pip install -r requirements.txt` before any
