@@ -1,22 +1,22 @@
-# Handoff — Current Session (Cycle 488, 2026-11-29T22:03Z — re-verified this session)
+# Handoff — Current Session (Cycle 516, 2026-12-01T16:52Z — re-verified this session)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work. Stopped per loop-breaking rule.
 
 ## What Changed
-- No code changes. Working tree clean; HEAD `b97b801` == `origin/main` (fully in sync; `0 0`), no local commits ahead.
+- No code changes. Working tree clean; `git rev-list --left-right --count origin/main...HEAD` → `0  0`, no local commits ahead.
 - HEAD unchanged on origin/main — no maintainer commit landed; no workflow patch applied, no H202 source authorized.
 - **`git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean** (blocker 1 still valid).
 - `H202` absent from `HYPOTHESIS_SPEC.md` (max executed H-ID = H201) → blocker 2 still valid.
-- Code unchanged; baseline green: `tests/test_verify_hypothesis_inventory.py` + `tests/test_runner_import_contract.py` → 344 passed; ruff check/format clean; inventory IN SYNC H201.
+- Code unchanged; baseline green: `tests/test_verify_hypothesis_inventory.py` + `tests/test_runner_import_contract.py` + `tests/test_probe_broad_universe_shares_availability.py` → 364 passed; ruff check/format clean; inventory IN SYNC H201.
 
 ## What Was Verified (first-hand, this session)
 - Network reachable, `git fetch origin main` successful.
-- `origin/main` unchanged; HEAD `b97b801` == origin/main (`0 0`), fully in sync; no local commits ahead.
+- `origin/main` unchanged; fully in sync (`0 0`); no local commits ahead.
 - Patch still applies clean via `git apply --check`.
 - `tests/test_gates_workflow.py` → 7 failed (all resolve once patch lands).
 - H202 still absent from hypothesis spec (max executed H-ID = H201).
-- Code unchanged; green baseline holds (344 focused tests, ruff clean, inventory IN SYNC).
+- Code unchanged; green baseline holds (364 focused tests, ruff clean, inventory IN SYNC).
 
 ## Unresolved (maintainer action required — unchanged)
 1. **Workflow contract patch** — `patches/0001-gates-workflow-contract-fix.patch` applies clean, resolves all 7 `test_gates_workflow.py` assertions. Agent cannot land (controller restores `.github/workflows/**`; token lacks `workflows` scope).
