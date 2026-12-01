@@ -1,4 +1,4 @@
-# Handoff — Next Agent (Cycle 513, 2026-12-01T14:17Z)
+# Handoff — Next Agent (Cycle 514, 2026-12-01T14:30Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
@@ -14,7 +14,7 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 - `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py tests/test_probe_broad_universe_shares_availability.py` → 364 passed.
 
 ## Unresolved (maintainer action required — unchanged)
-1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; repo-scoped GitHub App token lacks `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
+1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; the repo-scoped GitHub App token has no `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
 2. **Paid/consensus source authorization for H202** — pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed).
 
 ## Approaches Already Failed — Do NOT Repeat
