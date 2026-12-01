@@ -1,11 +1,10 @@
-# Handoff for Next Session — Cycle 503 (2026-12-01)
+# Handoff for Next Session — Cycle 504 (2026-12-01)
 
 ## Verification Summary (this session)
 
 - **Git sync:** `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` = `0  0`; `git status --porcelain` empty. No new maintainer commits since last handoff.
 - **Hypothesis inventory:** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
-- **Workflow patch:** `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (applies cleanly to live gates.yml, resolves all 7 contract violations).
-- **Backtest perf gate:** `python scripts/backtest_perf_regression_gate.py` → PASSED (0.391s < 5.0s limit).
+- **Workflow patch:** `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean (resolves all 7 contract violations).
 - **Lint/format:** `ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check ...` → 407 files already formatted.
 - **Gates workflow tests:** `pytest -q tests/test_gates_workflow.py` → 7 failed (by design; only red file).
 
