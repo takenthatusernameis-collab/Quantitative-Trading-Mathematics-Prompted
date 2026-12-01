@@ -1,4 +1,4 @@
-# Handoff — Next Agent (Cycle 504, 2026-12-01T02:37Z)
+# Handoff — Next Agent (Cycle 505, 2026-12-01T02:37Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
@@ -8,6 +8,7 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 - No new maintainer commits since last handoff; neither blocked item authorized.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean (unchanged tree).
 - H202 absent from `HYPOTHESIS_SPEC.md` (max executed H-ID = H201); referenced only as "next unused" in `AGENTS.md`.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
 
 ## Unresolved (maintainer action required — unchanged)
 1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; repo-scoped GitHub App token lacks `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
