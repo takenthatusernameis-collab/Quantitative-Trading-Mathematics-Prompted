@@ -1,4 +1,4 @@
-# Handoff — Current Session (Cycle 519, 2026-12-02T09:56Z)
+# Handoff — Current Session (Cycle 520, 2026-12-02T14:04Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
@@ -8,15 +8,9 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 - No new maintainer commits since last handoff; neither blocked item authorized.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean (unchanged tree).
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
-- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; maintainer must land).
-- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (only red file, by design).
-- `python -m pytest -q tests/test_runner_import_contract.py -W error` → 316 passed.
-- `python -m pytest -q tests/test_verify_hypothesis_inventory.py` → 28 passed.
-- `python -m ruff check src tests run_*.py scripts` → All checks passed.
-- `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 
 ## Unresolved (maintainer action required — unchanged)
-1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; the repo-scoped GitHub App token has no `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
+1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes those paths from staging; the repo-scoped GitHub App token has no `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
 2. **Paid/consensus source authorization for H202** — pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed).
 
 ## Approaches Already Failed — Do NOT Repeat
