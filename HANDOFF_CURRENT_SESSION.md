@@ -1,4 +1,4 @@
-# Handoff — Current Session (Cycle 516, 2026-12-01T16:52Z — re-verified this session)
+# Handoff — Current Session (Cycle 517, 2026-12-02T08:56Z — re-verified this session)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work. Stopped per loop-breaking rule.
@@ -16,6 +16,7 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work. Stopped
 - Patch still applies clean via `git apply --check`.
 - `tests/test_gates_workflow.py` → 7 failed (all resolve once patch lands).
 - H202 still absent from hypothesis spec (max executed H-ID = H201).
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
 - Code unchanged; green baseline holds (364 focused tests, ruff clean, inventory IN SYNC).
 
 ## Unresolved (maintainer action required — unchanged)
