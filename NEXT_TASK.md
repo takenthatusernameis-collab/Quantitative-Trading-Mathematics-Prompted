@@ -1,12 +1,12 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 516 (2026-12-03): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 517 (2026-12-03): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 516 re-verification (2026-12-03, fresh evidence; supersedes Cycle 514 dated 2026-12-03)
+### Cycle 517 re-verification (2026-12-03, fresh evidence; supersedes Cycle 516 dated 2026-12-03)
 - **Git (hash-agnostic — do NOT record a literal HEAD hash; it goes stale every cycle and that staleness is the recurring churn this block fixes):** `git fetch origin main` then `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty.
   **No new maintainer commits → neither blocked item is authorized.**
 - **Cheap deterministic checks (dependency-free, not the full-suite-as-deliverable):**
-  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean. Both re-run this session (Cycle 516) and pass; baseline unchanged from Cycle 514.
+  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean. Both re-run this session (Cycle 517) and pass; baseline unchanged from Cycle 516.
 - **Cheap deterministic checks (not the full-suite-as-deliverable):** deps import OK
   (numpy/pandas/scipy/sklearn/pyarrow/yfinance); `python scripts/verify_hypothesis_inventory.py` →
   IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `ruff check src tests
