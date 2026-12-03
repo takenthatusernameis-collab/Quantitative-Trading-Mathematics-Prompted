@@ -1,12 +1,12 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 514 (2026-12-03): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 516 (2026-12-03): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 514 re-verification (2026-12-03, fresh evidence; supersedes Cycle 512 dated 2026-12-03)
+### Cycle 516 re-verification (2026-12-03, fresh evidence; supersedes Cycle 514 dated 2026-12-03)
 - **Git (hash-agnostic — do NOT record a literal HEAD hash; it goes stale every cycle and that staleness is the recurring churn this block fixes):** `git fetch origin main` then `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty.
   **No new maintainer commits → neither blocked item is authorized.**
 - **Cheap deterministic checks (dependency-free, not the full-suite-as-deliverable):**
-  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean. Both re-run this session (Cycle 514) and pass; baseline unchanged from Cycle 512.
+  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean. Both re-run this session (Cycle 516) and pass; baseline unchanged from Cycle 514.
 - **Cheap deterministic checks (not the full-suite-as-deliverable):** deps import OK
   (numpy/pandas/scipy/sklearn/pyarrow/yfinance); `python scripts/verify_hypothesis_inventory.py` →
   IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `ruff check src tests
@@ -57,7 +57,7 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization. Performed this session (2026-12-03, Cycle 514 re-verification): `git rev-list
+authorization. Performed this session (2026-12-03, Cycle 516 re-verification): `git rev-list
 --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty; **no new
 maintainer commits**, no authorization signal. `verify_hypothesis_inventory.py` IN SYNC and
 `git apply --check patches/0001-gates-workflow-contract-fix.patch` applies clean. Program remains
