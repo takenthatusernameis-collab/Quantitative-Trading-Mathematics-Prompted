@@ -1,6 +1,6 @@
 # Handoff — Next Agent: Program CLOSED, Await Maintainer Action
 
-## State Verified (Cycle 513, 2026-12-03)
+## State Verified (Cycle 514, 2026-12-03)
 
 **Program status: CLOSED.** Free-data equity/fund cross-section program exhausted (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked.
 
@@ -14,9 +14,6 @@
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201)
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean
 - `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7 `test_gates_workflow.py` violations)
-- `python -m ruff check src tests run_*.py scripts` → All checks passed
-- `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted
-- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (only red file, by design; patch fixes all)
 
 ### Unresolved (maintainer action required)
 1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main after every session; repo GitHub App token lacks `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
