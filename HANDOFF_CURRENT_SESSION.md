@@ -1,18 +1,17 @@
-# Handoff — Current Session (Cycle 512, 2026-12-03T12:09Z)
+# Handoff — Current Session (Cycle 518, 2026-12-04T07:30Z)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 
 ## Verification Performed This Session (first-hand evidence)
-- `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD commit `925fa46` Cycle 511 docs, not yet pushed; 0 = no new origin/main commits). `git status --porcelain` empty.
+- `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0  0` (no new origin/main commits). `git status --porcelain` empty.
 - No new maintainer commits since last handoff; neither blocked item authorized.
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies cleanly (unchanged tree).
-- Deps import OK (numpy/pandas/scipy/sklearn/pyarrow/yfinance).
+- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7 `test_gates_workflow.py` violations; maintainer must land).
 - `python -m ruff check src tests run_*.py scripts` → All checks passed.
 - `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 - `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (red on origin/main by design; only red file).
-- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7 `test_gates_workflow.py` violations; maintainer must land).
 
 ## Unresolved (maintainer action required — unchanged)
 1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; the repo-scoped GitHub App token has no `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
