@@ -10,6 +10,7 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies cleanly.
 - Baseline green: `tests/test_verify_hypothesis_inventory.py` + `tests/test_runner_import_contract.py` → 344 passed; ruff check/format clean; inventory IN SYNC H201.
 - `tests/test_gates_workflow.py` → 7 failed (all resolve once patch lands).
+- `python scripts/verify_gates_workflow_patch.py` → patch verified to resolve all 7 violations.
 - No other commands run: tree unchanged, so per handoff contract the suite was NOT re-run, no guards added, no sources re-probed, no H202 fabricated, no empty/control-marker commit made.
 
 ## Unresolved (maintainer action required — unchanged)
