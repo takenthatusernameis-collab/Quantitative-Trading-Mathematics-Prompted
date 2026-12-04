@@ -7,7 +7,10 @@
 - **Cheap deterministic checks:**
   - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201)
   - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **applies clean**
-- **Prior-cycle full evidence (still valid):** coverage gate 5029 passed / 51 skipped, 100.00% branch coverage of `src/qtr`; ruff check/format clean; `tests/test_gates_workflow.py` → 7 failed (only red file, by design); `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; maintainer must land).
+  - `python -m ruff check src tests run_*.py scripts` → **All checks passed**
+  - `python -m ruff format --check src tests run_*.py scripts` → **407 files already formatted**
+  - `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (resolves all 7; maintainer must land)
+- **Prior-cycle full evidence (still valid):** coverage gate 5029 passed / 51 skipped, 100.00% branch coverage of `src/qtr`; `tests/test_gates_workflow.py` → 7 failed (only red file, by design).
 
 ### Unresolved (maintainer action required)
 1. **Land the workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main after every session; repo-scoped GitHub App token lacks `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
@@ -32,3 +35,5 @@
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization. Re-confirmed this session: **no new maintainer commits, no authorization signal**. `verify_hypothesis_inventory.py` IN SYNC (H201 == H201) and patch applies clean. Program remains closed; both items still maintainer-blocked.
 
 **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
+
+(End)
