@@ -1,8 +1,8 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 520 (2026-12-04): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 521 (2026-12-04): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 520 re-verification (2026-12-04, third session same day; supersedes Cycle 519)
+### Cycle 521 re-verification (2026-12-04, fourth session same day; supersedes Cycle 520)
 - **Git (hash-agnostic — do NOT record a literal HEAD hash):** `git fetch origin main` then `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main` empty.
   **No new maintainer commits → neither blocked item is authorized.**
 - **Cheap deterministic checks (dependency-free, not the full-suite-as-deliverable):**
