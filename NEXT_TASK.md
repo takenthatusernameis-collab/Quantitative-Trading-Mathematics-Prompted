@@ -1,23 +1,14 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 517 (2026-12-03): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 518 (2026-12-04): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 517 re-verification (2026-12-03, fresh evidence; supersedes Cycle 516 dated 2026-12-03)
-- **Git (hash-agnostic — do NOT record a literal HEAD hash; it goes stale every cycle and that staleness is the recurring churn this block fixes):** `git fetch origin main` then `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty.
+### Cycle 518 re-verification (2026-12-04, fresh evidence; supersedes Cycle 517)
+- **Git (hash-agnostic — do NOT record a literal HEAD hash):** `git fetch origin main` then `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main` empty.
   **No new maintainer commits → neither blocked item is authorized.**
 - **Cheap deterministic checks (dependency-free, not the full-suite-as-deliverable):**
-  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean. Both re-run this session (Cycle 517) and pass; baseline unchanged from Cycle 516.
-- **Cheap deterministic checks (not the full-suite-as-deliverable):** deps import OK
-  (numpy/pandas/scipy/sklearn/pyarrow/yfinance); `python scripts/verify_hypothesis_inventory.py` →
-  IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `ruff check src tests
-  run_*.py scripts` → All checks passed; `ruff format --check …` → 407 files already formatted;
-  `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (only red file, by design);
-  `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; maintainer must land).
-- **Prior-cycle full evidence (still valid):** coverage gate 5029 passed / 51 skipped, 100.00% branch
-  coverage of `src/qtr`; 51 skips by-design (qtr not installed as a distribution; H51 container-invariance
-  conventions; buy-and-hold constant position). In a *fresh* checkout there are no runtime deps: `pytest`
-  before `pip install -r requirements.txt` yields ~193 `ModuleNotFoundError` collection errors that look
-  like a mass regression but are **missing deps only**. Fix: `pip install -r requirements.txt` first.
+  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
+- **Prior-cycle full evidence (still valid):** coverage gate 5029 passed / 51 skipped, 100.00% branch coverage of `src/qtr`; ruff check/format clean; `tests/test_gates_workflow.py` → 7 failed (only red file, by design); `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; maintainer must land).
+- In a *fresh* checkout there are no runtime deps: `pytest` before `pip install -r requirements.txt` yields ~193 `ModuleNotFoundError` collection errors that look like a mass regression but are **missing deps only**. Fix: `pip install -r requirements.txt` first.
 
 ### Unresolved (maintainer action required)
 1. **Land the workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` is verified to
@@ -57,11 +48,9 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization. Performed this session (2026-12-03, Cycle 516 re-verification): `git rev-list
---left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty; **no new
-maintainer commits**, no authorization signal. `verify_hypothesis_inventory.py` IN SYNC and
-`git apply --check patches/0001-gates-workflow-contract-fix.patch` applies clean. Program remains
-closed; both items still maintainer-blocked. **In a fresh environment, run `pip install -r
-requirements.txt` before any pytest/ruff verification.**
+authorization. Performed this session (2026-12-04, Cycle 518): `git rev-list --left-right --count
+origin/main...HEAD` → `0  0`, `git status --porcelain` empty; **no new maintainer commits**, no
+authorization signal. `verify_hypothesis_inventory.py` IN SYNC and `git apply --check patches/0001-gates-workflow-contract-fix.patch` applies clean. Program remains closed; both items still
+maintainer-blocked. **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
 
 (End)
