@@ -1,4 +1,4 @@
-# Handoff — Session End (Cycle 534, 2026-12-04T17:11Z)
+# Handoff — Session End (2026-12-04)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
