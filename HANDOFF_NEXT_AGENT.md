@@ -9,13 +9,11 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies cleanly.
 - `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7 `tests/test_gates_workflow.py` violations; maintainer must land).
-- `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → 344 passed.
-- `python -m ruff check src tests run_*.py scripts` → All checks passed.
-- `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
+- Deps installed: `python -m pytest -q --co` collects 5087 tests, exit 0 (no missing-dep errors).
 - No other commands run: tree unchanged, so per handoff contract the suite was NOT re-run, no guards added, no sources re-probed, no H202 fabricated, no empty/control-marker commit made.
 
 ## Unresolved (maintainer action required — unchanged)
-1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified (prior cycles) to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; the repo-scoped GitHub App token has no `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
+1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; the repo-scoped GitHub App token has no `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
 2. **Paid/consensus source authorization for H202** — pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed).
 
 ## Approaches Already Failed — Do NOT Repeat
