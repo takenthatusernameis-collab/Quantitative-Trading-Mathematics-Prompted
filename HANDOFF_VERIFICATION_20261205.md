@@ -1,16 +1,17 @@
-# Handoff Verification — 2026-12-05
+# Handoff Verification — 2026-12-05 Session
 
-## State
+## State Verified
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 
 ## Verification Performed This Session (first-hand evidence)
-- `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty; `git log HEAD..origin/main` empty.
+- `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git log HEAD..origin/main` empty.
 - No new maintainer commits since last handoff; neither blocked item authorized.
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies cleanly.
 - `python -m ruff check src tests run_*.py scripts` → All checks passed.
 - `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 - `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; maintainer must land).
+- `python -m pytest -q -W error tests/test_gates_workflow.py` → 7 failed (expected, by design).
 - No other commands run: tree unchanged, so per handoff contract the suite was NOT re-run, no guards added, no sources re-probed, no H202 fabricated, no empty/control-marker commit made.
 
 ## Unresolved (maintainer action required — unchanged)
