@@ -1,56 +1,20 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 531 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 532 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 531 re-verification (this session, 2026-12-05) — first-hand evidence (not cited)
+### Cycle 532 re-verification (this session, 2026-12-05) — first-hand evidence (not cited)
 - **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right
   --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git log HEAD..origin/main`
   empty → **no new maintainer commits, no authorization signal**.
-- **Cheap deterministic invariants re-run first-hand (full suite/data re-probe intentionally skipped
+- **Cheap deterministic invariants re-run first-hand (full suite / data re-probe intentionally skipped
   per loop-breaking rule):** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201),
-  exit 0; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean;
+  exit 0; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean (exit 0);
   `python scripts/verify_gates_workflow_patch.py` → live `gates.yml` fails exactly 7 contract
-  assertions, **PATCH VERIFIED resolves all 7, exit 0**.
-- Nothing committed (not requested); no source/artifact/gate changed. Baseline unchanged vs Cycle 530.
-
-### Cycle 530 re-verification (prior session, 2026-12-05) — first-hand evidence (not cited)
-- **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right
-  --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git log HEAD..origin/main`
-  empty → **no new maintainer commits, no authorization signal**.
-- **Cheap deterministic invariants re-run first-hand (not the full suite, no data re-probe):**
-  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0;
-  `python scripts/verify_gates_workflow_patch.py` → live `gates.yml` fails exactly 7 contract
-  assertions, **PATCH VERIFIED resolves all 7, exit 0**; `git apply --check
-  patches/0001-gates-workflow-contract-fix.patch` → applies clean.
-- Fresh env note: `qtr` is not installed as a package; `python -c "import qtr"` needs
-  `sys.path.insert(0,'src')` (or `pip install -e .`). `pytest` present after
-  `pip install -r requirements.txt`.
-- Nothing committed (not requested); no source/artifact/gate changed. Baseline unchanged vs Cycle 529.
-
-### Cycle 529 re-verification (prior session, 2026-12-05) — first-hand evidence (not cited)
-- **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right
-  --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git log HEAD..origin/main`
-  empty → **no new maintainer commits, no authorization signal**.
-- **Patch re-verified first-hand (not cited):** `git apply --check
-  patches/0001-gates-workflow-contract-fix.patch` → OK; `python scripts/verify_gates_workflow_patch.py`
-  → live `gates.yml` fails exactly 7 contract assertions, **PATCH VERIFIED resolves all 7, exit 0**;
-  `tests/test_verify_gates_workflow_patch.py` → 15 passed (pin test confirms the verify script is a
-  faithful mirror of `tests/test_gates_workflow.py`, so "PATCH VERIFIED" is trustworthy).
-- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201).
-- Nothing committed (not requested); no source/artifact/gate changed. Baseline unchanged vs Cycle 528.
-
-### Cycle 528 re-verification (prior session, 2026-12-05) — first-hand evidence
-- **Sanctioned single bounded check only** (`git fetch origin main`): `git rev-list --left-right
-  --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main`
-  empty → **no new maintainer commits, no authorization signal**.
-- State unchanged vs Cycle 524/523/527; nothing committed (not requested).
-- **Prior-cycle full evidence (cited, NOT re-measured per loop-breaking instruction):** coverage gate
-  5029 passed / 51 skipped, 100.00% branch coverage of `src/qtr`; ruff check/format clean;
-  `tests/test_gates_workflow.py` → 7 failed (only red file, by design);
-  `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; maintainer must land).
-- In a *fresh* checkout there are no runtime deps: `pytest` before `pip install -r requirements.txt`
-  yields ~193 `ModuleNotFoundError` collection errors that look like a mass regression but are
-  **missing deps only**. Fix: `pip install -r requirements.txt` first.
+  assertions, **PATCH VERIFIED resolves all 7, exit 0**. Tooling present (pytest 9.2.0, ruff 0.17.6).
+- Cycles 528–531 re-verified this identical state (no maintainer commits, inventory in sync, patch
+  verified); their per-cycle blocks are collapsed here to end the redundant "nothing to do" churn.
+- Nothing committed by the agent (the controller persists working-tree changes at session end); no
+  source/artifact/gate changed. Baseline unchanged.
 
 ### Unresolved (maintainer action required)
 1. **Land the workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` is verified to
@@ -90,7 +54,7 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization. Re-confirmed this session (Cycle 531, 2026-12-05): `git rev-list --left-right --count
+authorization. Re-confirmed this session (Cycle 532, 2026-12-05): `git rev-list --left-right --count
 origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main` empty —
 **no new maintainer commits, no authorization signal**. `verify_hypothesis_inventory.py` IN SYNC
 (H201 == H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` applies clean;
