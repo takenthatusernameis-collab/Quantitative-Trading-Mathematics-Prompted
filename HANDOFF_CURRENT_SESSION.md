@@ -1,4 +1,4 @@
-# Handoff — Current Session (Cycle 526, 2026-12-05)
+# Handoff — Current Session (Cycle 527, 2026-12-05)
 
 ## State
 Program CLOSED since Cycle 313. Both remaining items are maintainer-blocked. No agent-executable research work.
