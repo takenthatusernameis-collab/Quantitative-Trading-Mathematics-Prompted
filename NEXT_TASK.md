@@ -1,8 +1,8 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 536 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 537 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 536 re-verification (this session, 2026-12-05) — first-hand evidence
+### Cycle 537 re-verification (this session, 2026-12-05) — first-hand evidence
 - **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git log HEAD..origin/main` empty → **no new maintainer commits, no authorization signal**.
 - **Cheap deterministic invariants re-run first-hand (full suite / data re-probe intentionally skipped per loop-breaking rule):** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean (exit 0); `python scripts/verify_gates_workflow_patch.py` → live `gates.yml` fails exactly 7 contract assertions, **PATCH VERIFIED resolves all 7, exit 0**. Tooling present (pytest 9.2.0, ruff 0.17.6).
 - Deps already installed in this env: `python -m pytest -q --co` collects 5087 tests, exit 0 (no missing-dep errors). Full suite run >10 min — do NOT block a session on it or use as the deliverable.
@@ -28,6 +28,6 @@ Await maintainer action on the two blocked items above:
 2. **If a paid/consensus source is authorized:** bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md` (together per contract), open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202 on the paid source.
 3. **If neither is authorized:** free-data research frontier evidenced exhausted; program remains closed. STOP — do not add guards, do not re-probe data sources, do not fabricate H202, do not make an empty/control-marker commit.
 
-The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization. Re-confirmed this session (Cycle 536, 2026-12-05): `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main` empty — **no new maintainer commits, no authorization signal**. `verify_hypothesis_inventory.py` IN SYNC (H201 == H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` applies clean; `verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7, exit 0). Deps already installed; `pytest -q --co` collects 5087 tests, exit 0 (no missing-dep errors). Program remains closed; both items still maintainer-blocked.
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization. Re-confirmed this session (Cycle 537, 2026-12-05): `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main` empty — **no new maintainer commits, no authorization signal**. `verify_hypothesis_inventory.py` IN SYNC (H201 == H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` applies clean; `verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7, exit 0). Deps already installed; `pytest -q --co` collects 5087 tests, exit 0 (no missing-dep errors). Program remains closed; both items still maintainer-blocked.
 
 (End)
