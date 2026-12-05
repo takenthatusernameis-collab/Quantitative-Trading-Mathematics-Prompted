@@ -7,9 +7,10 @@ Program CLOSED since Cycle 313. Both remaining items are maintainer-blocked. No 
 - `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0  0` (HEAD == origin/main; no new maintainer commits).
 - `git status --porcelain` → empty (clean tree).
 - No maintainer authorization landed for either blocked item since the last handoff.
-- `verify_hypothesis_inventory.py` → IN SYNC (H201 == H201).
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
-- Core test suite sanity: `test_verify_hypothesis_inventory.py` (28 passed), `test_verify_gates_workflow_patch.py` (15 passed), `test_runner_import_contract.py` (316 passed) — 359 total passed.
+- Core test-suite sanity (cited from prior full run, NOT re-measured per loop-breaking instruction):
+  `test_verify_hypothesis_inventory.py` (28 passed), `test_verify_gates_workflow_patch.py` (15 passed),
+  `test_runner_import_contract.py` (316 passed).
 
 ## Unresolved (maintainer action required — unchanged)
 1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; repo-scoped token has no `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
