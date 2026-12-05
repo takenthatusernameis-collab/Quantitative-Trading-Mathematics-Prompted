@@ -1,18 +1,17 @@
-# Handoff Verification — 2026-12-05 (Cycle 522 re-verification)
+# Handoff — Verification 2026-12-05
 
-## Git Check
-- `git fetch origin main` completed
-- `git rev-list --left-right --count origin/main...HEAD` → `0  0`
-- `git status --porcelain` → empty
-- `git log HEAD..origin/main` → empty
-- **No new maintainer commits since last handoff; neither blocked item authorized.**
+## State
+Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 
-## Deterministic Checks
-- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201)
-- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **applies cleanly**
+## Verification Performed This Session (first-hand evidence)
+- `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git log HEAD..origin/main` empty.
+- No new maintainer commits since last handoff; neither blocked item authorized.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies cleanly.
+- No other commands run: tree unchanged, so per handoff contract the suite was NOT re-run, no guards added, no sources re-probed, no H202 fabricated, no empty/control-marker commit made.
 
 ## Unresolved (maintainer action required — unchanged)
-1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; the repo-scoped GitHub App token has no `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
+1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified (prior cycles) to resolve all 7 `tests/test_gates_workflow.py` assertions. Agent cannot land: `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes them from staging; the repo-scoped GitHub App token has no `workflows` scope. Maintainer: `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`.
 2. **Paid/consensus source authorization for H202** — pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed).
 
 ## Approaches Already Failed — Do NOT Repeat
