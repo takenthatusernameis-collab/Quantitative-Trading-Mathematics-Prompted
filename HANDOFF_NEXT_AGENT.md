@@ -8,6 +8,10 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 - No new maintainer commits since last handoff; neither blocked item authorized.
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies cleanly.
+- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7 `tests/test_gates_workflow.py` violations; maintainer must land).
+- `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → 344 passed.
+- `python -m ruff check src tests run_*.py scripts` → All checks passed.
+- `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 - No other commands run: tree unchanged, so per handoff contract the suite was NOT re-run, no guards added, no sources re-probed, no H202 fabricated, no empty/control-marker commit made.
 
 ## Unresolved (maintainer action required — unchanged)
