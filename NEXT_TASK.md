@@ -1,8 +1,8 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 534 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 535 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 534 re-verification (this session, 2026-12-05) — first-hand evidence (not cited)
+### Cycle 535 re-verification (this session, 2026-12-05) — first-hand evidence (not cited)
 - **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right
   --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git log HEAD..origin/main`
   empty → **no new maintainer commits, no authorization signal**.
@@ -11,12 +11,15 @@
   exit 0; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean (exit 0);
   `python scripts/verify_gates_workflow_patch.py` → live `gates.yml` fails exactly 7 contract
   assertions, **PATCH VERIFIED resolves all 7, exit 0**. Tooling present (pytest 9.2.0, ruff 0.17.6).
-- **NEW first-hand pytest evidence (prior cycles only ran the script's assertion checker):** applied
-  `patches/0001-gates-workflow-contract-fix.patch` to the live `.github/workflows/gates.yml`, ran
-  `python -m pytest -q tests/test_gates_workflow.py` → **7 failed → 7 passed**, then reverted
-  (working tree clean, patch still applies). This is stronger evidence than the assertion script
-  alone: the patch flips the actual contract test green. Maintainer still must land it (workflows scope).
-- Cycles 528–533 re-verified this identical state (no maintainer commits, inventory in sync, patch
+- **NEW first-hand evidence this session (corrects the stale "193 ModuleNotFoundError" note for THIS
+  env):** deps ARE installed here — `python -m pytest -q --co` collects **5087 tests, exit 0** (no
+  missing-dependency / import collection errors). So `pip install -r requirements.txt` is NOT a
+  prerequisite in this environment. The full *run* is slow (>10 min for 5087 tests) — do NOT block a
+  session on it or use a full-suite run as the deliverable (see failed-approaches list).
+- Prior cycle (534) first-hand pytest evidence still holds: with the patch applied to live
+  `.github/workflows/gates.yml`, `pytest -q tests/test_gates_workflow.py` → **7 failed → 7 passed**,
+  then reverted (working tree clean, patch still applies). Maintainer still must land it (workflows scope).
+- Cycles 528–534 re-verified this identical state (no maintainer commits, inventory in sync, patch
   verified); their per-cycle blocks are collapsed here to end the redundant "nothing to do" churn.
 - Nothing committed by the agent (the controller persists working-tree changes at session end); no
   source/artifact/gate changed. Baseline unchanged.
@@ -59,13 +62,15 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization. Re-confirmed this session (Cycle 534, 2026-12-05): `git rev-list --left-right --count
+authorization. Re-confirmed this session (Cycle 535, 2026-12-05): `git rev-list --left-right --count
 origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main` empty —
 **no new maintainer commits, no authorization signal**. `verify_hypothesis_inventory.py` IN SYNC
 (H201 == H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` applies clean;
-`verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7, exit 0); and a first-hand
-`pytest -q tests/test_gates_workflow.py` with the patch applied → **7 passed** (reverted after).
-Program remains closed; both items still maintainer-blocked. **In a fresh environment, run
-`pip install -r requirements.txt` before any pytest/ruff verification.**
+`verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7, exit 0); and (prior cycle) a
+first-hand `pytest -q tests/test_gates_workflow.py` with the patch applied → **7 passed** (reverted
+after). This env already has deps installed: `pytest -q --co` collects **5087 tests, exit 0** (no
+missing-dep errors) — the `pip install -r requirements.txt` step is only needed in a fresh env, and a
+full-suite *run* is >10 min (do not block on it).
+Program remains closed; both items still maintainer-blocked.
 
 (End)
