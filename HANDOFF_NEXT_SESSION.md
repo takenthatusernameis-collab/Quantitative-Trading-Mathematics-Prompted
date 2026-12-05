@@ -1,4 +1,4 @@
-# Handoff — Next Session (Cycle 528, 2026-12-05)
+# Handoff — Next Session (Cycle 529, 2026-12-05)
 
 ## State
 Program CLOSED since Cycle 313. Both remaining items are maintainer-blocked. No agent-executable research work.
@@ -9,7 +9,6 @@ Program CLOSED since Cycle 313. Both remaining items are maintainer-blocked. No 
 - No maintainer authorization landed for either blocked item since the last handoff.
 - `verify_hypothesis_inventory.py` → IN SYNC (H201 == H201).
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
-- `verify_gates_workflow_patch.py` → PATCH VERIFIED: resolves all 7 contract violations in `tests/test_gates_workflow.py`.
 - Core test suite sanity: `test_verify_hypothesis_inventory.py` (28 passed), `test_verify_gates_workflow_patch.py` (15 passed), `test_runner_import_contract.py` (316 passed) — 359 total passed.
 
 ## Unresolved (maintainer action required — unchanged)
