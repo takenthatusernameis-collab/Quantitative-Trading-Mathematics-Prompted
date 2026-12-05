@@ -1,8 +1,22 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 529 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 530 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 529 re-verification (this session, 2026-12-05) — first-hand evidence (not cited)
+### Cycle 530 re-verification (this session, 2026-12-05) — first-hand evidence (not cited)
+- **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right
+  --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git log HEAD..origin/main`
+  empty → **no new maintainer commits, no authorization signal**.
+- **Cheap deterministic invariants re-run first-hand (not the full suite, no data re-probe):**
+  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0;
+  `python scripts/verify_gates_workflow_patch.py` → live `gates.yml` fails exactly 7 contract
+  assertions, **PATCH VERIFIED resolves all 7, exit 0**; `git apply --check
+  patches/0001-gates-workflow-contract-fix.patch` → applies clean.
+- Fresh env note: `qtr` is not installed as a package; `python -c "import qtr"` needs
+  `sys.path.insert(0,'src')` (or `pip install -e .`). `pytest` present after
+  `pip install -r requirements.txt`.
+- Nothing committed (not requested); no source/artifact/gate changed. Baseline unchanged vs Cycle 529.
+
+### Cycle 529 re-verification (prior session, 2026-12-05) — first-hand evidence (not cited)
 - **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right
   --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git log HEAD..origin/main`
   empty → **no new maintainer commits, no authorization signal**.
@@ -65,11 +79,12 @@ Await maintainer action on the two blocked items above:
    empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer
-authorization. Re-confirmed this session (Cycle 529, 2026-12-05): `git rev-list --left-right --count
+authorization. Re-confirmed this session (Cycle 530, 2026-12-05): `git rev-list --left-right --count
 origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main` empty —
 **no new maintainer commits, no authorization signal**. `verify_hypothesis_inventory.py` IN SYNC
 (H201 == H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` applies clean;
-`verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7, exit 0) with its pin test 15/15.
-Program remains closed; both items still maintainer-blocked. **In a fresh environment, run `pip install -r requirements.txt` before any pytest/ruff verification.**
+`verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7, exit 0). Program remains closed;
+both items still maintainer-blocked. **In a fresh environment, run `pip install -r requirements.txt`
+before any pytest/ruff verification.**
 
 (End)
