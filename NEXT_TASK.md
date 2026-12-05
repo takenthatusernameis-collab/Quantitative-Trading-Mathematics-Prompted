@@ -1,20 +1,19 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 524 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 528 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 524 re-verification (2026-12-05)
+### Cycle 528 re-verification (this session, 2026-12-05) — first-hand evidence
 - **Sanctioned single bounded check only** (`git fetch origin main`): `git rev-list --left-right
   --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main`
-  empty → **no new maintainer commits, no authorization signal**. `verify_hypothesis_inventory.py`
-  → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean. State unchanged vs Cycle 523; nothing committed (not requested).
-
-### Cycle 523 re-verification (2026-12-05)
-- **Git (hash-agnostic — do NOT record a literal HEAD hash):** `git fetch origin main` then `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main` empty.
-  **No new maintainer commits → neither blocked item is authorized.**
-- **Cheap deterministic checks (dependency-free, not the full-suite-as-deliverable):**
-  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
-- **Prior-cycle full evidence (still valid):** coverage gate 5029 passed / 51 skipped, 100.00% branch coverage of `src/qtr`; ruff check/format clean; `tests/test_gates_workflow.py` → 7 failed (only red file, by design); `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; maintainer must land).
-- In a *fresh* checkout there are no runtime deps: `pytest` before `pip install -r requirements.txt` yields ~193 `ModuleNotFoundError` collection errors that look like a mass regression but are **missing deps only**. Fix: `pip install -r requirements.txt` first.
+  empty → **no new maintainer commits, no authorization signal**.
+- State unchanged vs Cycle 524/523/527; nothing committed (not requested).
+- **Prior-cycle full evidence (cited, NOT re-measured per loop-breaking instruction):** coverage gate
+  5029 passed / 51 skipped, 100.00% branch coverage of `src/qtr`; ruff check/format clean;
+  `tests/test_gates_workflow.py` → 7 failed (only red file, by design);
+  `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; maintainer must land).
+- In a *fresh* checkout there are no runtime deps: `pytest` before `pip install -r requirements.txt`
+  yields ~193 `ModuleNotFoundError` collection errors that look like a mass regression but are
+  **missing deps only**. Fix: `pip install -r requirements.txt` first.
 
 ### Unresolved (maintainer action required)
 1. **Land the workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` is verified to
