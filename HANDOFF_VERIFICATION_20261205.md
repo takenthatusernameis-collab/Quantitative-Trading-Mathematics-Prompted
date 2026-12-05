@@ -1,4 +1,4 @@
-# Handoff Verification — 2026-12-05 (Cycle 522)
+# Handoff Verification — 2026-12-05 (Cycle 524)
 
 ## State
 Program CLOSED. Both items maintainer-blocked. No agent-executable work.
@@ -8,6 +8,7 @@ Program CLOSED. Both items maintainer-blocked. No agent-executable work.
 - No new maintainer commits since last handoff; neither blocked item authorized.
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201).
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies cleanly.
+- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (only red file, by design).
 - No other commands run: tree unchanged, so per handoff contract the suite was NOT re-run, no guards added, no sources re-probed, no H202 fabricated, no empty/control-marker commit made.
 
 ## Unresolved (maintainer action required — unchanged)
