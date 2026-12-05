@@ -1,15 +1,14 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 523 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 524 (2026-12-05): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 523 re-verification (2026-12-05)
+### Cycle 524 re-verification (2026-12-05)
 - **Sanctioned single bounded check only** (`git fetch origin main`): `git rev-list --left-right
   --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main`
   empty → **no new maintainer commits, no authorization signal**. `verify_hypothesis_inventory.py`
-  → IN SYNC (H201 == H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` →
-  applies clean. State unchanged vs Cycle 522; nothing committed (not requested).
+  → IN SYNC (AGENTS.md H201 == HYPOTHESIS_SPEC.md max H201 == README H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean. State unchanged vs Cycle 523; nothing committed (not requested).
 
-### Cycle 522 re-verification (2026-12-05)
+### Cycle 523 re-verification (2026-12-05)
 - **Git (hash-agnostic — do NOT record a literal HEAD hash):** `git fetch origin main` then `git rev-list --left-right --count origin/main...HEAD` → `0  0`, `git status --porcelain` empty, `git log HEAD..origin/main` empty.
   **No new maintainer commits → neither blocked item is authorized.**
 - **Cheap deterministic checks (dependency-free, not the full-suite-as-deliverable):**
