@@ -10,6 +10,7 @@ Program CLOSED since Cycle 313. H1–H201 exhausted/rejected; H189 data-blocked.
 - `python -m ruff check src tests run_*.py scripts` → All checks passed.
 - `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → 344 passed.
 - `python -m pytest -q --co` → 5087 tests collected, ZERO collection errors (confirms stale "193 ModuleNotFoundError" claim is false).
+- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED: resolves all 7 violations; maintainer must land with workflows-scoped credentials.
 
 ## Unresolved (maintainer action required — unchanged)
 1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows` token scope). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
@@ -31,7 +32,7 @@ The only sanctioned verification for the next agent is a single bounded `git fet
 
 ## Session summary (this session, 2026-12-06)
 - What changed: nothing (working tree clean; local HEAD == origin/main; no source/artifact/gate modified, nothing new committed).
-- What was actually verified: `git fetch origin main` → origin/main has no new commits (0 0), no authorization signal; inventory IN SYNC H201; patch applies clean; ruff check clean; focused tests 344 passed; collection 5087/0 errors.
+- What was actually verified: `git fetch origin main` → origin/main has no new commits (0 0), no authorization signal; inventory IN SYNC H201; patch applies clean; ruff check clean; focused tests 344 passed; collection 5087/0 errors; patch verification script confirms 7/7 violations resolved by the patch.
 - What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization).
 - Approaches already failed: none re-attempted; see "Approaches Already Failed — Do Not Repeat".
 - Next task: await maintainer action on the two blocked items; if neither authorized, STOP.
