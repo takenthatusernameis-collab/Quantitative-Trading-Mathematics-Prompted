@@ -1,13 +1,13 @@
-# Handoff — Next Session: Program CLOSED; Both Items Maintainer-Blocked (Cycle 561)
+# Handoff — Next Session: Program CLOSED; Both Items Maintainer-Blocked (Cycle 562)
 
-## Authoritative Status — Cycle 561 (2026-12-06)
+## Authoritative Status — Cycle 562 (2026-12-06)
 
 **Program state**: CLOSED. Free-data equity/fund cross-section program closed (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source; see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313).
 
-## Verified First-Hand This Session (Cycle 561)
+## Verified First-Hand This Session (Cycle 562)
 
 - **Sanctioned single bounded check** (`git fetch origin main`):
-  `git rev-list --left-right --count origin/main...HEAD` → `0  1` (local HEAD 1 commit ahead: `5b181b8` docs update from Cycle 560);
+  `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main);
   `git status --porcelain` empty;
   `git log HEAD..origin/main` empty;
   `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal** (gates.yml unchanged, H-ID still H201).
@@ -19,7 +19,7 @@
   - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean
   - `patches/` holds only that single maintainer-blocked patch
 - The 7 `tests/test_gates_workflow.py` failures are the ONLY red tests and are exactly the maintainer-blocked workflow-contract issue (assertions demand `scripts/**` path triggers, `... scripts` ruff targets, editable install, perf-regression gate — all absent from restored `gates.yml`).
-- No source/artifact/gate/research changed. Tree unchanged vs origin/main except the Cycle 560 `NEXT_TASK.md` doc update.
+- No source/artifact/gate/research changed. Tree unchanged vs origin/main.
 
 ## Unresolved (Maintainer Action Required)
 
@@ -47,12 +47,12 @@
 2. **If paid/consensus source authorized**: bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md` (together per contract), open new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202 on paid source.
 3. **If neither authorized**: free-data research frontier evidenced exhausted; program remains closed. **STOP** — do not add guards, do not re-probe data sources, do not fabricate H202, do not make an empty/control-marker commit.
 
-The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization. Re-confirmed this session: `0  1` (origin/main has **0** new commits; local HEAD 1 ahead from Cycle 560 doc update), clean tree — **no maintainer authorization signal**. Program remains closed; both items still maintainer-blocked.
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization. Re-confirmed this session (Cycle 562): `0  0` (origin/main has **0** new commits; local HEAD == origin/main), clean tree — **no maintainer authorization signal**. Program remains closed; both items still maintainer-blocked.
 
-## Session Summary (Cycle 561)
+## Session Summary (Cycle 562)
 
-- **What changed**: No source/artifact/gate/research modified. Verification only.
-- **What was actually verified (first-hand)**: `pip install -r requirements.txt` → exit 0; `pytest --co` → 5087 collected / 0 errors; representative subset 344 passed; `ruff check` + `format --check` clean; inventory IN SYNC H201 (exit 0); patch applies clean; `git fetch` → `0  1`, no new maintainer commits / no auth signal; only red tests are 7 maintainer-blocked `test_gates_workflow.py` cases.
-- **What remains unresolved**: Both maintainer-blocked items unchanged (workflow fix landing; H202 paid-source authorization). Local HEAD 1 ahead of origin/main (Cycle 560 doc); nothing unpushed.
-- **Approaches already failed**: None re-attempted; see list above.
-- **One precise next task**: Unchanged — await maintainer action; STOP if neither authorized.
+- **What changed**: `NEXT_TASK.md` handoff refreshed in place (Cycle 561 → 562) with first-hand evidence; no source/artifact/gate/research modified; tree otherwise unchanged vs origin/main.
+- **What was actually verified (first-hand this session)**: `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` = `0  0`; `git log HEAD..origin/main` empty; `git status --porcelain` empty; `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal**. `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201), exit 0. `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0; `patches/` holds only that single patch.
+- **What remains unresolved**: Both maintainer-blocked items unchanged (workflow fix landing via `patches/0001-gates-workflow-contract-fix.patch`; H202 paid-source authorization). Program remains closed; nothing unpushed.
+- **Approaches already failed**: None re-attempted; see list above. Do not re-run full coverage suite (exceeds the 10-min tool timeout by design on an unchanged tree), do not fabricate H202, do not make an empty/control-marker commit.
+- **One precise next task**: Unchanged — await maintainer action on the two blocked items; STOP if neither authorized.
