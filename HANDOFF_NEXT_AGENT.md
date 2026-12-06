@@ -3,7 +3,7 @@
 ## State
 Program CLOSED since Cycle 313. H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source). Both items maintainer-blocked. No agent-executable research work.
 
-## Verification Performed This Session (first-hand)
+## Verification Performed This Session (first-hand, 2026-12-06)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main); `git status --porcelain` empty; `git log HEAD..origin/main --oneline` empty → **no new maintainer commits on origin/main, no authorization signal** (gates.yml unchanged, H-ID still H201).
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
@@ -24,6 +24,7 @@ Program CLOSED since Cycle 313. H1–H201 exhausted/rejected; H189 data-blocked.
 - Editing `.github/workflows/**` in a commit — controller-restored; token lacks `workflows` scope.
 - Re-declaring sources "data-blocked" without a named-source probe (all probed).
 - Empty / control-marker-only commits — not project progress.
+- Re-attempting the N-CEN "heavier multi-exhibit parser" (Cycle 319: false premise — no data exhibit, no flow field).
 
 ## Next Task (one precise item)
 Await maintainer action on the two blocked items above. If neither authorized: free-data research frontier evidenced exhausted; program remains closed — **STOP** (no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty commit).
