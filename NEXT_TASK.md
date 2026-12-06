@@ -1,8 +1,13 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 549 (2026-12-06): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 550 (2026-12-06): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-### Cycle 549 (this session, 2026-12-06) — first-hand evidence (re-verified, not doc-trusted)
+### Cycle 550 (this session, 2026-12-06) — first-hand evidence (re-verified, not doc-trusted)
+- **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right --count origin/main...HEAD` → `0  1` (local 1 ahead = the unpushed Cycle 549 handoff doc `3fc1695`; origin/main == `4b148ce` Cycle 548). `git status --porcelain` empty; `git log HEAD..origin/main` empty; `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal** (gates.yml unchanged, H-ID still H201).
+- **Cheap deterministic invariants re-run first-hand this session:** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean; `patches/` holds only that single maintainer-blocked patch; no `TODO`/`FIXME`/`XXX`/`HACK` in `src`; `ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files already formatted.
+- Nothing committed beyond this handoff record; no source/artifact/gate/research changed. Baseline fully synced (modulo the unpushed Cycle 549 doc) and unchanged.
+
+### Cycle 549 (prior session, 2026-12-06) — first-hand evidence (re-verified, not doc-trusted)
 - **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main == `d090938`); `git status --porcelain` empty; `git log HEAD..origin/main` empty → **no new maintainer commits, no authorization signal** (gates.yml unchanged, H-ID still H201).
 - **Cheap deterministic invariants re-run first-hand this session:** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean; `patches/` holds only that single maintainer-blocked patch; `ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files already formatted.
 - Nothing committed beyond this handoff record; no source/artifact/gate/research changed. Baseline fully synced and unchanged.
@@ -47,9 +52,9 @@ Await maintainer action on the two blocked items above:
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization. Re-confirmed this session (Cycle 548, 2026-12-06): `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main == `d090938`; Cycle 545 commits now on the remote), `git status --porcelain` empty, `git log HEAD..origin/main` empty — **no new maintainer commits, no authorization signal** (gates.yml unchanged, H-ID still H201). `verify_hypothesis_inventory.py` IN SYNC (H201 == H201); `git apply --check patches/0001-gates-workflow-contract-fix.patch` applies clean; `ruff check` + `ruff format --check` both clean (407 files). Program remains closed; both items still maintainer-blocked.
 
-### Cycle 549 session summary
-- What changed: handoff record only (this file); no source/artifact/gate/research modified. Tree was already fully synced to origin/main at session start.
-- What was actually verified (first-hand this session): `git fetch origin main` → HEAD == origin/main (`d090938`), no new maintainer commits, no authorization signal; inventory IN SYNC H201; patch applies clean; `ruff check` clean; `ruff format --check` clean (407 files).
+### Cycle 550 session summary
+- What changed: handoff record only (this file); no source/artifact/gate/research modified. Tree was already fully synced to origin/main at session start (local 1 ahead = unpushed Cycle 549 doc).
+- What was actually verified (first-hand this session): `git fetch origin main` → no new maintainer commits, no authorization signal; inventory IN SYNC H201; patch applies clean; `ruff check` clean; `ruff format --check` clean (407 files); gates.yml unchanged vs origin.
 - What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization).
 - Approaches already failed: none re-attempted this session; see "Approaches already failed — do NOT repeat" above.
 - One precise next task: await maintainer action on the two blocked items; STOP if neither authorized — do not add guards, re-probe sources, fabricate H202, re-run the full suite on an unchanged tree, or make an empty/control-marker commit.
