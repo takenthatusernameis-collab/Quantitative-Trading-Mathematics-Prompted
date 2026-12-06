@@ -1,6 +1,6 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 559 (2026-12-06): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 560 (2026-12-06): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
 This file consolidates the redundant per-cycle "nothing changed" blocks (Cycles 553–558)
 into a single authoritative handoff. The repeated blocks added no information; this
@@ -12,10 +12,14 @@ supersedes them.
   `git status --porcelain` empty; `git log HEAD..origin/main` empty;
   `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits,
   no authorization signal** (gates.yml unchanged, H-ID still H201).
-- **NEW durable correction — the "193 ModuleNotFoundError collection errors" claim is STALE.**
-  `python -m pytest -q --co` → **5087 tests collected, ZERO collection errors** (deps are
-  installed; `import pytest, ruff` OK). The next agent must NOT chase a phantom dependency
-  problem or re-run `pip install -r requirements.txt` as a fix.
+- **Durable correction (re-verified Cycle 560, 2026-12-06) — the "193 ModuleNotFoundError
+  collection errors" claim is STALE, but deps are NOT preinstalled in a fresh session.**
+  In a fresh checkout there is no venv and `/usr/bin/python` lacks `pytest`/`ruff`; the
+  correct, cheap first step IS `python -m pip install -r requirements.txt` (37 lines, ~1–2 min,
+  exit 0). After that, `python -m pytest -q --co` → **5087 tests collected, ZERO collection
+  errors** (verified first-hand Cycle 560). Do NOT chase a phantom dependency problem, but DO
+  run the install first in a fresh environment — skipping it is what produces a misleading
+  "No module named pytest/ruff".
 - **Baseline green apart from the 7 maintainer-blocked tests.** Representative fast subset
   (`tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py`) → 344 passed.
   `python -m ruff check src tests run_*.py scripts` → All checks passed;
@@ -59,8 +63,9 @@ supersedes them.
 - Re-attempting the N-CEN "heavier multi-exhibit parser" (Cycle 319: false premise — no
   data exhibit, no flow field).
 - Treating the 193 `ModuleNotFoundError` collection errors as a regression — **STALE as of
-  Cycle 559**: deps are installed, `pytest --co` collects 5087 tests with ZERO errors. Do
-  not re-run `pip install` as a fix and do not chase this phantom problem.
+  Cycle 559/560**: after `pip install -r requirements.txt` (required in a fresh session; deps
+  are NOT preinstalled), `pytest --co` collects 5087 tests with ZERO errors. Do not chase this
+  phantom problem; do not skip the install in a fresh env either.
 
 ### Next task (one precise item)
 Await maintainer action on the two blocked items above:
@@ -96,3 +101,23 @@ authorization signal**. Program remains closed; both items still maintainer-bloc
   authorized — do not add guards, re-probe sources, fabricate H202, re-run the full coverage
   suite on an unchanged tree (it exceeds the 10-min tool timeout by design), or make an
   empty/control-marker commit.
+
+### Session summary (Cycle 560)
+- What changed: corrected the stale "deps are installed / do not run pip install" guidance in
+  two places (fresh sessions have NO venv and `/usr/bin/python` lacks pytest/ruff — the cheap
+  correct first step IS `pip install -r requirements.txt`); bumped the cycle marker; no
+  source/artifact/gate/research modified.
+- What was actually verified (first-hand, this fresh session): `pip install -r requirements.txt`
+  → exit 0; `pytest --co` → 5087 collected / 0 errors; representative subset
+  (`test_verify_hypothesis_inventory.py test_runner_import_contract.py`) → 344 passed; `ruff check`
+  → All checks passed; `ruff format --check` → 407 files already formatted; inventory IN SYNC
+  H201 (exit 0); `git apply --check patches/0001-...` → clean; the only red tests are the 7
+  maintainer-blocked `test_gates_workflow.py` cases (assert editable install / `scripts/**`
+  triggers absent from restored `gates.yml`).
+- `git fetch origin main` → `0  0` (origin/main has 0 new commits; local HEAD == origin/main),
+  clean tree — **no maintainer authorization signal**.
+- What remains unresolved: both maintainer-blocked items unchanged (workflow fix landing; H202
+  paid-source authorization). Program remains closed.
+- Approaches already failed: none re-attempted; see list above. Doc-only "nothing changed"
+  churn remains superseded — this session's only change is the factual deps correction.
+- One precise next task: unchanged — await maintainer action; STOP if neither authorized.
