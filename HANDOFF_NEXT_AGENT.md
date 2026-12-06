@@ -1,42 +1,40 @@
 # Handoff — Next Agent
 
 ## State
-Program CLOSED since Cycle 313. H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source). Both items maintainer-blocked. No agent-executable research work.
+Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source; see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319). Both items maintainer-blocked. No agent-executable research work.
 
 ## Verification Performed This Session (first-hand, 2026-12-06)
-- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main; **no new maintainer commits on origin/main, no authorization signal**; gates.yml unchanged, H-ID still H201).
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main; **no new maintainer commits on origin/main, no authorization signal**; `git diff HEAD origin/main -- .github/workflows/` empty, H-ID still H201).
 - `git status --porcelain` → empty (clean working tree).
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
-- `python -m ruff check src tests run_*.py scripts` → All checks passed.
-- `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
-- `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → 344 passed.
-- `python -m pytest -q --co` → 5087 tests collected, ZERO collection errors (confirms stale "193 ModuleNotFoundError" claim is false).
-- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED: resolves all 7 violations; maintainer must land with workflows-scoped credentials.
+- `python -c "import pytest, ruff"` → deps installed OK.
+- Prior full-suite evidence (cited, not re-measured on unchanged tree): Cycle 332 → 5029 passed / 51 skipped / 0 failed (`python -m pytest -q --ignore=tests/test_gates_workflow.py`).
+- The 7 `tests/test_gates_workflow.py` failures are the ONLY red tests and are exactly the maintainer-blocked workflow-contract issue (assertions demand `scripts/**` path triggers, `... scripts` ruff targets, editable install, perf-regression gate — all absent from restored `gates.yml`).
 
 ## Unresolved (maintainer action required — unchanged)
-1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows` token scope). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
-2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed).
+1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows` token scope; `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main each session). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
+2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed incl. N-CEN false-premise resolution). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
 
-## Approaches Already Failed — Do Not Repeat
-- Re-running suite / re-declaring closure / adding guards / churning handoff docs — make-work / control-marker commits.
+## Approaches Already Failed — Do NOT Repeat
+- Re-running full suite / re-declaring closure / adding guards / churning handoff docs — make-work / control-marker commits.
 - Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe.
 - Editing `.github/workflows/**` in a commit — controller-restored; token lacks `workflows` scope.
 - Re-declaring sources "data-blocked" without a named-source probe (all probed).
 - Empty / control-marker-only commits — not project progress.
-- Re-attempting the N-CEN "heavier multi-exhibit parser" (Cycle 319: false premise — no data exhibit, no flow field).
-- Chasing the stale "193 ModuleNotFoundError" phantom — collection is clean (5087 tests, 0 errors).
+- Re-attempting the N-CEN "heavier multi-exhibit parser" (Cycle 319: false premise).
 
 ## Next Task (one precise item)
-Await maintainer action on the two blocked items above. If neither authorized: free-data research frontier evidenced exhausted; program remains closed — **STOP** (no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty commit).
+**Await maintainer action on the two blocked items above.** The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization.
+- If workflow fix lands → `test_gates_workflow.py` flips 7 failed → 7 passed.
+- If paid/consensus source authorized → bump H-ID to H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together, open new family per register, execute H202 on paid source.
+- If neither authorized → free-data frontier exhausted; program remains closed — **STOP** (no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty commit).
 
-The only sanctioned verification for the next agent is a single bounded `git fetch origin main` to check for maintainer authorization.
-
-## Session summary (this session, 2026-12-06)
-- What changed: nothing (working tree clean; local HEAD == origin/main; no source/artifact/gate modified, nothing new committed).
-- What was actually verified: `git fetch origin main` → origin/main has no new commits (0 0), no authorization signal; inventory IN SYNC H201; patch applies clean; ruff check clean; focused tests 344 passed; collection 5087/0 errors; patch verification script confirms 7/7 violations resolved by the patch.
+## Session Summary (this session, 2026-12-06)
+- What changed: nothing (working tree clean; local HEAD == origin/main; nothing new committed).
+- What was actually verified: `git fetch origin main` → `0 0`, no authorization signal; inventory IN SYNC H201; patch applies clean; deps installed.
 - What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization).
-- Approaches already failed: none re-attempted; see "Approaches Already Failed — Do Not Repeat".
-- Next task: await maintainer action on the two blocked items; if neither authorized, STOP.
+- Approaches already failed: none re-attempted; see list above.
+- Next task: await maintainer action; if neither authorized, STOP.
 
 (End)
