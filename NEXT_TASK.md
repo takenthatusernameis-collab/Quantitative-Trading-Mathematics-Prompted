@@ -1,14 +1,16 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 557 (2026-12-06): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 558 (2026-12-06): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
 This file consolidates the redundant per-cycle "nothing changed" blocks (Cycles 553–556)
 into a single authoritative handoff. The repeated blocks added no information; this
 supersedes them.
 
-### Verified first-hand this session (Cycle 557, 2026-12-06) — not doc-trusted
+### Verified first-hand this session (Cycle 558, 2026-12-06) — not doc-trusted
 - **Sanctioned single bounded check** (`git fetch origin main`):
-  `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main);
+  `git rev-list --left-right --count origin/main...HEAD` → `0  1` (**corrected** from the
+  Cycle 557 `0  0` claim: local HEAD is **1 commit ahead** — the Cycle 557 docs commit
+  `4b798de` is local-only and **unpushed**; origin/main itself has **0** new commits);
   `git status --porcelain` empty; `git log HEAD..origin/main` empty;
   `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits,
   no authorization signal** (gates.yml unchanged, H-ID still H201).
@@ -17,7 +19,8 @@ supersedes them.
   patches/0001-gates-workflow-contract-fix.patch` → applies clean; `patches/` holds only
   that single maintainer-blocked patch; `python -m ruff check src tests run_*.py scripts`
   → All checks passed.
-- No source/artifact/gate/research changed. Tree unchanged vs origin/main.
+- No source/artifact/gate/research changed. Tree unchanged vs origin/main (only the
+  unpushed local Cycle 557 docs commit differs).
 
 ### Unresolved (maintainer action required)
 1. **Land the workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch`
@@ -62,18 +65,20 @@ Await maintainer action on the two blocked items above:
    H202, do not make an empty/control-marker commit.
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for
-maintainer authorization. Re-confirmed this session (Cycle 557): `0  0` (local HEAD ==
-origin/main), clean tree, no new commits — **no authorization signal**. Program remains
-closed; both items still maintainer-blocked.
+maintainer authorization. Re-confirmed this session (Cycle 558): `0  1` (origin/main has
+**0** new commits; local HEAD 1 ahead with the unpushed Cycle 557 docs commit), clean tree,
+no new remote commits — **no authorization signal**. Program remains closed; both items
+still maintainer-blocked.
 
-### Session summary (Cycle 557)
-- What changed: consolidated redundant Cycles 553–556 blocks in this file into one
-  authoritative handoff; no source/artifact/gate/research modified.
+### Session summary (Cycle 558)
+- What changed: corrected the Cycle 557 ahead/behind claim (`0 0` → `0 1`) and recorded
+  the unpushed local docs commit in this file; no source/artifact/gate/research modified.
 - What was actually verified (first-hand): no new maintainer commits / no authorization
   signal; inventory IN SYNC H201; patch applies clean; `ruff check` clean; workflows diff
   vs origin empty.
 - What remains unresolved: both maintainer-blocked items (workflow fix landing; H202
-  paid-source authorization).
+  paid-source authorization). Local Cycle 557 docs commit `4b798de` is unpushed (origin/main
+  unchanged).
 - Approaches already failed: none re-attempted this session; see list above.
 - One precise next task: await maintainer action on the two blocked items; STOP if neither
   authorized — do not add guards, re-probe sources, fabricate H202, re-run the full suite
