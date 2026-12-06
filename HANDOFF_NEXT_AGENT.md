@@ -8,6 +8,7 @@ Program CLOSED since Cycle 313. H1–H201 exhausted/rejected; H189 data-blocked.
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
 - `python -m ruff check src tests run_*.py scripts` → All checks passed.
+- `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 - `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → 344 passed.
 - `python -m pytest -q --co` → 5087 tests collected, ZERO collection errors (confirms stale "193 ModuleNotFoundError" claim is false).
 - `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED: resolves all 7 violations; maintainer must land with workflows-scoped credentials.
