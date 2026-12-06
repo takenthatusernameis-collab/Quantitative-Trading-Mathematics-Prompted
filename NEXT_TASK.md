@@ -4,16 +4,19 @@
 
 This file consolidates the redundant per-cycle "nothing changed" blocks (Cycles 553–558) into a single authoritative handoff. The repeated blocks added no information; this supersedes them.
 
-### Verified first-hand this session (Cycle 564, 2026-12-06) — not doc-trusted
+### Verified first-hand this session (Cycle 566, 2026-12-06) — not doc-trusted
 - **Sanctioned single bounded check** (`git fetch origin main`):
   `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main);
   `git log HEAD..origin/main` empty; `git status --porcelain` empty;
   `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal** (gates.yml unchanged, H-ID still H201).
-- **Cheap deterministic invariants re-run first-hand (Cycle 564):**
+- **Cheap deterministic invariants re-run first-hand (Cycle 566):**
   `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0;
   `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0 (applies clean);
   `ls patches/` → only `0001-gates-workflow-contract-fix.patch`. Both maintainer-blocked items unchanged.
-- **Baseline re-verified first-hand (Cycle 564), not doc-trusted:** fresh session has no venv and `/usr/bin/python` lacks `pytest`/`ruff`; `python -m pip install -r requirements.txt` → exit 0 (~1–2 min). Then the representative fast subset `tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → **344 passed**; `python -m ruff check src tests run_*.py scripts` → All checks passed; `python -m ruff format --check ...` → 407 files already formatted. `python -m pytest -q tests/test_gates_workflow.py` → **7 failed** (the ONLY red, exactly the maintainer-blocked workflow-contract issue: assertions demand `scripts/**` path triggers, `... scripts` ruff targets, `pip install -e . --no-deps` editable install, perf-regression gate — all absent from the restored `gates.yml`). Full suite with coverage exceeds the 10-min tool timeout (expected for 5000+ tests) — NOT a regression; do not treat a coverage-run timeout as a failure.
+- **Workflow contract patch verified first-hand (Cycle 566), not doc-trusted:**
+  `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` — `patches/0001-gates-workflow-contract-fix.patch` applies to the live `gates.yml` and resolves all 7 violation(s).
+  `python -m pytest -q tests/test_gates_workflow.py` → **7 failed** on the live tree (the ONLY red; matches the 7 contract violations: `scripts/**` path triggers for push+pull_request, `scripts` ruff targets, editable install in both jobs, perf-regression gate in `research_gates`).
+- **Baseline re-verified first-hand (Cycle 566):** fresh session has no venv and `/usr/bin/python` lacks `pytest`/`ruff`; `python -m pip install -r requirements.txt` → exit 0 (~1–2 min). Then the representative fast subset `tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → **344 passed**; `python -m ruff check src tests run_*.py scripts` → All checks passed; `python -m ruff format --check ...` → 407 files already formatted.
 - No source/artifact/gate/research changed. Tree unchanged vs origin/main.
 
 ### Unresolved (maintainer action required)
@@ -38,9 +41,9 @@ Await maintainer action on the two blocked items above:
 
 The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization. Re-confirmed this session (Cycle 564): `0  0` (origin/main has **0** new commits; local HEAD == origin/main), clean tree, no new remote commits — **no authorization signal**. Program remains closed; both items still maintainer-blocked.
 
-### Session summary (Cycle 564)
-- What changed: `NEXT_TASK.md` handoff refreshed in place (Cycle 563 → 564) with first-hand evidence; no source/artifact/gate/research modified; tree otherwise unchanged vs origin/main.
-- What was actually verified (first-hand this session): `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` = `0  0`; `git log HEAD..origin/main` empty; `git status --porcelain` empty; `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal**. `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201), exit 0. `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0; `patches/` holds only that single patch. `pip install -r requirements.txt` exit 0; fast subset (inventory + runner-import) → 344 passed; ruff check/format clean (407 files); `tests/test_gates_workflow.py` → 7 failed (the blocked item, patch-verified fixable).
+### Session summary (Cycle 566)
+- What changed: `NEXT_TASK.md` handoff refreshed in place (Cycle 565 → 566) with first-hand patch verification; no source/artifact/gate/research modified; tree otherwise unchanged vs origin/main.
+- What was actually verified (first-hand this session): `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` = `0  0`; `git log HEAD..origin/main` empty; `git status --porcelain` empty; `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal**. `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201), exit 0. `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0; `patches/` holds only that single patch. `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` (resolves all 7 violations). `python -m pytest -q tests/test_gates_workflow.py` → **7 failed** on live tree (matches patch scope). `pip install -r requirements.txt` exit 0; fast subset (inventory + runner-import) → 344 passed; ruff check/format clean (407 files).
 - What remains unresolved: both maintainer-blocked items unchanged (workflow fix landing via `patches/0001-gates-workflow-contract-fix.patch`; H202 paid-source authorization). Program remains closed; nothing unpushed.
 - Approaches already failed: none re-attempted; see list in NEXT_TASK.md (§"Approaches already failed"). Do not re-run full coverage suite (exceeds the 10-min tool timeout by design on an unchanged tree), do not fabricate H202, do not make an empty/control-marker commit.
 - One precise next task: unchanged — await maintainer action on the two blocked items; STOP if neither authorized.

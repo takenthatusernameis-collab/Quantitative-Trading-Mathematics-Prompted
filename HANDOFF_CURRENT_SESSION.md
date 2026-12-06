@@ -1,4 +1,4 @@
-# Current Session Summary (Cycle 565, 2026-12-06)
+# Current Session Summary (Cycle 566, 2026-12-06)
 
 ## What was done
 - Verified program state: CLOSED since Cycle 313, no agent-executable work
@@ -6,6 +6,7 @@
 - Verified hypothesis inventory IN SYNC (H201 == H201) via `verify_hypothesis_inventory.py`
 - Fast test subset (inventory + runner-import): 344 passed
 - Ruff check/format: clean (407 files)
+- **Workflow contract patch verified first-hand:** `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` — the patch applies to the live `gates.yml` and resolves all 7 contract violation(s). `python -m pytest -q tests/test_gates_workflow.py` → 7 failed on the live tree (matches patch scope exactly).
 
 ## What was NOT done (correctly, per rules)
 - Did NOT re-run full test suite / coverage gate as deliverable
@@ -19,5 +20,13 @@ Program remains closed; both items maintainer-blocked. No source/artifact/gate c
 
 ## Next agent's only sanctioned action
 Single bounded `git fetch origin main` to check for maintainer authorization.
+
+## Evidence this session
+- `git rev-list --left-right --count origin/main...HEAD` → `0  0` (no new remote commits)
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201), exit 0
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0
+- `python scripts/verify_gates_workflow_patch.py` → exit 0, PATCH VERIFIED (7 violations resolved)
+- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (live tree)
+- `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → 344 passed
 
 (End)
