@@ -1,17 +1,20 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 561 (2026-12-06): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 562 (2026-12-06): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
 This file consolidates the redundant per-cycle "nothing changed" blocks (Cycles 553–558) into a single authoritative handoff. The repeated blocks added no information; this supersedes them.
 
-### Verified first-hand this session (Cycle 561, 2026-12-06) — not doc-trusted
+### Verified first-hand this session (Cycle 562, 2026-12-06) — not doc-trusted
 - **Sanctioned single bounded check** (`git fetch origin main`):
   `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main);
-  `git status --porcelain` empty; `git log HEAD..origin/main` empty;
+  `git log HEAD..origin/main` empty; `git status --porcelain` empty;
   `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal** (gates.yml unchanged, H-ID still H201).
+- **Cheap deterministic invariants re-run first-hand (Cycle 562):**
+  `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0;
+  `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0 (applies clean);
+  `ls patches/` → only `0001-gates-workflow-contract-fix.patch`. Both maintainer-blocked items unchanged.
 - **Durable correction (re-verified Cycle 560, 2026-12-06) — the "193 ModuleNotFoundError collection errors" claim is STALE, but deps are NOT preinstalled in a fresh session.** In a fresh checkout there is no venv and `/usr/bin/python` lacks `pytest`/`ruff`; the correct, cheap first step IS `python -m pip install -r requirements.txt` (37 lines, ~1–2 min, exit 0). After that, `python -m pytest -q --co` → **5087 tests collected, ZERO collection errors** (verified first-hand Cycle 560). Do NOT chase a phantom dependency problem, but DO run the install first in a fresh environment — skipping it is what produces a misleading "No module named pytest/ruff".
 - **Baseline green apart from the 7 maintainer-blocked tests.** Representative fast subset (`tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py`) → 344 passed. `python -m ruff check src tests run_*.py scripts` → All checks passed; `python -m ruff format --check ...` → 407 files already formatted. Full suite with coverage exceeds the 10-min tool timeout (expected for 5000+ tests) — NOT a regression; do not treat a coverage-run timeout as a failure.
-- **Cheap deterministic invariants:** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean; `patches/` holds only that single maintainer-blocked patch.
 - The 7 `tests/test_gates_workflow.py` failures are the ONLY red tests and are exactly the maintainer-blocked workflow-contract issue (verified: assertions demand `scripts/**` path triggers, `... scripts` ruff targets, editable install, perf-regression gate — all absent from the restored `gates.yml`).
 - No source/artifact/gate/research changed. Tree unchanged vs origin/main.
 
@@ -35,11 +38,11 @@ Await maintainer action on the two blocked items above:
 2. **If a paid/consensus source is authorized:** bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md` (together per contract), open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202 on the paid source.
 3. **If neither is authorized:** free-data research frontier evidenced exhausted; program remains closed. STOP — do not add guards, do not re-probe data sources, do not fabricate H202, do not make an empty/control-marker commit.
 
-The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization. Re-confirmed this session (Cycle 561): `0  0` (origin/main has **0** new commits; local HEAD == origin/main), clean tree, no new remote commits — **no authorization signal**. Program remains closed; both items still maintainer-blocked.
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization. Re-confirmed this session (Cycle 562): `0  0` (origin/main has **0** new commits; local HEAD == origin/main), clean tree, no new remote commits — **no authorization signal**. Program remains closed; both items still maintainer-blocked.
 
-### Session summary (Cycle 561)
-- What changed: none (tree unchanged vs origin/main). No source/artifact/gate/research modified.
-- What was actually verified (first-hand this session): `git fetch origin main` → local main up to date; `git rev-list --left-right --count origin/main...HEAD` → `0  0`; `git status --porcelain` empty; `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal** (gates.yml unchanged, H-ID still H201).
+### Session summary (Cycle 562)
+- What changed: `NEXT_TASK.md` handoff refreshed in place (Cycle 561 → 562) with first-hand evidence; no source/artifact/gate/research modified; tree otherwise unchanged vs origin/main.
+- What was actually verified (first-hand this session): `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` = `0  0`; `git log HEAD..origin/main` empty; `git status --porcelain` empty; `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal**. `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201), exit 0. `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0; `patches/` holds only that single patch.
 - What remains unresolved: both maintainer-blocked items unchanged (workflow fix landing via `patches/0001-gates-workflow-contract-fix.patch`; H202 paid-source authorization). Program remains closed; nothing unpushed.
 - Approaches already failed: none re-attempted; see list in NEXT_TASK.md (§"Approaches already failed"). Do not re-run full coverage suite (exceeds the 10-min tool timeout by design on an unchanged tree), do not fabricate H202, do not make an empty/control-marker commit.
 - One precise next task: unchanged — await maintainer action on the two blocked items; STOP if neither authorized.
