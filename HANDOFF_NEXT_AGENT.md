@@ -8,6 +8,7 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - `git status --porcelain` → empty (clean working tree).
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
+- `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` — patch resolves all 7 violations.
 - `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → 344 passed.
 - `python -m ruff check src tests run_*.py scripts` → All checks passed.
 - `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
