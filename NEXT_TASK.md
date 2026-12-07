@@ -1,10 +1,14 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 571 (2026-12-07): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 573 (2026-12-07): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
 This file consolidates the redundant per-cycle "nothing changed" blocks (Cycles 553–558) into a single authoritative handoff. The repeated blocks added no information; this supersedes them.
 
-### Verified first-hand this session (Cycle 571, 2026-12-07) — not doc-trusted
+### Verified first-hand this session (Cycle 573, 2026-12-07) — not doc-trusted
+- **Sanctioned single bounded check** (`git fetch origin main`): `git rev-list --left-right --count origin/main...HEAD` → `0  0` (HEAD == origin/main); `git log HEAD..origin/main` empty; `git status --porcelain` empty; `git diff HEAD origin/main -- .github/workflows/` empty → **no new maintainer commits, no authorization signal** (H-ID still H201).
+- **Cheap deterministic invariant:** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
+
+State confirmed identical to Cycle 571; no source/artifact/gate/research changed; tree unchanged vs origin/main. See §"Verified first-hand this session (Cycle 571)" below for the full prior first-hand evidence (baseline 5029 passed / 51 skipped / 0 failed excluding the maintainer-blocked gates file; ruff clean; patch verified).
 - **Sanctioned single bounded check** (`git fetch origin main`):
   `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main);
   `git log HEAD..origin/main` empty; `git status --porcelain` empty;
