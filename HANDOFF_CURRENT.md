@@ -1,5 +1,7 @@
 # Handoff — Current Session: H53 recipe verified in dep-enabled env; remaining failures are frozen-count drifts
 
+> **Superseded banner (2026-12-08, Cycle 585):** this doc is superseded by `NEXT_TASK.md` Cycle 585. The authoritative status is: **program CLOSED; both items maintainer-blocked (workflow contract fix landing; H202 paid-source authorization). No agent-executable research work.** Free-data equity/fund cross-section program closed (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus data source; see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313). Verified first-hand this session (Cycle 585): `git fetch origin main` → `0 0` (HEAD == origin/main); `verify_hypothesis_inventory.py` → IN SYNC (H201); patch applies clean & verified; 7/7 gates workflow failures confirmed; 5087 tests collected, 0 errors; ruff clean (407 files). Tree unchanged vs origin/main.
+
 > **Superseded banner (2026-11-20, Cycle 238):** this doc's "Next task — select H182"
 > content (lines 84–93) is **stale by 9+ hypotheses**. The current record is
 > **H1–H190 exhausted/rejected, H189 confirmed data-blocked** (`NEW_FAMILY_RESEARCH_REGISTER.md`
