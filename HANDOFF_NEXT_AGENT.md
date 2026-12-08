@@ -4,8 +4,8 @@
 Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source; see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319). Both items maintainer-blocked. No agent-executable research work.
 
 ## Verification Performed This Session (first-hand, 2026-12-08)
-- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main; **no new maintainer commits on origin/main, no authorization signal**; `git diff HEAD origin/main -- .github/workflows/` empty, H-ID still H201).
 - `git status --porcelain` → empty (clean working tree).
+- `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main; **no new maintainer commits, no authorization signal**; `git diff HEAD origin/main -- .github/workflows/` empty, H-ID still H201).
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
 - `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` — patch resolves all 7 violations.
