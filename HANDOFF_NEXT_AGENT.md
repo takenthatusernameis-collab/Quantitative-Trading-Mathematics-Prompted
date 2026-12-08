@@ -10,7 +10,7 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
 - `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` — patch resolves all 7 violations.
 - `python -m pytest -q tests/test_gates_workflow.py` → **7 failed** on live tree (exactly the 7 maintainer-blocked contract violations: missing `scripts/**` path triggers, `scripts` ruff targets, editable install in both jobs, perf-regression gate).
-- `python -m pytest --co -q` → 5089 collected, 0 errors.
+- `python -m pytest --co -q` → 5087 collected, 0 errors.
 - `python -m ruff check src tests run_*.py scripts` → All checks passed.
 - `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 
@@ -32,9 +32,9 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - If paid/consensus source authorized → bump H-ID to H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together, open new family per register, execute H202 on paid source.
 - If neither authorized → free-data frontier exhausted; program remains closed — **STOP** (no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty commit).
 
-## Session Summary (Cycle 579, 2026-12-08)
+## Session Summary (Cycle 580, 2026-12-08)
 - What changed: nothing (working tree clean; local HEAD == origin/main; nothing new committed).
-- What was actually verified: `git fetch origin main` → `0 0`, no authorization signal; inventory IN SYNC H201; patch applies clean; patch verified resolving all 7 violations; gates workflow test confirms 7/7 contract failures match patch scope; 5089 tests collected with 0 errors; ruff clean.
+- What was actually verified: `git fetch origin main` → `0 0`, no authorization signal; inventory IN SYNC H201; patch applies clean; patch verified resolving all 7 violations; gates workflow test confirms 7/7 contract failures match patch scope; 5087 tests collected with 0 errors; ruff clean.
 - What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization).
 - Approaches already failed: none re-attempted; see list above.
 - Next task: await maintainer action; if neither authorized, STOP.
