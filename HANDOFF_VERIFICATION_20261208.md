@@ -31,11 +31,18 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - If paid/consensus source authorized → bump H-ID to H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together, open new family per register, execute H202 on paid source.
 - If neither authorized → free-data frontier exhausted; program remains closed — **STOP** (no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty commit).
 
-## Session Summary (this session, 2026-12-08)
-- What changed: nothing (working tree clean; local HEAD == origin/main; nothing new committed).
-- What was actually verified: `git fetch origin main` → `0 0`, no authorization signal; inventory IN SYNC H201; patch applies clean; patch verified resolves all 7 violations; test collection clean; ruff clean.
-- What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization).
-- Approaches already failed: none re-attempted; see list above.
-- Next task: await maintainer action; if neither authorized, STOP.
+## Session Summary (Cycle 578, 2026-12-08) — first-hand re-verification
+- `git status --porcelain` → empty (clean working tree).
+- `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main; no new maintainer commits, no authorization signal; `git diff HEAD origin/main -- .github/workflows/` empty, H-ID still H201).
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
+- `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` — patch resolves all 7 violations.
+- `python -m pytest --co -q` → 5087 tests collected, 0 errors.
+- `python -m ruff check src tests run_*.py scripts` → All checks passed.
+- What changed: nothing (working tree clean; nothing new committed).
+- What was actually verified: all of the above (first-hand this session).
+- What remains unresolved: both maintainer-blocked items unchanged (workflow fix landing via the verified patch; H202 paid-source authorization). Program remains closed; nothing agent-executable.
+- Approaches already failed: none re-attempted this session; do NOT re-run the suite, add guards, re-probe sources, fabricate H202, edit `.github/workflows/**` in a commit, or make an empty/control-marker commit.
+- Next task: await maintainer action on the two blocked items; if neither authorized, STOP.
 
 (End)
