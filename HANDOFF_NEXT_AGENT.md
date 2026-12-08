@@ -10,6 +10,7 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
 - `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` — patch resolves all 7 violations.
 - `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (exactly the maintainer-blocked workflow-contract assertions: missing `scripts/**` path filters, `scripts` ruff targets, editable install, perf-regression gate).
+- `python -m pytest --co -q` → 5089 collected, 0 errors.
 - `python -m ruff check src tests run_*.py scripts` → All checks passed.
 - `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 
