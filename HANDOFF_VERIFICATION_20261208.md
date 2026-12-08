@@ -9,9 +9,7 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
 - `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` — patch resolves all 7 violations.
-- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (exactly the maintainer-blocked workflow-contract assertions: missing `scripts/**` path filters, `scripts` ruff targets, editable install, perf-regression gate).
 - `python -m pytest --co -q` → 5089 collected, 0 errors.
-- `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → 344 passed.
 - `python -m ruff check src tests run_*.py scripts` → All checks passed.
 - `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 
@@ -35,7 +33,7 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 
 ## Session Summary (this session, 2026-12-08)
 - What changed: nothing (working tree clean; local HEAD == origin/main; nothing new committed).
-- What was actually verified: `git fetch origin main` → `0 0`, no authorization signal; inventory IN SYNC H201; patch applies clean; representative test subset passed; ruff clean; gates workflow test confirms 7/7 contract failures match patch scope.
+- What was actually verified: `git fetch origin main` → `0 0`, no authorization signal; inventory IN SYNC H201; patch applies clean; patch verified resolves all 7 violations; test collection clean; ruff clean.
 - What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization).
 - Approaches already failed: none re-attempted; see list above.
 - Next task: await maintainer action; if neither authorized, STOP.
