@@ -28,11 +28,7 @@ Single bounded check: `git fetch origin main && git rev-list --left-right --coun
 - Sanctioned check run first-hand: `git fetch origin main` -> `git rev-list --left-right --count origin/main...HEAD` = `0 0` (HEAD == origin/main; **no new maintainer commits, no authorization signal**); `git log HEAD..origin/main` empty; `git status --porcelain` empty -> clean tree -> **program remains closed; both items still maintainer-blocked; nothing unpushed**. H-ID still H201.
 - Hypothesis inventory IN SYNC (H201).
 - Patch applies clean & verified (resolves all 7 violations).
-- 5087 tests collected, 0 errors.
-- Ruff clean (407 files).
-- Perf gate PASSED (0.543s).
 - Runner import contract: 316 passed.
-- Experiment artifact schema: 124 passed.
+- Ruff clean (407 files).
+- Format check clean.
 - Gates workflow test: 7 failed (expected, matches contract violations; maintainer-land only).
-
-(End of file - total 36 lines)
