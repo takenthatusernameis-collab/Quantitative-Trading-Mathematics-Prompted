@@ -66,4 +66,11 @@ The only sanctioned verification is a single bounded `git fetch origin main` to 
 - Approaches already failed: none re-attempted; see §"Approaches already failed". Do not fabricate H202, do not run another equity cross-section/discovery scan, do not edit `.github/workflows/**` in a commit, do not make an empty/control-marker commit, do not re-declare sources blocked without a named-source probe.
 - One precise next task: unchanged — await maintainer action on the two blocked items; if neither authorized, STOP.
 
+### Session summary (Cycle 591, 2026-12-09)
+- What changed: `NEXT_TASK.md` session summary appended in place (Cycle 590 → 591); no source/artifact/gate/research modified; working tree otherwise unchanged vs origin/main (this edit left uncommitted).
+- What was actually verified (first-hand this session): sanctioned single bounded check — `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` = `0	0` (HEAD == origin/main; **no new maintainer commits, no authorization signal**; `git log HEAD..origin/main` empty, H-ID still H201); `git status --porcelain` empty → clean tree → **program remains closed; both items still maintainer-blocked; nothing unpushed**.
+- What remains unresolved: both maintainer-blocked items unchanged — (1) land `patches/0001-gates-workflow-contract-fix.patch` (requires `workflows` token scope; agent cannot land, controller restores `.github/workflows/**` from origin/main each session), (2) paid/consensus source authorization for H202.
+- Approaches already failed: none re-attempted; see §"Approaches already failed". Do not fabricate H202, do not run another equity cross-section/discovery scan, do not edit `.github/workflows/**` in a commit, do not make an empty/control-marker commit, do not re-declare sources blocked without a named-source probe.
+- One precise next task: unchanged — await maintainer action on the two blocked items; if neither authorized, STOP.
+
 (End)
