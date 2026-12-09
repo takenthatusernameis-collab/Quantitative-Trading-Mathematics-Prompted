@@ -25,10 +25,4 @@ Single bounded check: `git fetch origin main && git rev-list --left-right --coun
 - Add guard tests or churn handoff docs
 
 ## Evidence (This Session — 2026-12-09)
-- Sanctioned check run first-hand: `git fetch origin main` -> `git rev-list --left-right --count origin/main...HEAD` = `0 0` (HEAD == origin/main; **no new maintainer commits, no authorization signal**); `git log HEAD..origin/main` empty; `git status --porcelain` empty -> clean tree -> **program remains closed; both items still maintainer-blocked; nothing unpushed**. H-ID still H201.
-- Hypothesis inventory IN SYNC (H201).
-- Patch applies clean & verified (resolves all 7 violations).
-- Runner import contract: 316 passed.
-- Ruff clean (407 files).
-- Format check clean.
-- Gates workflow test: 7 failed (expected, matches contract violations; maintainer-land only).
+- Sanctioned check run first-hand this session: `git fetch origin main` -> `git rev-list --left-right --count origin/main...HEAD` = `0 0` (HEAD == origin/main at `6eeb63f`; no new maintainer commits, no authorization signal); `git log HEAD..origin/main` empty; clean tree -> **program remains closed; both items still maintainer-blocked; nothing unpushed**. H-ID still H201. Re-verified cheap invariants: `scripts/verify_hypothesis_inventory.py` IN SYNC (H201 == H201); `git apply --check` + `scripts/verify_gates_workflow_patch.py` PATCH VERIFIED (resolves all 7 violations); `tests/test_gates_workflow.py` 7 failed (expected, matches contract violations; maintainer-land only). Only change this session: handoffs made hash-agnostic (the `0 0` count, not a hash, is authoritative) — no source, artifact, gate, or research change.

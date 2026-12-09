@@ -6,7 +6,7 @@ This file is the single authoritative handoff. Do NOT append per-cycle "verified
 
 ### Verified first-hand
 
-- **Cycle 600 sanctioned check** (`git fetch origin main`): `git rev-list --left-right --count origin/main...HEAD` → `0  0` (HEAD == origin/main, `fb8cc1b`); `git log HEAD..origin/main` empty; `git status --porcelain` empty before this edit → **no new maintainer commits, no authorization signal** (H-ID still H201).
+- **Cycle 600 sanctioned check** (`git fetch origin main`): `git rev-list --left-right --count origin/main...HEAD` → `0  0` (HEAD == origin/main); `git log HEAD..origin/main` empty; `git status --porcelain` empty before this edit → **no new maintainer commits, no authorization signal** (H-ID still H201). The `0  0` count is authoritative, not any specific hash — agent handoff commits move HEAD while remaining equal to origin/main.
 - **Cheap deterministic invariants (Cycle 600, re-run):** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0. `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0. `python scripts/verify_gates_workflow_patch.py` → `PATCH VERIFIED`, resolves all 7 violations, exit 0.
 - **Full baseline (Cycle 587, first-hand then; not re-run every cycle):** `tests/test_gates_workflow.py` → 7 failed (matches the 7 contract violations); `pytest --co -q` → 5087 tests collected, 0 errors (after `pip install -r requirements.txt` in a fresh session); ruff check + format clean (407 files); `scripts/backtest_perf_regression_gate.py` → PASSED; `tests/test_runner_import_contract.py` → 316 passed; `tests/test_experiment_artifact_schema.py` → 124 passed.
 - No source/artifact/gate/research changed by agents. Tree unchanged vs origin/main apart from this handoff consolidation.
