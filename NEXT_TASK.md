@@ -1,15 +1,16 @@
 # Next Task
 
-## AUTHORITATIVE STATUS — Cycle 600 (2026-12-09): program CLOSED; both items maintainer-blocked. No agent-executable research work.
+## AUTHORITATIVE STATUS — Cycle 604 (2026-12-11): program CLOSED; both items maintainer-blocked. No agent-executable research work.
 
-This file is the single authoritative handoff. Do NOT append per-cycle "verified, nothing changed" summaries — Cycles 587–599 did so (13 near-identical blocks, including duplicated Cycle 590/593 entries), which is the failed churn approach recorded below. Edit this file only when a maintainer signal or a substantive change is found.
+This file is the single authoritative handoff. Do NOT append per-cycle "verified, nothing changed" summaries and do NOT create new `HANDOFF_VERIFICATION_*.md` files — Cycles 587–599 appended 13 near-identical blocks to this file, and Cycles 601–603 then created 4 duplicate `HANDOFF_VERIFICATION_20261211*.md` files (601/602 identical except the title line; 603 adds rows). Cycle 604 consolidates those duplicates away instead of repeating the failed churn approach a further time. Edit this file only when a maintainer signal or a substantive change is found.
 
-### Verified first-hand
+### Verified first-hand (Cycle 604)
 
-- **Cycle 600 sanctioned check** (`git fetch origin main`): `git rev-list --left-right --count origin/main...HEAD` → `0  0` (HEAD == origin/main); `git log HEAD..origin/main` empty; `git status --porcelain` empty before this edit → **no new maintainer commits, no authorization signal** (H-ID still H201). The `0  0` count is authoritative, not any specific hash — agent handoff commits move HEAD while remaining equal to origin/main.
-- **Cheap deterministic invariants (Cycle 600, re-run):** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0. `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0. `python scripts/verify_gates_workflow_patch.py` → `PATCH VERIFIED`, resolves all 7 violations, exit 0.
-- **Full baseline (Cycle 587, first-hand then; not re-run every cycle):** `tests/test_gates_workflow.py` → 7 failed (matches the 7 contract violations); `pytest --co -q` → 5087 tests collected, 0 errors (after `pip install -r requirements.txt` in a fresh session); ruff check + format clean (407 files); `scripts/backtest_perf_regression_gate.py` → PASSED; `tests/test_runner_import_contract.py` → 316 passed; `tests/test_experiment_artifact_schema.py` → 124 passed.
-- No source/artifact/gate/research changed by agents. Tree unchanged vs origin/main apart from this handoff consolidation.
+- **Cycle 604 sanctioned check** (`git fetch origin main`): `git rev-list --left-right --count origin/main...HEAD` → `0  0` (HEAD == origin/main); `git log HEAD..origin/main` empty; `git status --porcelain` empty before this edit → **no new maintainer commits, no authorization signal** (H-ID still H201). The `0  0` count is authoritative, not any specific hash — agent handoff commits move HEAD while remaining equal to origin/main.
+- **Cheap deterministic invariants (Cycle 604, re-run):** `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0. `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0. `python scripts/verify_gates_workflow_patch.py` → `PATCH VERIFIED`, resolves all 7 violations, exit 0.
+- **Focused checks (Cycle 604, re-run; supersedes the extra rows added in Cycle 603's duplicate file):** `tests/test_gates_workflow.py` → 7 failed (exactly the 7 contract violations the patch resolves); `tests/test_verify_hypothesis_inventory.py tests/test_verify_gates_workflow_patch.py` → 43 passed; `tests/test_experiment_artifact_schema.py` → 124 passed; `ruff check` + `ruff format --check` clean (407 files). Full baseline from Cycle 587 (5087 tests collected, 0 errors after `pip install -r requirements.txt`) was not re-run — re-running it as the deliverable is a failed approach below.
+- **Consolidation (Cycle 604):** removed `HANDOFF_VERIFICATION_20261211.md` and `HANDOFF_VERIFICATION_20261211_CYCLE601.md` / `_CYCLE602.md` / `_CYCLE603.md` — duplicate session summaries with no test or code reference to them (grep: no hits in `tests/`). Their verified claims are folded into the bullets above; earlier historical `HANDOFF_VERIFICATION_*` files are untouched. No source/artifact/gate/research changed.
+- Dependencies in this session were already present (Python 3.14.4, pytest 9.2.0, ruff 0.17.7); a fresh session must still run `pip install -r requirements.txt` before collecting tests (see stale-193-errors note below).
 
 ### Unresolved (maintainer action required)
 
@@ -18,7 +19,7 @@ This file is the single authoritative handoff. Do NOT append per-cycle "verified
 
 ### Approaches already failed — do NOT repeat
 
-- Re-running the full suite / coverage gate as the deliverable; appending "verified, nothing to do" blocks; adding guard tests; churning handoff docs — make-work / control-marker commits. (Cycles 587–599 appended 13 such blocks in this file; Cycle 600 consolidates them away.)
+- Re-running the full suite / coverage gate as the deliverable; appending "verified, nothing to do" blocks; creating a new `HANDOFF_VERIFICATION_*.md` per session; adding guard tests; churning handoff docs — make-work / control-marker commits. (Cycles 587–599 appended 13 such blocks here; Cycles 601–603 created 4 duplicate files; Cycle 604 consolidates both.)
 - Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe.
 - Editing `.github/workflows/**` in a commit — controller-restored; token lacks `workflows` scope; a committed workflow change does not persist to origin/main.
 - Re-declaring data sources "blocked" without a named-source probe (all probed).
@@ -33,8 +34,6 @@ Await maintainer action on the two blocked items above:
 
 1. **If the workflow fix is to land:** maintainer applies `patches/0001-gates-workflow-contract-fix.patch` and pushes `origin/main` (requires `workflows` token scope). Flips `tests/test_gates_workflow.py` from 7 failed → 7 passed on the remote.
 2. **If a paid/consensus source is authorized:** bump H-ID to H202 in `AGENTS.md` and `HYPOTHESIS_SPEC.md` (together per contract), open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202 on the paid source.
-3. **If neither is authorized:** free-data research frontier evidenced exhausted; program remains closed. STOP — do not add guards, do not re-probe data sources, do not fabricate H202, do not make an empty/control-marker commit, and do not append another session summary to this file.
+3. **If neither is authorized:** free-data research frontier evidenced exhausted; program remains closed. STOP — do not add guards, do not re-probe data sources, do not fabricate H202, do not make an empty/control-marker commit, do not append another session summary to this file, and do not create another `HANDOFF_VERIFICATION_*.md`. Leave this file unchanged.
 
-The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization, plus the cheap inventory/patch invariants above. Cycle 600 re-confirmed: `0  0`, clean tree, no authorization signal. Program remains closed; both items still maintainer-blocked.
-
-(End of file - total 38 lines)
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization, plus the cheap inventory/patch invariants above. Cycle 604 re-confirmed: `0  0`, clean tree before this consolidation, no authorization signal. Program remains closed; both items still maintainer-blocked.
