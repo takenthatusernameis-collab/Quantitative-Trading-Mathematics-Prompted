@@ -8,7 +8,14 @@ already-fixed state so it stays green after the maintainer lands the change.
 
 The synthetic fixtures below exercise the state machine; the final test runs
 the script against this repository so either "the live workflow is fixed" or
-"the committed patch resolves it" is continuously proven.
+"the committed patch resolves it" is continuously proven. One further test
+guards against mirror drift: the script re-implements the contract
+assertions in ``contract_violations``, so if ``tests/test_gates_workflow.py``
+ever gains an assertion the mirror does not know about, the script could
+report PATCH VERIFIED for a workflow the real contract test still rejects.
+That test materialises the patched (or already-fixed) workflow in a throwaway
+tree together with a copy of the real contract test and runs it there, so
+mirror and real assertions are continuously proven equivalent on this repo.
 """
 
 from __future__ import annotations
@@ -16,6 +23,8 @@ from __future__ import annotations
 import difflib
 import importlib.util
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -238,3 +247,50 @@ def test_live_repository_is_fixed_or_patch_resolves_it(capsys):
     assert module.main(["--repo-root", str(ROOT)]) == 0
     out = capsys.readouterr().out
     assert "CONTRACT SATISFIED" in out or "PATCH VERIFIED" in out
+
+
+def test_patched_live_workflow_passes_real_contract_test(tmp_path):
+    """The patched workflow must pass the real contract test, not just the mirror.
+
+    ``contract_violations`` in the verifier script duplicates the assertions
+    of ``tests/test_gates_workflow.py``; this test runs that real test file
+    against the patched (or already-fixed) workflow in a throwaway tree, so
+    any drift between the mirror and the real assertions fails here instead
+    of surfacing as a false PATCH VERIFIED. The contract test only reads
+    YAML, so the throwaway tree needs no ``conftest.py``.
+    """
+    module = _load_script()
+    live_workflow = ROOT / WORKFLOW_RELPATH
+    live_text = live_workflow.read_text()
+    if module.contract_violations(yaml.safe_load(live_text)):
+        target_text = module.patched_workflow_text(live_workflow, ROOT / PATCH_RELPATH)
+    else:
+        target_text = live_text
+
+    workflow = tmp_path / WORKFLOW_RELPATH
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text(target_text)
+    copied_tests = tmp_path / "tests"
+    copied_tests.mkdir()
+    shutil.copyfile(
+        ROOT / "tests" / "test_gates_workflow.py", copied_tests / "test_gates_workflow.py"
+    )
+    shutil.copyfile(ROOT / "pyproject.toml", tmp_path / "pyproject.toml")
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "tests/test_gates_workflow.py",
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

@@ -21,7 +21,11 @@ Verification (re-run with `python scripts/verify_gates_workflow_patch.py`):
   the patch applies cleanly to the live gates.yml and resolves all 7 assertions
   pinned by tests/test_gates_workflow.py (7 failed -> 7 passed). The script never
   modifies the working tree; it applies the patch to a throwaway copy. Re-verify
-  after any change to gates.yml or the contract test.
+  after any change to gates.yml or the contract test. The equivalence of the
+  verifier's mirrored assertions with the real contract test is pinned by
+  tests/test_verify_gates_workflow_patch.py
+  ::test_patched_live_workflow_passes_real_contract_test, which materialises
+  the patched workflow and runs the real contract test against it.
 
 diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
 index a8126b8..1b72c9b 100644
