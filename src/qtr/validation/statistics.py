@@ -1082,6 +1082,15 @@ def benchmark_significance_gate(
     #   block only short-circuits the degenerate cases. See
     #   test_benchmark_gate_contract.py, the threshold-operand half of the
     #   §H34 gate contract.
+    # Bool operands are not probabilities/ratios: ``bool`` is an ``int``
+    # subclass (and ``np.bool_`` likewise coerces), so ``False`` read as a
+    # p-value of 0.0 and ``True`` as a threshold/IR of 1.0 -- manufactured
+    # passes. Reject them in every position, as the ``validate_strategy``
+    # threshold guard does; valid numeric inputs are unchanged.
+    if any(
+        isinstance(value, (bool, np.bool_)) for value in (p_value, information_ratio, max_p_value)
+    ):
+        return False
     if not (np.isfinite(max_p_value) and 0.0 < max_p_value <= 1.0):
         return False
     if not (np.isfinite(p_value) and 0.0 <= float(p_value) <= 1.0 and np.isfinite(information_ratio)):

@@ -381,6 +381,20 @@ def test_the_gate_fails_closed_on_out_of_domain_p_value():
     assert benchmark_significance_gate(1.5, 1.0, 1.0) is False
 
 
+@pytest.mark.parametrize("bool_value", [True, False, np.bool_(True), np.bool_(False)])
+@pytest.mark.parametrize("position", [0, 1, 2])
+def test_the_gate_fails_closed_on_bool_operands(bool_value, position):
+    """Bool is an ``int`` subclass: ``False`` read as p=0.0 and ``True`` as a
+    threshold/IR of 1.0, so every operand position manufactured a pass
+    (``np.bool_`` coerces the same way). A bool is not a probability or a
+    ratio in any position."""
+    operands = [0.001, 1.0, 0.05]
+    operands[position] = bool_value
+    assert benchmark_significance_gate(*operands) is False
+    # the False-p-value fabrication repro in isolation
+    assert benchmark_significance_gate(False, 1.0, 0.05) is False
+
+
 def test_the_gate_fails_closed_on_a_degenerate_threshold_operand():
     """The third operand -- the significance level the p-value is compared
     against -- was the last unguarded input to a published gate. A non-finite
