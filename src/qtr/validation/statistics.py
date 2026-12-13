@@ -1570,6 +1570,53 @@ def validate_strategy(
     }
     thresholds = {**defaults, **config}
 
+    # Threshold-domain guard. The config keys merge over the defaults above
+    # without any check, so a caller-supplied value replaces the default and
+    # then feeds the downstream comparisons (`sharpe >=
+    # thresholds["min_sharpe"]`, `max_dd >= -thresholds["max_drawdown"]`,
+    # `n_trades >= thresholds["min_trades"]`, ...). Each threshold must be
+    # in the domain its comparison requires:
+    #
+    # * ``min_sharpe``, ``min_profit_factor``,
+    #   ``min_walkforward_stability``, ``min_param_stability``: any finite
+    #   real (negative values are a legitimate caller loosening).
+    # * ``max_drawdown``: a finite non-negative magnitude -- the drawdown
+    #   gate compares ``max_dd >= -max_drawdown``, so ``max_drawdown =
+    #   inf`` makes the gate vacuous (True for every series, including a
+    #   losing one) and ``max_drawdown < 0`` makes it unsatisfiable.
+    # * ``min_trades``: a non-negative integer (a trade count).
+    #
+    # A value outside its domain is not a threshold. Fail closed with the
+    # same all-fail tuple the other degenerate-input guards in this
+    # function return, mirroring the fail-closed pattern of the sibling
+    # gates (benchmark_significance_gate, multiple_testing_correction).
+    for key in (
+        "min_sharpe",
+        "min_profit_factor",
+        "min_walkforward_stability",
+        "min_param_stability",
+    ):
+        value = thresholds[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)):
+            return _validate_strategy_fail_closed(trades)
+        if not np.isfinite(value):
+            return _validate_strategy_fail_closed(trades)
+    min_trades_value = thresholds["min_trades"]
+    if (
+        isinstance(min_trades_value, bool)
+        or not isinstance(min_trades_value, (int, np.integer))
+        or min_trades_value < 0
+    ):
+        return _validate_strategy_fail_closed(trades)
+    max_dd_value = thresholds["max_drawdown"]
+    if (
+        isinstance(max_dd_value, bool)
+        or not isinstance(max_dd_value, (int, float, np.integer, np.floating))
+        or not np.isfinite(max_dd_value)
+        or max_dd_value < 0
+    ):
+        return _validate_strategy_fail_closed(trades)
+
     # Normalise returns to a 1-D float ndarray. This accepts list, tuple,
     # ndarray, Series, and any other array-like, matching the convention in
     # sibling functions (compare_to_benchmark, regime_analysis, ...).

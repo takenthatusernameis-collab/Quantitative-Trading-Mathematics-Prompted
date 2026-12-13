@@ -2193,6 +2193,77 @@ class TestValidateStrategy:
         assert res["all_pass"] is False
         assert res["sharpe"] == 0.0
 
+    # =======================================================================
+    # Threshold-domain guard: config thresholds must be in their domain
+    # (finite reals for min_*; finite non-negative for max_drawdown;
+    # non-negative int for min_trades). Degenerate thresholds must fail
+    # closed, never manufacture a gate pass.
+    # =======================================================================
+    @pytest.mark.parametrize(
+        "key,bad",
+        [
+            ("min_sharpe", float("inf")),
+            ("min_sharpe", float("-inf")),
+            ("min_sharpe", float("nan")),
+            ("min_profit_factor", float("inf")),
+            ("min_profit_factor", float("-inf")),
+            ("min_profit_factor", float("nan")),
+            ("min_walkforward_stability", float("inf")),
+            ("min_walkforward_stability", float("-inf")),
+            ("min_walkforward_stability", float("nan")),
+            ("min_param_stability", float("inf")),
+            ("min_param_stability", float("-inf")),
+            ("min_param_stability", float("nan")),
+            ("max_drawdown", float("inf")),
+            ("max_drawdown", float("-inf")),
+            ("max_drawdown", float("nan")),
+            ("max_drawdown", -0.1),
+            ("min_trades", -1),
+            ("min_trades", 2.5),
+            ("min_trades", float("inf")),
+            ("min_trades", "200"),
+            ("min_sharpe", "1.0"),
+            ("min_sharpe", None),
+            ("min_sharpe", True),
+            ("min_param_stability", None),
+            ("max_drawdown", "0.15"),
+            ("max_drawdown", None),
+        ],
+    )
+    def test_validate_strategy_degenerate_threshold_fails_closed(self, key, bad, rng):
+        returns = rng.normal(0.001, 0.01, 400)
+        trades = self._trades(50)
+        res = st.validate_strategy(returns, trades, {key: bad})
+        assert res["all_pass"] is False
+        # fail-closed tuple: every evidence gate fails (drawdown_pass is the
+        # documented exception -- no exposure means no drawdown)
+        assert res["sharpe_pass"] is False
+        assert res["trades_pass"] is False
+        assert res["profit_factor_pass"] is False
+        assert res["walkforward_pass"] is False
+        assert res["param_stability_pass"] is False
+        assert res == st._validate_strategy_fail_closed(trades)
+
+    def test_validate_strategy_all_negative_inf_thresholds_do_not_manufacture_all_pass(self, rng):
+        """Regression (Cycle 607 pattern): a losing series with caller
+        thresholds loosened to the degenerate boundary (-inf min thresholds,
+        max_drawdown=inf) must NOT get all_pass=True -- the degenerate
+        thresholds used to manufacture a pass on a losing series."""
+        returns = pd.Series([-0.01] * 300)
+        trades = self._trades(50)
+        cfg = {
+            "min_sharpe": -float("inf"),
+            "min_trades": -float("inf"),
+            "min_profit_factor": -float("inf"),
+            "max_drawdown": float("inf"),
+            "min_walkforward_stability": -float("inf"),
+            "min_param_stability": -float("inf"),
+        }
+        res = st.validate_strategy(returns, trades, cfg)
+        assert res["all_pass"] is False
+        assert res["sharpe_pass"] is False
+        assert res == st._validate_strategy_fail_closed(trades)
+
 
 def test_purged_kfold_basic():
     from qtr.validation.statistics import purged_kfold_splits
