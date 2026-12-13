@@ -375,6 +375,7 @@ def test_the_gate_fails_closed_on_degenerate_inputs():
     assert benchmark_significance_gate(1.0, -np.inf) is False
     assert benchmark_significance_gate(0.0, 0.0) is False
 
+
 def test_the_gate_fails_closed_on_out_of_domain_p_value():
     assert benchmark_significance_gate(-0.01, 1.0, 0.05) is False
     assert benchmark_significance_gate(1.01, 1.0, 0.05) is False
