@@ -252,7 +252,12 @@ def bars_per_year(index: pd.DatetimeIndex) -> float:
             return float("nan")
     if len(idx) < 2:
         return float("nan")
-    span_days = (idx[-1] - idx[0]).total_seconds() / 86400.0
+    # The span is order-invariant: storage order is not chronological for a
+    # descending/shuffled axis, so last-minus-first gave a negative span
+    # (descending -> NaN -> annualized_sharpe 0.0) or a truncated span
+    # (shuffled endpoints). max-min is the span of the same bars; for an
+    # ascending index it is bit-identical to last-minus-first.
+    span_days = (idx.max() - idx.min()).total_seconds() / 86400.0
     if span_days <= 0:
         return float("nan")
     return float(len(idx) / (span_days / 365.25))
@@ -1616,6 +1621,21 @@ def validate_strategy(
         or max_dd_value < 0
     ):
         return _validate_strategy_fail_closed(trades)
+
+    # Chronological canonicalization, mirroring the engine/baselines policy
+    # (backtest/engine.py, strategies/baselines.py): the cumprod /
+    # expanding-max / first-half-vs-second-half code below compounds returns
+    # in storage order, so a Series whose DatetimeIndex is descending or
+    # shuffled silently validates the time-reversed path -- the walk-forward
+    # halves swap, which can flip walkforward_pass on the same bars. Keep
+    # first on duplicate labels, then sort; an ascending unique index and
+    # every non-datetime input are unchanged (bit-identical).
+    if (
+        isinstance(returns, pd.Series)
+        and isinstance(returns.index, pd.DatetimeIndex)
+        and (returns.index.has_duplicates or not returns.index.is_monotonic_increasing)
+    ):
+        returns = returns[~returns.index.duplicated(keep="first")].sort_index()
 
     # Normalise returns to a 1-D float ndarray. This accepts list, tuple,
     # ndarray, Series, and any other array-like, matching the convention in

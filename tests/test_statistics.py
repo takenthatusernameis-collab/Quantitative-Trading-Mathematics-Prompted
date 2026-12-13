@@ -2264,6 +2264,38 @@ class TestValidateStrategy:
         assert res["sharpe_pass"] is False
         assert res == st._validate_strategy_fail_closed(trades)
 
+    def test_validate_strategy_descending_datetime_index_matches_ascending(self):
+        """Regression (Cycle 607 pattern): the cumprod / expanding-max /
+        half-split arithmetic compounded returns in storage order, so the
+        same bars under a descending DatetimeIndex validated the
+        time-reversed path -- the walk-forward halves swapped and
+        walkforward_pass flipped False -> True."""
+        idx = pd.date_range("2020-01-01", periods=10, freq="D")
+        vals = np.array([0.02, 0.04, 0.02, 0.04, 0.02, -0.10, 0.08, 0.08, 0.08, 0.08])
+        asc = pd.Series(vals, index=idx)
+        trades = self._trades(50)
+        expected = st.validate_strategy(asc, trades, {})
+        assert not expected["walkforward_pass"]
+        assert st.validate_strategy(asc.iloc[::-1], trades, {}) == expected
+        shuffled = asc.iloc[[9, 0, 8, 1, 7, 2, 6, 3, 5, 4]]
+        assert st.validate_strategy(shuffled, trades, {}) == expected
+        # An ascending DatetimeIndex is unchanged: identical to the plain
+        # array of the same values.
+        assert st.validate_strategy(vals, trades, {}) == expected
+
+    def test_validate_strategy_duplicate_datetime_index_keeps_first(self):
+        """Mirror the engine/baselines canonicalization: a duplicated
+        timestamp label keeps the first bar (storage order), so the
+        duplicated bar never enters the validation arithmetic."""
+        idx = pd.date_range("2020-01-01", periods=10, freq="D")
+        vals = np.array([0.02, 0.04, 0.02, 0.04, 0.02, -0.10, 0.08, 0.08, 0.08, 0.08])
+        asc = pd.Series(vals, index=idx)
+        trades = self._trades(50)
+        dup_idx = idx.insert(1, idx[0])
+        dup_vals = np.insert(vals, 1, 999.0)
+        dup = pd.Series(dup_vals, index=dup_idx)
+        assert st.validate_strategy(dup, trades, {}) == st.validate_strategy(asc, trades, {})
+
 
 def test_purged_kfold_basic():
     from qtr.validation.statistics import purged_kfold_splits
@@ -2329,6 +2361,30 @@ class TestBarsPerYearEdgeCases:
         # line 189: span_days <= 0 returns nan.
         idx = pd.DatetimeIndex(["2020-01-01", "2020-01-01"])
         assert np.isnan(st.bars_per_year(idx))
+
+    def test_bars_per_year_is_storage_order_invariant(self):
+        # Regression: the span was last-minus-first in storage order, so a
+        # descending axis gave a negative span (NaN) and a shuffled axis a
+        # truncated span, for the same bars. The span of a set of timestamps
+        # does not depend on the order they are stored in.
+        idx = pd.date_range("2020-01-01", periods=10, freq="D")
+        expected = st.bars_per_year(idx)
+        assert st.bars_per_year(idx[::-1]) == pytest.approx(expected)
+        shuffled = idx[[9, 0, 8, 1, 7, 2, 6, 3, 5, 4]]
+        assert st.bars_per_year(shuffled) == pytest.approx(expected)
+        # A duplicated leading timestamp keeps the bar count (no dedup
+        # here); only the span is order-invariant.
+        dup = idx.insert(0, idx[0])
+        assert st.bars_per_year(dup[::-1]) == pytest.approx(st.bars_per_year(dup))
+
+    def test_annualized_sharpe_descending_index_matches_ascending(self):
+        # Regression: a descending index made bars_per_year NaN, so
+        # annualized_sharpe silently reported 0.0 for a valid series.
+        idx = pd.date_range("2020-01-01", periods=10, freq="D")
+        rets = np.array([0.01, -0.005, 0.02, -0.01, 0.015, -0.008, 0.012, -0.003, 0.009, -0.006])
+        assert st.annualized_sharpe(rets[::-1], idx[::-1]) == pytest.approx(
+            st.annualized_sharpe(rets, idx)
+        )
 
 
 class TestAnnualizedSharpeEdgeCases:
