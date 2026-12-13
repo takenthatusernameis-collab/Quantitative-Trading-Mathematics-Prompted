@@ -174,6 +174,37 @@ def test_log_dataframe_unique_index_untouched(tmp_path):
     t.finish_experiment()
 
 
+def test_log_dataframe_sorts_unique_unsorted_datetime_index_before_writing(tmp_path):
+    """A unique-but-unsorted (descending) index must match the engine's sorting.
+
+    The engine sorts a non-monotonic DatetimeIndex even without duplicates,
+    so without the same guard the logged artifact would be newest-first
+    while the engine compounds oldest-first -- the logged artifact would not
+    match the engine's input, contrary to this method's contract.
+    """
+    t = ExperimentTracker(log_dir=tmp_path / "logs")
+    t.start_experiment("exp")
+    ascending = pd.DataFrame(
+        {"A": np.arange(10, dtype=float), "B": np.arange(10, dtype=float) * 2},
+        index=pd.date_range("2020-01-01", periods=10, freq="D"),
+    )
+    df = ascending.iloc[::-1].copy()
+    assert not df.index.is_monotonic_increasing
+    assert df.index.is_unique
+    h = t.log_dataframe("desc_idx", df)
+
+    written = pd.read_parquet(
+        t.log_dir / "artifacts" / t.current_experiment.experiment_id / "desc_idx.parquet"
+    )
+    assert written.index.is_monotonic_increasing
+    pd.testing.assert_frame_equal(written, ascending, check_freq=False)
+
+    meta_path = t.log_dir / f"desc_idx_{h}.meta.json"
+    meta = json.loads(meta_path.read_text())
+    assert meta["shape"] == [10, 2]
+    t.finish_experiment()
+
+
 def test_log_dataframe_unique_columns_are_untouched(tmp_path):
     """The dedup guard is a no-op on a clean frame: bit-identical write."""
     t = ExperimentTracker(log_dir=tmp_path / "logs")

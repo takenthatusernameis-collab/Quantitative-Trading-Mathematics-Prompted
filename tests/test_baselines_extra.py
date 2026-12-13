@@ -570,3 +570,49 @@ def test_duplicate_index_is_canonized_keep_first(name, kwargs):
     pd.testing.assert_index_equal(actual.index, expected.index)
     pd.testing.assert_frame_equal(actual, expected)
     assert np.all(np.isfinite(actual.values))
+
+
+# ---------------------------------------------------------------------------
+# Unique-but-unsorted DatetimeIndex canonicalization (look-ahead guard)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "name, kwargs",
+    [
+        ("ma_crossover", {"fast_window": 5, "slow_window": 20}),
+        ("buy_and_hold", {}),
+        ("ewma_crossover", {"fast_span": 5, "slow_span": 20}),
+        ("momentum", {"lookback": 30, "skip": 5, "n_top": 1}),
+        ("mean_reversion", {"window": 20, "num_std": 2.0}),
+        ("time_series_momentum", {"lookback": 60, "skip": 5}),
+        ("vol_scaled_tsmom", {"lookback": 60, "skip": 5, "vol_window": 30}),
+        ("carry", {"lookback": 60}),
+    ],
+)
+def test_unsorted_datetime_index_is_canonized_to_chronological(name, kwargs):
+    """A reversed (unique, descending) panel must not yield look-ahead signals.
+
+    Rolling/ewm windows and ``pct_change`` compound in storage order, so a
+    descending panel silently becomes a time-reversed signal (future bars in
+    every window). Mirror the engine: canonicalize a non-monotonic
+    DatetimeIndex to chronological order so the result is bit-identical to
+    the same bars supplied ascending.
+    """
+    ascending = _deduplicated_index_price_panel()
+    descending = ascending.iloc[::-1].copy()
+    assert not descending.index.is_monotonic_increasing
+    assert descending.index.is_unique
+    strategy = baselines.get_strategy(name)
+    actual = strategy(descending, **kwargs)
+    expected = strategy(ascending, **kwargs)
+    assert actual.index.is_monotonic_increasing
+    pd.testing.assert_frame_equal(actual, expected)
+    assert np.all(np.isfinite(actual.values))
+
+
+def test_non_datetime_index_is_not_sorted_by_canonicalization():
+    """Mirror the engine: only a DatetimeIndex is sorted; other indexes pass through."""
+    prices = pd.DataFrame({"A": [100.0, 101.0, 102.0]}, index=pd.Index([2, 0, 1], name="bar"))
+    actual = baselines.buy_and_hold_signals(prices)
+    pd.testing.assert_index_equal(actual.index, prices.index)

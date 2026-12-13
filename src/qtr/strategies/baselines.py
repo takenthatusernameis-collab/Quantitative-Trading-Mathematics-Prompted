@@ -51,12 +51,21 @@ def _canonicalize_price_panel(prices: pd.DataFrame) -> pd.DataFrame:
     symbol/column or bar is reachable from vendor/cache/concatenation paths;
     pandas rolling/ewm/reindex operations can fail or misalign on duplicate
     labels, so builders fail closed by canonicalizing defensively (symmetric
-    with ``qtr.backtest.engine.run_backtest``). Unique panels are returned
-    unchanged.
+    with ``qtr.backtest.engine.run_backtest``).
+
+    A unique-but-unsorted ``DatetimeIndex`` is the same class: the fetch
+    paths sort, but a panel assembled outside the fetcher (a reversed slice,
+    an out-of-order concatenation) compounds rolling/ewm windows and
+    ``pct_change`` in *storage* order, so a descending panel silently
+    produces time-reversed -- look-ahead -- signals. Sort a non-monotonic
+    DatetimeIndex exactly as the engine does; a sorted panel and a
+    non-datetime index are unchanged, so the clean path is bit-identical.
     """
     if prices.columns.has_duplicates:
         prices = prices.iloc[:, ~prices.columns.duplicated(keep="first")]
-    if prices.index.has_duplicates:
+    if prices.index.has_duplicates or (
+        isinstance(prices.index, pd.DatetimeIndex) and not prices.index.is_monotonic_increasing
+    ):
         prices = prices[~prices.index.duplicated(keep="first")].sort_index()
     return prices
 

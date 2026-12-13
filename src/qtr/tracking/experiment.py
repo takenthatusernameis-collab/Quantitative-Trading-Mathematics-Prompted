@@ -227,8 +227,13 @@ class ExperimentTracker:
         # diverge from what the engine sees: ``run_backtest`` canonicalizes
         # both prices and signals (keep-first, sorted) on entry. Canonicalize
         # here so the logged artifact matches the engine's input exactly. A
-        # unique index is a no-op.
-        if df.index.has_duplicates:
+        # unique-but-unsorted DatetimeIndex is the same class: the engine
+        # sorts it too (a reversed, out-of-order concatenation would otherwise
+        # be logged newest-first while the engine compounds oldest-first).
+        # A sorted index and a non-datetime index are unchanged.
+        if df.index.has_duplicates or (
+            isinstance(df.index, pd.DatetimeIndex) and not df.index.is_monotonic_increasing
+        ):
             df = df[~df.index.duplicated(keep="first")].sort_index()
 
         df.to_parquet(file_path)
