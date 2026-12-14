@@ -1284,6 +1284,18 @@ class TestStressedCostTest:
         )
         assert res == self._zero_for("spread")
 
+    @pytest.mark.parametrize("bad", [10**400, -(10**400)])
+    def test_huge_int_multiplier_fails_closed(self, bad):
+        # A huge int passes the isinstance screen but crashes np.isfinite;
+        # it must reach the same no-evidence tuple, keyed by every supplied
+        # stressor, instead of raising out of the guard.
+        res = st.stressed_cost_test(
+            np.array([0.001, 0.002]),
+            np.array([0.0005, 0.0005]),
+            {"spread": bad, "impact": 2.0},
+        )
+        assert res == self._zero_for("spread", "impact")
+
     def test_negative_multiplier_never_inflates_return(self):
         base_returns = np.array([0.001] * 10)
         base_costs = np.array([0.0005] * 10)

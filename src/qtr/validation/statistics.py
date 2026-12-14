@@ -866,11 +866,28 @@ def stressed_cost_test(
     # closed. For every finite, non-negative multiplier the arithmetic is
     # bit-identical to before: this guard only short-circuits the degenerate
     # cases. See tests/test_statistics.py::TestStressedCostTest.
+    #
+    # A huge ``int`` multiplier (``10**400``, reachable from a YAML integer
+    # or an env-override ``int()`` parse, both arbitrary-precision) passes
+    # the ``isinstance`` screen below but crashes ``np.isfinite`` with
+    # ``TypeError``, raising out of a guard whose contract is to fail
+    # closed -- the same operand class ``validate_strategy`` and
+    # ``capacity_estimate`` already screen with a guarded conversion.
+    # ``_mult_finite`` is that guard here: a screened value ``np.isfinite``
+    # cannot even represent is not a finite multiplier, so it fails closed
+    # like every other degenerate case. For every representable finite
+    # multiplier the result is bit-identical.
+    def _mult_finite(value: object) -> bool:
+        try:
+            return bool(np.isfinite(value))
+        except (TypeError, OverflowError, ValueError):
+            return False
+
     for mult in stress_multipliers.values():
         valid_mult = (
             not isinstance(mult, bool)
             and isinstance(mult, (int, float, np.integer, np.floating))
-            and bool(np.isfinite(mult))
+            and _mult_finite(mult)
             and mult >= 0.0
         )
         if not valid_mult:
