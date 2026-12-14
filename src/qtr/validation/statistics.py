@@ -384,31 +384,20 @@ def walk_forward_splits(
             return False
 
     def _wf_real_scalar(v: object) -> bool:
-        # train_ratio must be a real scalar count/fraction: reject bool,
-        # complex, str, None, list, non-0-d arrays and huge ints that would
-        # otherwise crash np.isfinite / float() (caller-shaped via YAML/env).
-        if isinstance(v, bool) or isinstance(v, np.bool_):
+        # train_ratio must be a real scalar fraction: reject bool, complex,
+        # str, None, list, non-0-d arrays and huge ints that would otherwise
+        # crash np.isfinite / int(len * train_ratio) (caller-shaped via
+        # YAML/env). A 0-d numeric ndarray is a shape the arithmetic has
+        # always accepted here, so it stays valid when finite.
+        if isinstance(v, (bool, np.bool_)):
             return False
         if isinstance(v, np.ndarray):
-            if v.shape != () or not np.issubdtype(v.dtype, np.number) or np.issubdtype(v.dtype, np.complexfloating):
+            if v.shape != () or v.dtype.kind not in "fiu":
                 return False
-            try:
-                f = float(v)
-            except (TypeError, OverflowError, ValueError):
-                return False
-            try:
-                return bool(np.isfinite(f))
-            except (TypeError, OverflowError, ValueError):
-                return False
+            return bool(np.isfinite(float(v)))
         if isinstance(v, (int, float, np.integer, np.floating)):
-            if isinstance(v, complex) or isinstance(v, np.complexfloating):
-                return False
             try:
-                f = float(v)
-            except (TypeError, OverflowError, ValueError):
-                return False
-            try:
-                return bool(np.isfinite(f))
+                return bool(np.isfinite(float(v)))
             except (TypeError, OverflowError, ValueError):
                 return False
         return False
@@ -421,6 +410,15 @@ def walk_forward_splits(
     ):
         return []
     if not _wf_real_scalar(train_ratio):
+        return []
+    # train_ratio is a fraction of the window. Finite values outside
+    # [0, 1] already yielded no splits (an empty train or test side), and
+    # a huge finite ratio made np.arange try to allocate a window-sized
+    # multiple of the data (MemoryError first-hand at 1e9); fail closed
+    # to the same [] instead. Comparisons run on the original operand
+    # (already screened as a finite real scalar), so in-range values keep
+    # their original type in the arithmetic below and are bit-identical.
+    if train_ratio < 0 or train_ratio > 1:
         return []
     if n_samples < 0 or gap < 0 or n_splits <= 0:
         return []

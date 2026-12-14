@@ -462,6 +462,93 @@ class TestWalkForwardSplits:
             _ = list(range(float("nan")))
         assert st.walk_forward_splits(100, n_splits=float("nan")) == []
 
+    @pytest.mark.parametrize(
+        "bad_ratio",
+        [
+            pytest.param(0.7 + 0j, id="complex"),
+            pytest.param([0.7], id="1elem-list"),
+            pytest.param([0.7, 0.3], id="list"),
+            pytest.param("0.7", id="str"),
+            pytest.param(None, id="none"),
+            pytest.param(Decimal("0.7"), id="decimal"),
+            pytest.param(Fraction(7, 10), id="fraction"),
+            pytest.param(True, id="bool-true"),
+            pytest.param(False, id="bool-false"),
+            pytest.param(np.bool_(True), id="np-bool"),
+            pytest.param(np.array([0.7]), id="1elem-array"),
+            pytest.param(np.array([[0.7]]), id="2d-array"),
+            pytest.param(np.array(True), id="0d-bool-array"),
+            pytest.param(np.array("0.7"), id="0d-str-array"),
+            pytest.param(np.array(0.7 + 0j), id="0d-complex-array"),
+            pytest.param(np.array(0.7, dtype=object), id="0d-object-array"),
+            pytest.param(np.array(np.nan), id="0d-nan-array"),
+            pytest.param(np.array(np.inf), id="0d-inf-array"),
+        ],
+    )
+    def test_walk_forward_splits_non_real_train_ratio_fails_closed(self, bad_ratio):
+        """A non-real / non-scalar / bool train_ratio used to raise
+        ``TypeError`` from ``int(len(window) * train_ratio)`` (complex and
+        1-element list passed the old ``_wf_finite`` screen), while ``True``
+        was silently read as a ratio of 1. It must fail closed to ``[]``."""
+        assert st.walk_forward_splits(100, train_ratio=bad_ratio) == []
+
+    @pytest.mark.parametrize(
+        "bad_ratio", [10**400, -(10**400)], ids=["huge-int-pos", "huge-int-neg"]
+    )
+    def test_walk_forward_splits_huge_int_train_ratio_fails_closed(self, bad_ratio):
+        """A huge int passes an isinstance screen but overflows float();
+        it must fail closed instead of raising TypeError/OverflowError."""
+        assert st.walk_forward_splits(100, train_ratio=bad_ratio) == []
+
+    @pytest.mark.parametrize(
+        "bad_ratio",
+        [
+            pytest.param(-1, id="neg-int"),
+            pytest.param(-0.5, id="neg-float"),
+            pytest.param(1.5, id="over-one"),
+            pytest.param(2, id="two"),
+            pytest.param(1e9, id="huge-float"),
+            pytest.param(np.uint64(2**64 - 1), id="uint64-max"),
+            pytest.param(np.array(np.uint64(2**64 - 1)), id="0d-uint64-max"),
+        ],
+    )
+    def test_walk_forward_splits_out_of_range_train_ratio_fails_closed(self, bad_ratio):
+        """train_ratio is a window fraction: values outside [0, 1] already
+        yielded no splits via an empty train/test side, and a huge finite
+        ratio made np.arange try to allocate a window multiple of the
+        data. All must fail closed to [] without raising."""
+        assert st.walk_forward_splits(100, train_ratio=bad_ratio) == []
+
+    def test_walk_forward_splits_train_ratio_contract_rejects_pre_fix(self):
+        """Behavioural negative control: the pre-fix
+        ``int(len(window) * train_ratio)`` raises on complex and on a
+        1-element list, so the fail-closed contract is required."""
+        window = np.arange(0, 20)
+        with pytest.raises(TypeError):
+            _ = int(len(window) * (0.7 + 0j))
+        with pytest.raises(TypeError):
+            _ = int(len(window) * [0.7])
+        assert st.walk_forward_splits(100, train_ratio=0.7 + 0j) == []
+        assert st.walk_forward_splits(100, train_ratio=[0.7]) == []
+
+    def test_walk_forward_splits_zero_d_and_numpy_scalar_ratio_unchanged(self):
+        """Finite 0-d numeric arrays and numpy real scalars are shapes the
+        arithmetic has always accepted; splits stay bit-identical to the
+        equivalent Python float ratio."""
+        base = st.walk_forward_splits(100, n_splits=5, train_ratio=0.7, gap=2)
+        assert len(base) == 5
+        for ratio in (
+            np.float64(0.7),
+            np.float32(0.7),
+            np.array(0.7),
+            np.array(0.7, dtype=np.float32),
+        ):
+            splits = st.walk_forward_splits(100, n_splits=5, train_ratio=ratio, gap=2)
+            assert len(splits) == len(base)
+            for (train_a, test_a), (train_b, test_b) in zip(splits, base, strict=True):
+                assert np.array_equal(train_a, train_b)
+                assert np.array_equal(test_a, test_b)
+
 
 # ===========================================================================
 # multiple_testing_correction
