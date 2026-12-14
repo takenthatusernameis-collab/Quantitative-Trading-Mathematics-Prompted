@@ -1664,6 +1664,23 @@ def validate_strategy(
     # same all-fail tuple the other degenerate-input guards in this
     # function return, mirroring the fail-closed pattern of the sibling
     # gates (benchmark_significance_gate, multiple_testing_correction).
+    #
+    # A huge ``int`` threshold (``10**400`` -- reachable from a YAML integer
+    # or an env-override ``int()`` parse, both arbitrary-precision) passes
+    # the ``isinstance`` screen below but crashes ``np.isfinite`` with
+    # ``TypeError`` (and ``float()`` with ``OverflowError``), raising out of
+    # a guard whose contract is to fail closed -- the same operand class
+    # ``benchmark_significance_gate`` and ``sharpe_ratio`` already screen
+    # with a guarded conversion. ``_is_finite_real`` is that guard here: a
+    # screened value ``np.isfinite`` cannot even represent is not a finite
+    # threshold, so it fails closed like every other degenerate case. For
+    # every representable finite threshold the result is bit-identical.
+    def _is_finite_real(value: object) -> bool:
+        try:
+            return bool(np.isfinite(value))
+        except (TypeError, OverflowError):
+            return False
+
     for key in (
         "min_sharpe",
         "min_profit_factor",
@@ -1673,7 +1690,7 @@ def validate_strategy(
         value = thresholds[key]
         if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)):
             return _validate_strategy_fail_closed(trades)
-        if not np.isfinite(value):
+        if not _is_finite_real(value):
             return _validate_strategy_fail_closed(trades)
     min_trades_value = thresholds["min_trades"]
     if (
@@ -1686,7 +1703,7 @@ def validate_strategy(
     if (
         isinstance(max_dd_value, bool)
         or not isinstance(max_dd_value, (int, float, np.integer, np.floating))
-        or not np.isfinite(max_dd_value)
+        or not _is_finite_real(max_dd_value)
         or max_dd_value < 0
     ):
         return _validate_strategy_fail_closed(trades)

@@ -2230,6 +2230,17 @@ class TestValidateStrategy:
             ("min_param_stability", None),
             ("max_drawdown", "0.15"),
             ("max_drawdown", None),
+            # Huge ints pass the isinstance screen but crash np.isfinite
+            # (TypeError: ufunc cannot coerce) -- the guard must fail
+            # closed instead of raising, mirroring
+            # benchmark_significance_gate / sharpe_ratio.
+            ("min_sharpe", 10**400),
+            ("min_sharpe", -(10**400)),
+            ("min_profit_factor", 10**400),
+            ("min_walkforward_stability", 10**400),
+            ("min_param_stability", 10**400),
+            ("max_drawdown", 10**400),
+            ("max_drawdown", -(10**400)),
         ],
     )
     def test_validate_strategy_degenerate_threshold_fails_closed(self, key, bad, rng):
