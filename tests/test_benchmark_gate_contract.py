@@ -24,6 +24,8 @@ import ast
 import json
 import pathlib
 import sys
+from decimal import Decimal
+from fractions import Fraction
 
 import numpy as np
 import pandas as pd
@@ -394,6 +396,46 @@ def test_the_gate_fails_closed_on_bool_operands(bool_value, position):
     assert benchmark_significance_gate(*operands) is False
     # the False-p-value fabrication repro in isolation
     assert benchmark_significance_gate(False, 1.0, 0.05) is False
+
+
+@pytest.mark.parametrize(
+    "degenerate",
+    [
+        pytest.param("0.01", id="str"),
+        pytest.param(None, id="none"),
+        pytest.param([0.01], id="list"),
+        pytest.param(np.array([0.01]), id="non_0d_array"),
+        pytest.param(np.array(True), id="0d_bool_array"),
+        pytest.param(0.01 + 0j, id="complex"),
+        pytest.param(Decimal("0.01"), id="decimal"),
+        pytest.param(Fraction(1, 100), id="fraction"),
+    ],
+)
+@pytest.mark.parametrize("position", [0, 1, 2])
+def test_the_gate_fails_closed_on_non_real_operands(degenerate, position):
+    """A non-numeric or non-scalar operand is not a probability/ratio. The
+    ``np.isfinite``/``float()`` calls in the guard used to raise ``TypeError``
+    on these instead of failing closed, in every operand position."""
+    operands = [0.001, 1.0, 0.05]
+    operands[position] = degenerate
+    assert benchmark_significance_gate(*operands) is False
+
+
+@pytest.mark.parametrize("position", [0, 1, 2])
+def test_the_gate_fails_closed_on_huge_int_operands(position):
+    """``10**400`` is an ``int`` but overflows ``float()``; it must fail
+    closed rather than raise ``OverflowError`` out of the gate."""
+    operands = [0.001, 1.0, 0.05]
+    operands[position] = 10**400
+    assert benchmark_significance_gate(*operands) is False
+
+
+def test_the_gate_accepts_0d_numeric_arrays_as_before():
+    """A 0-d numeric ndarray has always converted via ``float()`` in this
+    guard, so it stays in the valid domain (float and integer kinds)."""
+    assert benchmark_significance_gate(np.array(0.001), 1.0, 0.05) is True
+    assert benchmark_significance_gate(0.001, np.array(1), 0.05) is True
+    assert benchmark_significance_gate(0.001, 1.0, np.array(0.05)) is True
 
 
 def test_the_gate_fails_closed_on_a_degenerate_threshold_operand():

@@ -1040,6 +1040,7 @@ def benchmark_significance_gate(
     Returns:
         True only if the strategy is significantly better than the benchmark
     """
+
     # Degenerate-operand guard. The gate is a conjunction of two inequalities,
     # so it is only defined when BOTH operands are real numbers in the domain
     # their meaning requires. The two operands the gate compares
@@ -1087,17 +1088,40 @@ def benchmark_significance_gate(
     # p-value of 0.0 and ``True`` as a threshold/IR of 1.0 -- manufactured
     # passes. Reject them in every position, as the ``validate_strategy``
     # threshold guard does; valid numeric inputs are unchanged.
-    if any(
-        isinstance(value, (bool, np.bool_)) for value in (p_value, information_ratio, max_p_value)
-    ):
+    #
+    # Non-real / non-scalar operands fail closed the same way. The guards
+    # below call ``np.isfinite`` / ``float()`` directly, so a ``str``,
+    # ``None``, a list or non-0-d array, a complex, a ``Decimal`` or a
+    # ``Fraction`` used to raise ``TypeError`` out of a gate whose contract
+    # is to fail closed on degenerate inputs (measured first-hand:
+    # ``benchmark_significance_gate("0.01", 1.0, 0.05)`` raised instead of
+    # returning ``False``). A 0-d numeric ndarray is the one non-scalar
+    # shape ``float()`` has always accepted here, so it stays valid;
+    # everything else must be an ``int``/``float``/numpy real scalar. A
+    # huge ``int`` (``10**400``) passes the type check but overflows
+    # ``float()``, so the conversion is guarded too.
+    def _is_real_scalar(value: object) -> bool:
+        if isinstance(value, (bool, np.bool_)):
+            return False
+        if isinstance(value, (int, float, np.integer, np.floating)):
+            return True
+        return isinstance(value, np.ndarray) and value.ndim == 0 and value.dtype.kind in "fiu"
+
+    if not all(_is_real_scalar(value) for value in (p_value, information_ratio, max_p_value)):
         return False
-    if not (np.isfinite(max_p_value) and 0.0 < max_p_value <= 1.0):
+    try:
+        p_value_f = float(p_value)
+        information_ratio_f = float(information_ratio)
+        max_p_value_f = float(max_p_value)
+    except OverflowError:
+        return False
+    if not (np.isfinite(max_p_value_f) and 0.0 < max_p_value_f <= 1.0):
         return False
     if not (
-        np.isfinite(p_value) and 0.0 <= float(p_value) <= 1.0 and np.isfinite(information_ratio)
+        np.isfinite(p_value_f) and 0.0 <= p_value_f <= 1.0 and np.isfinite(information_ratio_f)
     ):
         return False
-    return bool(float(p_value) < float(max_p_value) and float(information_ratio) > 0.0)
+    return bool(p_value_f < max_p_value_f and information_ratio_f > 0.0)
 
 
 def compare_to_benchmark(
