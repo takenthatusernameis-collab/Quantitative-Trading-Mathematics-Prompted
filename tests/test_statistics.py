@@ -1992,6 +1992,65 @@ class TestStatisticalPowerAnalysis:
                 warnings.simplefilter("error")
                 assert st.statistical_power_analysis(**kwargs) == 0
 
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            "0.5",
+            None,
+            [0.5],
+            0.8 + 0j,
+            np.array([0.5]),
+            np.array(True),
+            True,
+            np.bool_(True),
+        ],
+        ids=[
+            "str",
+            "none",
+            "list",
+            "complex",
+            "one_elem_array",
+            "zero_d_bool_array",
+            "bool",
+            "np_bool",
+        ],
+    )
+    def test_non_real_operand_fails_closed_in_every_position(self, bad):
+        """A non-real/non-scalar operand must return 0, not raise.
+
+        The ``np.isfinite`` screen used to call ``np.isfinite`` directly on
+        every operand, so a ``str`` (a YAML/env-parsed config value), a
+        ``None``, a list or non-0-d array, a complex, or a bool (``True``
+        silently read as an effect size of 1.0 and returned 16) raised
+        ``TypeError`` out of a function whose contract is to return ``0``
+        on degenerate inputs.
+        """
+        base = dict(effect_size=0.5, alpha=0.05, power=0.8, std=1.0)
+        for key in base:
+            kwargs = {**base, key: bad}
+            assert st.statistical_power_analysis(**kwargs) == 0
+
+    @pytest.mark.parametrize("key", ["effect_size", "alpha", "power", "std"])
+    @pytest.mark.parametrize("huge", [10**400, -(10**400)], ids=["positive", "negative"])
+    def test_huge_int_operand_fails_closed_in_every_position(self, key, huge):
+        """A huge ``int`` passes the type screen but overflows ``float()``.
+
+        ``10**400`` is reachable from a YAML integer or an env-override
+        ``int()`` parse (both arbitrary-precision) and raised ``TypeError``
+        from ``np.isfinite`` instead of failing closed.
+        """
+        base = dict(effect_size=0.5, alpha=0.05, power=0.8, std=1.0)
+        kwargs = {**base, key: huge}
+        assert st.statistical_power_analysis(**kwargs) == 0
+
+    def test_zero_d_numeric_array_stays_valid(self):
+        """A 0-d numeric ndarray is the shape ``float()`` always accepted."""
+        expected = st.statistical_power_analysis(0.5, alpha=0.05, power=0.8, std=1.0)
+        assert (
+            st.statistical_power_analysis(np.array(0.5), alpha=0.05, power=0.8, std=1.0) == expected
+        )
+        assert st.statistical_power_analysis(np.array(1), alpha=0.05, power=0.8, std=1.0) == 16
+
 
 # ===========================================================================
 # validate_strategy

@@ -1597,21 +1597,53 @@ def statistical_power_analysis(
     # For every input in the valid domain the arithmetic is bit-identical to
     # before: this block only short-circuits the degenerate cases. See
     # tests/test_statistics.py::TestStatisticalPowerAnalysis.
+    #
+    # Non-real / non-scalar operands fail closed the same way, mirroring
+    # ``benchmark_significance_gate``: the ``np.isfinite`` screen below used
+    # to call ``np.isfinite`` directly on every operand, so a ``str``,
+    # ``None``, a list or non-0-d array, a complex, a ``Decimal`` or a
+    # ``Fraction`` raised ``TypeError`` out of a pure function whose contract
+    # is to return ``0`` on degenerate inputs (measured first-hand:
+    # ``statistical_power_analysis("0.5")`` raised instead of returning
+    # ``0``), and a huge ``int`` (``10**400`` -- reachable from a YAML
+    # integer or an env-override ``int()`` parse, both arbitrary-precision)
+    # raised the same way, as in ``validate_strategy``. A bool operand
+    # (``True`` effect size silently reading as ``1.0`` and returning a
+    # sample size of 16) is not a real scalar either. A 0-d numeric ndarray
+    # is the one non-scalar shape ``float()`` has always accepted here, so
+    # it stays valid; everything else must be an ``int``/``float``/numpy real
+    # scalar, and the ``float()`` conversion is guarded against overflow.
+    def _is_real_scalar(value: object) -> bool:
+        if isinstance(value, (bool, np.bool_)):
+            return False
+        if isinstance(value, (int, float, np.integer, np.floating)):
+            return True
+        return isinstance(value, np.ndarray) and value.ndim == 0 and value.dtype.kind in "fiu"
+
+    if not all(_is_real_scalar(value) for value in (effect_size, alpha, power, std)):
+        return 0
+    try:
+        effect_size_f = float(effect_size)
+        alpha_f = float(alpha)
+        power_f = float(power)
+        std_f = float(std)
+    except OverflowError:
+        return 0
     if not (
-        np.isfinite(effect_size)
-        and effect_size > 0
-        and np.isfinite(std)
-        and std > 0
-        and np.isfinite(alpha)
-        and 0.0 < alpha < 1.0
-        and np.isfinite(power)
-        and 0.0 < power < 1.0
+        np.isfinite(effect_size_f)
+        and effect_size_f > 0
+        and np.isfinite(std_f)
+        and std_f > 0
+        and np.isfinite(alpha_f)
+        and 0.0 < alpha_f < 1.0
+        and np.isfinite(power_f)
+        and 0.0 < power_f < 1.0
     ):
         return 0
 
-    z_alpha = norm.ppf(1 - alpha / 2)
-    z_beta = norm.ppf(power)
-    n = 2 * ((z_alpha + z_beta) * std / effect_size) ** 2
+    z_alpha = norm.ppf(1 - alpha_f / 2)
+    z_beta = norm.ppf(power_f)
+    n = 2 * ((z_alpha + z_beta) * std_f / effect_size_f) ** 2
     return int(np.ceil(n))
 
 
