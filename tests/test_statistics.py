@@ -670,6 +670,73 @@ class TestMultipleTestingCorrectionAlphaGuard:
             assert rejected[3]  # p=0.001 * 4 = 0.004 < 0.05
             assert adjusted[3] == pytest.approx(0.004)
 
+    @pytest.mark.parametrize("method", ["bonferroni", "benjamini_hochberg"])
+    @pytest.mark.parametrize(
+        "bad_alpha",
+        [
+            "0.05",
+            None,
+            10**400,
+            -(10**400),
+            [0.05],
+            [0.05, 0.1],
+            0.05 + 0j,
+            Decimal("0.05"),
+            Fraction(1, 20),
+            np.array([0.05, 0.1]),
+        ],
+        ids=[
+            "str",
+            "none",
+            "huge_int",
+            "neg_huge_int",
+            "list_one",
+            "list_two",
+            "complex",
+            "decimal",
+            "fraction",
+            "array_two",
+        ],
+    )
+    def test_non_real_alpha_fail_closed(self, method, bad_alpha):
+        """A non-real/non-scalar ``alpha`` is not a significance level.
+
+        Pre-fix behaviour, measured on this input class: the unguarded
+        ``np.isfinite(alpha) and 0.0 < alpha < 1.0`` screen raised
+        ``TypeError`` (str/None/huge-int/list/complex/Decimal/Fraction)
+        or ``ValueError`` (multi-element list/array) out of a gate whose
+        contract is to fail closed. A quoted YAML significance level or
+        a huge YAML/env integer reaches exactly this screen. The result
+        is now the no-evidence tuple: nothing rejected, every adjusted
+        p-value 1.0.
+        """
+        p = np.array([0.01, 0.04, 0.5, 0.001])
+        rejected, adjusted = st.multiple_testing_correction(p, method, bad_alpha)
+        assert rejected.tolist() == [False] * len(p)
+        assert adjusted.tolist() == [1.0] * len(p)
+
+    def test_non_real_alpha_guard_rejects_pre_fix_crash(self):
+        """Negative control: the pre-fix screen raises on a str alpha, so
+        the fail-closed contract is required to reject it."""
+        with pytest.raises(TypeError):
+            bool(np.isfinite("0.05") and 0.0 < "0.05" < 1.0)
+        p = np.array([0.01, 0.04, 0.5, 0.001])
+        rejected, adjusted = st.multiple_testing_correction(p, "bonferroni", "0.05")
+        assert rejected.tolist() == [False] * len(p)
+        assert adjusted.tolist() == [1.0] * len(p)
+
+    def test_valid_alpha_array_shapes_unchanged(self):
+        """Every alpha shape the pre-fix screen accepted (real scalar,
+        0-d and 1-element numeric arrays) keeps its result."""
+        p = np.array([0.01, 0.04, 0.5, 0.001])
+        expected_rejected, expected_adjusted = st.multiple_testing_correction(
+            p, "bonferroni", 0.05
+        )
+        for alpha in (np.float64(0.05), np.array(0.05), np.array([0.05])):
+            rejected, adjusted = st.multiple_testing_correction(p, "bonferroni", alpha)
+            assert rejected.tolist() == expected_rejected.tolist()
+            assert adjusted.tolist() == expected_adjusted.tolist()
+
 
 # ===========================================================================
 # parameter_sensitivity

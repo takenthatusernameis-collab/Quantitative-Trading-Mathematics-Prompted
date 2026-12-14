@@ -493,7 +493,28 @@ def multiple_testing_correction(
     # gating on ``rejected`` fails closed, and a caller reading ``adjusted``
     # sees 1.0 rather than a manufactured decision. For every finite
     # ``alpha`` in (0, 1) the arithmetic is bit-identical to before.
-    if not (np.isfinite(alpha) and 0.0 < alpha < 1.0):
+    #
+    # A non-real / non-scalar ``alpha`` fails closed the same way. The
+    # screen below used to call ``np.isfinite(alpha)`` and the range
+    # comparison directly, so a ``str`` (a quoted YAML significance level),
+    # ``None``, a list, a complex, a ``Decimal``/``Fraction`` or a huge
+    # ``int`` (``10**400``, reachable from a YAML integer or an
+    # env-override ``int()`` parse) raised ``TypeError``/``ValueError``
+    # out of a gate whose contract is to fail closed on degenerate
+    # inputs -- the same operand class ``benchmark_significance_gate``
+    # and ``validate_strategy`` already screen with a guarded
+    # evaluation. The condition is evaluated unchanged inside the guard,
+    # so every operand the expression has always accepted (real scalars,
+    # 0-d and 1-element numeric arrays) keeps its arithmetic
+    # bit-identical; only operands that raised now reach the
+    # no-evidence tuple.
+    def _alpha_in_domain(value: object) -> bool:
+        try:
+            return bool(np.isfinite(value) and 0.0 < value < 1.0)
+        except (TypeError, OverflowError, ValueError):
+            return False
+
+    if not _alpha_in_domain(alpha):
         return np.zeros(n, dtype=bool), np.ones(n, dtype=float)
 
     if method == "bonferroni":
