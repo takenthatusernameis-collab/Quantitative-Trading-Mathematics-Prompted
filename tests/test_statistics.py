@@ -2716,6 +2716,78 @@ class TestCompareToBenchmarkDegeneratePeriodsPerYear:
             st.compare_to_benchmark(strat, bench, periods_per_year=252.0)
         )
 
+    @pytest.mark.parametrize(
+        "ppy",
+        [
+            pytest.param("252", id="str"),
+            pytest.param(None, id="none"),
+            pytest.param(Decimal(252), id="decimal"),
+            pytest.param(Fraction(252, 1), id="fraction"),
+            pytest.param(252 + 0j, id="complex"),
+            pytest.param([252], id="list"),
+            pytest.param(np.array([252]), id="1elem-array"),
+            pytest.param(np.array([[252]]), id="2d-array"),
+            pytest.param(np.array(True), id="0d-bool-array"),
+            pytest.param(np.array("252"), id="0d-str-array"),
+            pytest.param(True, id="bool-true"),
+            pytest.param(False, id="bool-false"),
+            pytest.param(np.bool_(True), id="np-bool"),
+        ],
+    )
+    def test_non_real_periods_per_year_returns_no_evidence(self, ppy):
+        # A non-real / non-scalar / bool count used to raise ``TypeError``
+        # out of ``np.isfinite`` (or, for a 1-element array, silently return
+        # array-valued result fields; for ``True``, silently annualize with
+        # a count of 1). It must fail closed to ``_no_comparison()``.
+        rng = np.random.default_rng(21)
+        strat = rng.normal(0.001, 0.01, 252)
+        bench = rng.normal(0.0005, 0.01, 252)
+        res = st.compare_to_benchmark(strat, bench, risk_free=0.05, periods_per_year=ppy)
+        assert res == st._no_comparison()
+        assert res["alpha_p_value"] == 1.0
+
+    @pytest.mark.parametrize("ppy", [10**400, -(10**400)], ids=["huge-int-pos", "huge-int-neg"])
+    def test_huge_int_periods_per_year_returns_no_evidence(self, ppy):
+        # A huge int passes the type screen but overflows ``float()``; it
+        # must fail closed instead of raising ``TypeError``/``OverflowError``.
+        rng = np.random.default_rng(21)
+        strat = rng.normal(0.001, 0.01, 252)
+        bench = rng.normal(0.0005, 0.01, 252)
+        res = st.compare_to_benchmark(strat, bench, risk_free=0.05, periods_per_year=ppy)
+        assert res == st._no_comparison()
+
+    def test_zero_dimensional_numeric_period_is_unchanged(self):
+        # A 0-d numeric ndarray (and numpy real scalars) are the shapes the
+        # arithmetic has always accepted; they stay valid and bit-identical
+        # to the equivalent Python int/float count.
+        rng = np.random.default_rng(21)
+        strat = rng.normal(0.001, 0.01, 252)
+        bench = rng.normal(0.0005, 0.01, 252)
+        expected = st.compare_to_benchmark(strat, bench, periods_per_year=252)
+        assert expected != st._no_comparison()
+        for ppy in (np.array(252), np.array(252.0), np.int64(252), np.float64(252.0)):
+            assert st.compare_to_benchmark(strat, bench, periods_per_year=ppy) == expected
+
+    def test_bool_period_is_not_accepted_as_one(self):
+        # ``True`` read as a count of 1 used to annualize with 1 period;
+        # the explicit ``periods_per_year=1`` path must still compute.
+        rng = np.random.default_rng(21)
+        strat = rng.normal(0.001, 0.01, 252)
+        bench = rng.normal(0.0005, 0.01, 252)
+        assert st.compare_to_benchmark(strat, bench, periods_per_year=True) == st._no_comparison()
+        assert st.compare_to_benchmark(strat, bench, periods_per_year=1) != st._no_comparison()
+
+    def test_non_scalar_risk_free_still_raises_with_degenerate_period(self):
+        # The documented ``risk_free`` non-scalar ``TypeError`` is preserved
+        # and fires before the ``periods_per_year`` guard.
+        with pytest.raises(TypeError, match="risk_free must be a scalar"):
+            st.compare_to_benchmark(
+                np.array([0.001, 0.002]),
+                np.array([0.0, 0.001]),
+                risk_free=np.array([0.05]),
+                periods_per_year="252",
+            )
+
     def test_the_contract_rejects_the_pre_fix_zero_period_behaviour(self):
         """Negative control: the pre-fix body raised ``ZeroDivisionError`` for
         ``periods_per_year=0`` and emitted ``nan`` for a negative count. The

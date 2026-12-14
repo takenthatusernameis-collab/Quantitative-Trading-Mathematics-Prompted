@@ -1306,7 +1306,35 @@ def compare_to_benchmark(
     # positive count the arithmetic is bit-identical to before: this guard
     # only short-circuits the degenerate cases. See
     # tests/test_statistics.py::TestCompareToBenchmarkDegeneratePeriodsPerYear.
-    if not np.isfinite(periods_per_year) or periods_per_year <= 0:
+    #
+    # Non-real / non-scalar counts fail closed the same way. The guard used
+    # to call ``np.isfinite(periods_per_year)`` directly, so a ``str``,
+    # ``None``, a list or non-0-d array, a complex, a ``Decimal`` or a
+    # ``Fraction`` raised ``TypeError`` out of a function every caller treats
+    # as returning a dict, a 1-element array silently produced array-valued
+    # result fields, and ``True`` was silently accepted as a count of 1
+    # (measured first-hand). A 0-d numeric ndarray is the one non-scalar
+    # shape the arithmetic has always accepted, so it stays valid; a huge
+    # ``int`` passes the type screen but overflows ``float()``, so the
+    # conversion is guarded too. The conversion is used only for the guard:
+    # valid inputs keep their original type in the arithmetic below, so
+    # every representable finite positive count is bit-identical to before.
+    # The documented ``risk_free`` non-scalar ``TypeError`` above is
+    # untouched and still raised before this guard runs.
+    def _is_real_scalar(value: object) -> bool:
+        if isinstance(value, (bool, np.bool_)):
+            return False
+        if isinstance(value, (int, float, np.integer, np.floating)):
+            return True
+        return isinstance(value, np.ndarray) and value.ndim == 0 and value.dtype.kind in "fiu"
+
+    if not _is_real_scalar(periods_per_year):
+        return _no_comparison()
+    try:
+        periods_per_year_f = float(periods_per_year)
+    except OverflowError:
+        return _no_comparison()
+    if not np.isfinite(periods_per_year_f) or periods_per_year_f <= 0:
         return _no_comparison()
 
     # A multi-symbol benchmark (e.g. a DataFrame slice of a futures
