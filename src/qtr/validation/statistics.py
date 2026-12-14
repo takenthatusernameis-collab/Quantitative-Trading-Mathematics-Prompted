@@ -383,12 +383,44 @@ def walk_forward_splits(
         except (TypeError, OverflowError, ValueError):
             return False
 
-    if not all(_wf_finite(v) for v in (n_samples, n_splits, train_ratio, gap)):
+    def _wf_real_scalar(v: object) -> bool:
+        # train_ratio must be a real scalar count/fraction: reject bool,
+        # complex, str, None, list, non-0-d arrays and huge ints that would
+        # otherwise crash np.isfinite / float() (caller-shaped via YAML/env).
+        if isinstance(v, bool) or isinstance(v, np.bool_):
+            return False
+        if isinstance(v, np.ndarray):
+            if v.shape != () or not np.issubdtype(v.dtype, np.number) or np.issubdtype(v.dtype, np.complexfloating):
+                return False
+            try:
+                f = float(v)
+            except (TypeError, OverflowError, ValueError):
+                return False
+            try:
+                return bool(np.isfinite(f))
+            except (TypeError, OverflowError, ValueError):
+                return False
+        if isinstance(v, (int, float, np.integer, np.floating)):
+            if isinstance(v, complex) or isinstance(v, np.complexfloating):
+                return False
+            try:
+                f = float(v)
+            except (TypeError, OverflowError, ValueError):
+                return False
+            try:
+                return bool(np.isfinite(f))
+            except (TypeError, OverflowError, ValueError):
+                return False
+        return False
+
+    if not all(_wf_finite(v) for v in (n_samples, n_splits, gap)):
         return []
     if not all(
         isinstance(v, (int, np.integer)) and not isinstance(v, bool)
         for v in (n_samples, n_splits, gap)
     ):
+        return []
+    if not _wf_real_scalar(train_ratio):
         return []
     if n_samples < 0 or gap < 0 or n_splits <= 0:
         return []
