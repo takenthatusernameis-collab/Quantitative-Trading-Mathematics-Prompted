@@ -377,7 +377,13 @@ def walk_forward_splits(
     # function already returns for an empty/degenerate window -- rather than
     # raising. For every finite input the arithmetic is bit-identical to
     # before.
-    if not all(np.isfinite(v) for v in (n_samples, n_splits, train_ratio, gap)):
+    def _wf_finite(v: object) -> bool:
+        try:
+            return bool(np.isfinite(v))
+        except (TypeError, OverflowError, ValueError):
+            return False
+
+    if not all(_wf_finite(v) for v in (n_samples, n_splits, train_ratio, gap)):
         return []
     if not all(
         isinstance(v, (int, np.integer)) and not isinstance(v, bool)
@@ -987,11 +993,17 @@ def capacity_estimate(
     # the arithmetic is bit-identical to before: this guard only
     # short-circuits the degenerate cases. See
     # tests/test_statistics.py::TestCapacityEstimate.
+    def _finite_scalar(value: object) -> bool:
+        try:
+            return bool(np.isfinite(value))
+        except (TypeError, OverflowError, ValueError):
+            return False
+
     def _finite_non_negative_scalar(value: object) -> bool:
         return (
             not isinstance(value, bool)
             and isinstance(value, (int, float, np.integer, np.floating))
-            and bool(np.isfinite(value))
+            and _finite_scalar(value)
             and value >= 0.0
         )
 
