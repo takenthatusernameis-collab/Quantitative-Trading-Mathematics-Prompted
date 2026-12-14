@@ -144,13 +144,47 @@ def sharpe_ratio(
     reading it, and the same input class the ``periods_per_year`` guard above
     closes. It fails closed to ``0.0`` like every other degenerate scalar; for
     every finite ``risk_free`` the arithmetic is bit-identical.
+
+    Neither scalar may be a non-real or non-scalar stand-in (a ``str``,
+    ``None``, a list, a complex, a ``Decimal``/``Fraction``, a ``bool``, or a
+    huge ``int`` ``np.isfinite`` cannot screen): those raised or silently
+    coerced (a complex ``risk_free`` returned a complex Sharpe) instead of
+    failing closed to ``0.0``, mirroring ``benchmark_significance_gate``.
     """
     returns = np.asarray(returns, dtype=float)
     if returns.size == 0:
         return 0.0
-    if not np.isfinite(periods_per_year) or periods_per_year <= 0:
+
+    # Non-real-scalar guard on both scalar operands, mirroring
+    # ``benchmark_significance_gate``. The ``np.isfinite`` screens below
+    # used to walk straight into a non-real operand: a ``str``/``None``/
+    # list/complex/``Decimal``/``Fraction`` count or rate raised
+    # ``TypeError`` out of a function every caller treats as returning a
+    # float, a huge ``int`` (``10**400``) raised the same way inside
+    # ``np.isfinite``, and a complex ``risk_free`` silently returned a
+    # complex Sharpe. ``bool`` was accepted as ``1``/``0`` in both
+    # positions, as the sibling guards here reject it. Both operands
+    # fail closed to ``0.0`` -- the no-evidence result above. The valid
+    # domain (``int``/``float``/numpy real scalars and 0-d numeric
+    # ndarrays, the shapes ``np.isfinite`` has always accepted here)
+    # keeps its arithmetic bit-identical: the operands are not converted.
+    def _is_real_scalar(value: object) -> bool:
+        if isinstance(value, (bool, np.bool_)):
+            return False
+        if isinstance(value, (int, float, np.integer, np.floating)):
+            return True
+        return isinstance(value, np.ndarray) and value.ndim == 0 and value.dtype.kind in "fiu"
+
+    if not (_is_real_scalar(periods_per_year) and _is_real_scalar(risk_free)):
         return 0.0
-    if not np.isfinite(risk_free):
+    try:
+        periods_finite = bool(np.isfinite(periods_per_year))
+        risk_free_finite = bool(np.isfinite(risk_free))
+    except (TypeError, OverflowError):
+        return 0.0
+    if not periods_finite or periods_per_year <= 0:
+        return 0.0
+    if not risk_free_finite:
         return 0.0
     excess = returns - risk_free / periods_per_year
     # Tolerance guard: a constant return series has std ~1e-19 from float
