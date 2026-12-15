@@ -1084,6 +1084,80 @@ class TestParameterSensitivity:
             assert res["stability_ratio"] == 0.0
             assert np.isnan(res["optimal_param"])
 
+    @pytest.mark.parametrize(
+        "bad_n",
+        [
+            "20",
+            None,
+            20.0,
+            10.5,
+            complex(20, 0),
+            Decimal(20),
+            Fraction(20, 1),
+            [20],
+            np.array([20]),
+            np.array(20.0),
+            np.array(True),
+            np.array("20"),
+            True,
+            np.bool_(True),
+            10**400,
+            -(10**400),
+            np.iinfo(np.intp).max + 1,
+            np.array(np.uint64(2**63)),
+        ],
+    )
+    def test_non_integer_or_huge_bootstrap_count_fails_closed(self, bad_n):
+        """A non-integer, bool, non-scalar or unindexably huge bootstrap
+        count returns this function's empty-grid fail-closed dict.
+
+        The degenerate guard used to compare the raw operand
+        (``n_bootstrap <= 0``), so a ``str``/``None``/list/complex count
+        (a quoted YAML integer forwarded straight through) raised
+        ``TypeError`` before the now-fixed ``bootstrap_confidence_interval``
+        could ever see it, while a float/``Decimal``/``Fraction``/bool/
+        1-element-array/huge-``int`` count slipped past the comparison and
+        yielded per-row NaN CI bounds with the rest of the dict computed.
+        The screen mirrors the bootstrap's own count screen, so a count
+        accepted here is exactly one the bootstrap accepts.
+        """
+        # Behavioural negative control: the pre-fix raw comparison raises
+        # on a quoted count, so the guard -- not luck -- makes this safe.
+        with pytest.raises(TypeError):
+            _ = "20" <= 0  # type: ignore[operator]
+
+        res = st.parameter_sensitivity(
+            np.zeros((2, 5)), np.array([1.0, 2.0]), n_bootstrap=bad_n, random_state=42
+        )
+        assert res["param_values"].shape == (2,)
+        assert res["metrics"].shape == (0,)
+        assert res["ci_lower"].shape == (0,)
+        assert res["ci_upper"].shape == (0,)
+        assert np.isnan(res["optimal_param"])
+        assert res["optimal_metric"] == 0.0
+        assert res["stability_ratio"] == 0.0
+        assert res["metric_std"] == 0.0
+
+    def test_valid_bootstrap_count_shapes_are_bit_identical(self):
+        """``np.integer`` and 0-d integer-array counts stay valid.
+
+        They are shapes the arithmetic has always accepted here and in the
+        bootstrap; the screen does not convert them, so with the same seed
+        they reproduce the plain ``int`` result exactly.
+        """
+        returns = self._two_regime_returns(np.random.default_rng(1))
+        base = st.parameter_sensitivity(
+            returns, np.array([1.0, 2.0]), n_bootstrap=20, random_state=42
+        )
+        for n_boot in (np.int64(20), np.array(20), np.array(np.int64(20))):
+            res = st.parameter_sensitivity(
+                returns, np.array([1.0, 2.0]), n_bootstrap=n_boot, random_state=42
+            )
+            assert np.array_equal(res["metrics"], base["metrics"])
+            assert np.array_equal(res["ci_lower"], base["ci_lower"])
+            assert np.array_equal(res["ci_upper"], base["ci_upper"])
+            assert res["optimal_param"] == base["optimal_param"]
+
     def test_empty_grid_is_a_no_op_on_every_call(self):
         """The degenerate result is deterministic: no randomness, no crash.
 

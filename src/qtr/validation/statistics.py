@@ -696,7 +696,24 @@ def parameter_sensitivity(
     #   ``bootstrap_confidence_interval``, which now fails closed (see its
     #   own guard) -- but only if this function reaches the loop, so the
     #   empty-params crash above would mask it. Both degenerate classes are
-    #   caught here, at the top, in one place.
+    #   caught here, at the top, in one place. The count must also be a real
+    #   integer scalar: the bare ``n_bootstrap <= 0`` comparison below raised
+    #   ``TypeError`` on a ``str``/``None``/list/complex count (a quoted YAML
+    #   integer forwarded straight through) before the fixed bootstrap could
+    #   ever see it, and a float/``Decimal``/``Fraction``/bool/1-element-array
+    #   or huge-``int`` count (``10**400``, beyond ``np.intp``) slipped past
+    #   the comparison and yielded per-row NaN CI bounds with the rest of the
+    #   dict silently computed -- instead of this function's own empty-grid
+    #   fail-closed dict. The screen mirrors
+    #   ``bootstrap_confidence_interval``'s count screen exactly (an
+    #   ``int``/``np.integer`` or a 0-d integer array, no larger than
+    #   ``np.intp`` can index; bools rejected), so a count this function
+    #   accepts is exactly one the bootstrap accepts, and valid-domain
+    #   counts are unconverted and bit-identical. ``random_state`` is
+    #   deliberately not screened here either: it is consumed by
+    #   ``np.random.SeedSequence`` in ``_bootstrap_seeds`` below, which
+    #   validates its own seed type (and legitimately accepts shapes such
+    #   as a list of ints that a scalar screen would wrongly reject).
     # * a ``returns`` that is not 2-D violates the documented contract
     #   ("2D: n_params x n_obs"). A 1-D array has ``shape[0]`` equal to its
     #   length, so a long 1-D series slips past ``shape[0] < n_params`` and
@@ -715,7 +732,26 @@ def parameter_sensitivity(
     #   sees an empty set rather than an exception. For every input in the
     #   valid domain the arithmetic is bit-identical to before. See
     #   tests/test_statistics.py.
-    if n_params == 0 or returns.ndim != 2 or returns.shape[0] < n_params or n_bootstrap <= 0:
+    def _is_valid_n_bootstrap(value: object) -> bool:
+        if isinstance(value, (bool, np.bool_)):
+            return False
+        if isinstance(value, np.ndarray):
+            return (
+                value.shape == ()
+                and value.dtype.kind in "iu"
+                and bool(value <= np.iinfo(np.intp).max)
+            )
+        if not isinstance(value, (int, np.integer)):
+            return False
+        return bool(value <= np.iinfo(np.intp).max)
+
+    if (
+        n_params == 0
+        or returns.ndim != 2
+        or returns.shape[0] < n_params
+        or not _is_valid_n_bootstrap(n_bootstrap)
+        or n_bootstrap <= 0
+    ):
         return {
             "param_values": np.asarray(param_values, dtype=float),
             "metrics": np.array([], dtype=float),
