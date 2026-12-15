@@ -10,6 +10,8 @@ trade extraction, metric computation, and the absence of look-ahead
 
 import sys
 import warnings
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -1080,3 +1082,122 @@ class TestFailClosedCostGuards:
         # A raw value ``float()`` cannot parse -> None (engine.py:432-435).
         assert _adv_for_symbol({"A": "not-a-number"}, "A") is None
         assert _adv_for_symbol({"A": [1.0, 2.0]}, "A") is None
+
+        # A huge Python int overflows ``float()`` -> None, not OverflowError.
+        with pytest.raises(OverflowError):
+            float(10**400)
+        assert _adv_for_symbol({"A": 10**400}, "A") is None
+
+
+# ============================================================
+# run_backtest config scalars (BacktestConfig / impact coefficient)
+# ============================================================
+class TestRunBacktestConfigScalarGuards:
+    """``initial_capital``/``max_position_size``/``max_leverage`` and the
+    separate market-impact coefficient loop in ``run_backtest`` read
+    caller-config scalars. The bare ``float()``/``math.isfinite()`` paths
+    raised TypeError/OverflowError on non-real shapes (``None``, a quoted
+    string, a complex, a ``Decimal``, a huge int) out of a function whose
+    contract is the fail-closed boundary already used for non-finite
+    values: the empty result for capital, ``0.0`` no-exposure for the
+    caps, ``0.0`` (no impact charge) for the coefficient. The fix routes
+    all four through ``_finite_non_negative_float``, the helper the
+    CostModel methods in the same file already use; valid-domain shapes
+    (int/float/numpy scalars, 0-d numeric arrays) are bit-identical.
+    """
+
+    _DEGENERATE = [
+        "1.0",
+        None,
+        10**400,
+        -(10**400),
+        1 + 2j,
+        Decimal("1.0"),
+        Fraction(1, 1),
+        [1.0],
+        True,
+        np.bool_(True),
+        np.array([1.0]),
+    ]
+
+    def _panel(self):
+        prices = _make_prices(n=10, symbols=("A",))
+        signals = pd.DataFrame({"A": 1.0}, index=prices.index)
+        return prices, signals
+
+    def test_pre_fix_float_conversion_crashes_on_degenerate_scalars(self):
+        with pytest.raises(OverflowError):
+            float(10**400)
+        with pytest.raises(TypeError):
+            float(None)  # type: ignore[arg-type]
+
+    @pytest.mark.parametrize("bad", _DEGENERATE)
+    def test_degenerate_initial_capital_fails_closed_to_empty_result(self, bad):
+        prices, signals = self._panel()
+        res = run_backtest(prices=prices, signals=signals, config=_make_config(initial_capital=bad))
+        assert len(res.equity_curve) == 0
+        assert res.metrics["total_return"] == 0.0
+
+    @pytest.mark.parametrize("bad", _DEGENERATE)
+    def test_degenerate_max_position_size_fails_closed_to_no_exposure(self, bad):
+        prices, signals = self._panel()
+        res = run_backtest(
+            prices=prices, signals=signals, config=_make_config(max_position_size=bad)
+        )
+        assert len(res.equity_curve) == len(prices)
+        assert (res.positions.to_numpy() == 0.0).all()
+
+    @pytest.mark.parametrize("bad", _DEGENERATE)
+    def test_degenerate_max_leverage_fails_closed_to_no_exposure(self, bad):
+        prices, signals = self._panel()
+        res = run_backtest(prices=prices, signals=signals, config=_make_config(max_leverage=bad))
+        assert (res.positions.to_numpy() == 0.0).all()
+
+    @pytest.mark.parametrize("bad", _DEGENERATE)
+    def test_degenerate_impact_coef_fails_closed_to_no_impact_charge(self, bad):
+        prices, signals = self._panel()
+        adv = pd.Series({"A": 1_000_000.0})
+
+        def _run(impact):
+            cfg = _make_config(
+                cost_model=CostModel(
+                    equity_commission_bps=0.0,
+                    equity_spread_bps=0.0,
+                    equity_impact_bps_per_pct_adv=impact,
+                ),
+                max_position_size=2.0,
+                max_leverage=2.0,
+            )
+            return run_backtest(prices=prices, signals=signals, config=cfg, adv=adv)
+
+        res = _run(bad)
+        baseline = _run(0.0)
+        assert res.returns.equals(baseline.returns)
+
+    def test_valid_scalar_shapes_are_bit_identical_to_plain_floats(self):
+        prices, signals = self._panel()
+        adv = pd.Series({"A": 1_000_000.0})
+
+        def _run(**overrides):
+            cfg = _make_config(
+                cost_model=CostModel(
+                    equity_commission_bps=0.0,
+                    equity_spread_bps=0.0,
+                    equity_impact_bps_per_pct_adv=overrides.pop(
+                        "equity_impact_bps_per_pct_adv", 5.0
+                    ),
+                ),
+                **overrides,
+            )
+            return run_backtest(prices=prices, signals=signals, config=cfg, adv=adv)
+
+        plain = _run(initial_capital=1_000_000.0, max_position_size=1.0, max_leverage=1.0)
+        shaped = _run(
+            initial_capital=np.int64(1_000_000),
+            max_position_size=np.array(1.0),
+            max_leverage=np.float64(1.0),
+            equity_impact_bps_per_pct_adv=5,
+        )
+        assert shaped.equity_curve.equals(plain.equity_curve)
+        assert shaped.returns.equals(plain.returns)
+        assert shaped.metrics == plain.metrics

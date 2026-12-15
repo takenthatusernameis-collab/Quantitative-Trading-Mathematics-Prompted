@@ -474,7 +474,7 @@ def _adv_for_symbol(adv: Any, symbol: str) -> float | None:
         return None
     try:
         value = float(raw)
-    except (TypeError, ValueError):
+    except (TypeError, OverflowError, ValueError):
         return None
     if not math.isfinite(value) or value <= 0.0:
         return None
@@ -490,7 +490,18 @@ def run_backtest(
     screen_non_positive_prices: bool = True,
 ) -> BacktestResult:
     cfg: BacktestConfig = config
-    capital = float(cfg.initial_capital)
+    # ``initial_capital`` is the same caller-config scalar class
+    # ``_finite_non_negative_float`` screens for the CostModel: a bare
+    # ``float(cfg.initial_capital)`` raised TypeError/OverflowError on a
+    # None/str/complex/list/huge-int config value (reproduced first-hand)
+    # out of a function whose contract is the empty result for a
+    # non-finite or non-positive capital. Route it through that helper
+    # (None -> 0.0 -> the empty-result check below); representable finite
+    # values convert to the identical float, so the valid path is
+    # bit-identical.
+    capital = _finite_non_negative_float(cfg.initial_capital)
+    if capital is None:
+        capital = 0.0
 
     empty_result = BacktestResult(
         config=cfg,
@@ -628,7 +639,11 @@ def run_backtest(
     asset_ret = prices[columns].astype(float).pct_change().fillna(0.0)
 
     # Position-size cap, then short-sale clipping.
-    max_pos = float(cfg.max_position_size)
+    # Screened through ``_finite_non_negative_float`` (see the
+    # ``initial_capital`` note above): a bare ``float()``/``isfinite``
+    # raised on non-real config shapes out of a builder whose contract is
+    # the 0.0 no-exposure boundary. Every finite non-negative value is
+    # unchanged, so the clean path is bit-identical.
     # A negative or non-finite per-asset cap is a sign error or an impossible
     # bound, not a cap. ``positions.clip(lower=-max_pos, upper=max_pos)`` with a
     # negative ``max_pos`` inverts the two bounds (pandas then applies neither
@@ -640,7 +655,8 @@ def run_backtest(
     # non-finite ``max_leverage`` -- so a bad cap can only ever *remove*
     # exposure, never manufacture it. Every finite non-negative value is
     # unchanged, so the clean path is bit-identical.
-    if not math.isfinite(max_pos) or max_pos < 0.0:
+    max_pos = _finite_non_negative_float(cfg.max_position_size)
+    if max_pos is None:
         max_pos = 0.0
     positions = positions.clip(lower=-max_pos, upper=max_pos)
     if not bool(cfg.allow_short):
@@ -655,8 +671,8 @@ def run_backtest(
             if not (math.isfinite(multiplier) and multiplier > 0.0):
                 positions[sym] = 0.0
 
-    max_leverage = float(cfg.max_leverage)
-    if not math.isfinite(max_leverage) or max_leverage < 0.0:
+    max_leverage = _finite_non_negative_float(cfg.max_leverage)
+    if max_leverage is None:
         max_leverage = 0.0
 
     # Gross-leverage normalization: scale every position down when gross
@@ -703,8 +719,8 @@ def run_backtest(
         # boundary -- so a bad coefficient can only ever REMOVE the impact
         # charge, never invert or blow it up. Every finite non-negative
         # coefficient is unchanged, so the clean path is bit-identical.
-        impact_coef = cost_model.equity_impact_bps_per_pct_adv
-        if not math.isfinite(impact_coef) or impact_coef < 0.0:
+        impact_coef = _finite_non_negative_float(cost_model.equity_impact_bps_per_pct_adv)
+        if impact_coef is None:
             impact_coef = 0.0
         if impact_coef and adv is not None:
             for sym in columns:
