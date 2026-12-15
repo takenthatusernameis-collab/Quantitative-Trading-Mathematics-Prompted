@@ -1835,7 +1835,9 @@ class TestBareStringSymbols:
         monkeypatch.setitem(sys.modules, "ccxt", fake_ccxt)
 
         fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
-        bare = fetcher.fetch_ccxt("binance", "BTC/USDT", "2020-01-01", "2020-02-01", use_cache=False)
+        bare = fetcher.fetch_ccxt(
+            "binance", "BTC/USDT", "2020-01-01", "2020-02-01", use_cache=False
+        )
         assert calls == ["BTC/USDT"]
         assert list(bare) == ["BTC/USDT"]
         assert len(bare["BTC/USDT"]) == 2
