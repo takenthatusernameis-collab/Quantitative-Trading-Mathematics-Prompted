@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from decimal import Decimal
+from fractions import Fraction
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -274,6 +277,76 @@ def test_is_finite_non_negative_huge_int_fails_closed():
     builder."""
     assert not baselines._is_finite_non_negative(10**400)
     assert not baselines._is_finite_non_negative(-(10**400))
+
+
+def test_is_finite_real_distinguishes_valid_weights():
+    assert baselines._is_finite_real(2)
+    assert baselines._is_finite_real(0.5)
+    assert baselines._is_finite_real(-0.5)
+    assert baselines._is_finite_real(np.int64(1))
+    assert baselines._is_finite_real(np.float64(1.5))
+    assert baselines._is_finite_real(0.0)
+    assert not baselines._is_finite_real(True)
+    assert not baselines._is_finite_real(np.bool_(True))
+    assert not baselines._is_finite_real("0.5")
+    assert not baselines._is_finite_real(None)
+    assert not baselines._is_finite_real(1 + 2j)
+    assert not baselines._is_finite_real(float("nan"))
+    assert not baselines._is_finite_real(float("inf"))
+    assert not baselines._is_finite_real(float("-inf"))
+    assert not baselines._is_finite_real(10**400)
+    assert not baselines._is_finite_real(-(10**400))
+
+
+_BAD_WEIGHTS = [
+    None,
+    "0.5",
+    [],
+    [0.5],
+    {"x": 1},
+    1 + 2j,
+    Decimal("0.5"),
+    Fraction(1, 2),
+    True,
+    np.bool_(True),
+    10**400,
+    -(10**400),
+    float("nan"),
+    float("inf"),
+    float("-inf"),
+    np.array(0.5),
+    np.array([0.5]),
+    np.array("0.5"),
+]
+
+
+@pytest.mark.parametrize("bad", _BAD_WEIGHTS)
+def test_buy_and_hold_non_finite_real_weight_fails_closed(bad):
+    """``weight`` fed ``pd.DataFrame`` raw: a list/0-d array raised
+    ``ValueError`` in the builder and a complex/huge-int weight crashed
+    the engine downstream; every degenerate shape now yields the
+    all-zero (no-exposure) frame the sibling builders return."""
+    prices = _make_prices(n_days=20)
+    sig = baselines.buy_and_hold_signals(prices, weight=bad)
+    assert sig.shape == prices.shape
+    assert sig.index.equals(prices.index)
+    assert list(sig.columns) == list(prices.columns)
+    assert (sig.values == 0).all()
+
+
+def test_buy_and_hold_valid_weights_bit_identical():
+    """Representable finite weights keep their original value/type,
+    including a negative (short-benchmark) weight."""
+    prices = _make_prices(n_days=20)
+    sig = baselines.buy_and_hold_signals(prices, weight=0.3)
+    assert (sig.values == 0.3).all()
+    sig_int = baselines.buy_and_hold_signals(prices, weight=1)
+    assert (sig_int.values == 1).all()
+    assert sig_int.dtypes.iloc[0] == np.dtype("int64")
+    sig_neg = baselines.buy_and_hold_signals(prices, weight=-0.5)
+    assert (sig_neg.values == -0.5).all()
+    sig_np = baselines.buy_and_hold_signals(prices, weight=np.float64(0.25))
+    assert (sig_np.values == 0.25).all()
 
 
 def test_momentum_intp_max_lookback_still_runs():

@@ -65,6 +65,33 @@ def _is_finite_non_negative(value: object) -> bool:
     return finite and value >= 0.0
 
 
+def _is_finite_real(value: object) -> bool:
+    """Whether ``value`` is a finite real weight (sign included).
+
+    ``buy_and_hold_signals``' ``weight`` is the one scalar parameter in this
+    module the sibling screens did not cover: the value was handed raw to
+    ``pd.DataFrame(weight, ...)``, so a list or 0-d array weight raised
+    ``ValueError`` out of the builder, a complex or huge-``int`` weight
+    produced an object/complex frame that crashed the engine's
+    ``astype(float)`` downstream, and an ``inf`` weight silently booked a
+    cap-sized position.  Unlike a cap, a weight's sign is the caller's
+    intent (a negative weight is a short benchmark), so this screen is
+    ``_is_finite_non_negative`` without the sign test: every representable
+    finite int/float/``np.integer``/``np.floating`` weight -- ``bool``
+    excluded, as in the sibling screens -- stays valid and unconverted.
+    A huge Python ``int`` makes ``np.isfinite`` raise ``TypeError``, so
+    that call is guarded and such a value fails closed, as in
+    ``_is_finite_non_negative``.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)):
+        return False
+    try:
+        finite = bool(np.isfinite(value))
+    except (TypeError, OverflowError, ValueError):
+        return False
+    return finite
+
+
 def _drop_duplicate_price_columns(prices: pd.DataFrame) -> pd.DataFrame:
     if not prices.columns.has_duplicates:
         return prices
@@ -162,6 +189,8 @@ def buy_and_hold_signals(
         DataFrame of constant position weights
     """
     prices = _canonicalize_price_panel(prices)
+    if not _is_finite_real(weight):
+        return pd.DataFrame(0.0, index=prices.index, columns=prices.columns)
     return pd.DataFrame(
         weight,
         index=prices.index,
