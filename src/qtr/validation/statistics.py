@@ -2141,12 +2141,15 @@ def validate_strategy(
     return results
 
 
+_PURGED_CV_NOT_SUPPLIED: Any = object()
+
+
 def _purged_cv_operands_valid(
     n_samples: Any,
     n_splits: Any,
     purge: Any,
     embargo: Any,
-    n_test_splits: Any | None = None,
+    n_test_splits: Any = _PURGED_CV_NOT_SUPPLIED,
 ) -> bool:
     """Whether the shared purged/CV operands are finite, non-negative integers.
 
@@ -2189,6 +2192,16 @@ def _purged_cv_operands_valid(
       rest of the series today, so screening them would change valid
       behaviour. An un-indexable ``n_samples`` fails closed to ``[]``.
 
+    * a ``n_test_splits=None`` (a YAML null forwarded through caller config)
+      collided with this guard's old ``None`` default meaning "not supplied"
+      (the ``purged_kfold_splits`` path): the operand was excluded from the
+      screen, passed it, and raised ``TypeError`` at the
+      ``n_test_splits >= n_splits`` comparison in ``combinatorial_purged_cv``
+      (reproduced first-hand). "Not supplied" is now a private sentinel, so
+      a caller-supplied ``None`` is screened like every other non-integer
+      operand and fails closed to ``[]``; ``None`` was never a valid count
+      here (it crashed), so no valid-domain behaviour changes.
+
     The valid domain keeps ``0`` for ``purge``/``embargo``/``n_test_splits``
     (the documented degenerate boundary: no purge, no embargo, and for the
     combinatorial scheme ``n_test_splits == 0`` is the empty-combination case
@@ -2204,7 +2217,7 @@ def _purged_cv_operands_valid(
     the degenerate cases. See tests/test_statistics.py.
     """
     operands = (n_samples, n_splits, purge, embargo)
-    if n_test_splits is not None:
+    if n_test_splits is not _PURGED_CV_NOT_SUPPLIED:
         operands = operands + (n_test_splits,)
     if not all(
         isinstance(op, (int, np.integer)) and not isinstance(op, bool) and op >= 0

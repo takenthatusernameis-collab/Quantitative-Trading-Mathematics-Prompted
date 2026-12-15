@@ -3173,12 +3173,27 @@ class TestPurgedCvDegenerateOperands:
             dict(n_test_splits=1.5),
             dict(n_test_splits=-2),
             dict(n_test_splits=True),
+            dict(n_test_splits=None),
         ],
     )
     def test_combinatorial_cv_bad_sample_split_or_test_count(self, kwargs):
         call_kwargs = {"n_samples": 100, **kwargs}
         call_kwargs.setdefault("n_splits", 5)
         assert st.combinatorial_purged_cv(**call_kwargs) == []
+
+    def test_none_n_test_splits_fails_closed_not_sentinel(self):
+        # Behavioural negative control: the guard used ``None`` both as its
+        # "not supplied" default (the purged-kfold path) and as a possible
+        # caller value, so ``n_test_splits=None`` (a YAML null forwarded
+        # through caller config) skipped the screen and raised TypeError at
+        # ``n_test_splits >= n_splits``. Reconstruct that pre-fix comparison
+        # and require it to raise; the real function must fail closed. The
+        # not-supplied path itself (purged k-fold) is unchanged.
+        with pytest.raises(TypeError):
+            None >= 5
+        assert st.combinatorial_purged_cv(100, n_splits=5, n_test_splits=None) == []
+        assert len(st.purged_kfold_splits(100, n_splits=5)) == 5
+        assert len(st.combinatorial_purged_cv(100, n_splits=5, n_test_splits=2)) == 10
 
     def test_purged_kfold_negative_purge_inverts_window(self):
         # Negative control: ``purge=-1`` used to yield ``lo = test_start + 1``,
