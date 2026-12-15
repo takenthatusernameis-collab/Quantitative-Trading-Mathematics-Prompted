@@ -2548,6 +2548,38 @@ class TestValidateStrategy:
         assert res["sharpe"] == 0.0
         assert res["n_trades"] == 50
 
+    @pytest.mark.parametrize(
+        "bad_config",
+        [5, "strict", ["min_sharpe"], 3.14, True, (1, 2), 10**400],
+        ids=["int", "str", "list", "float", "bool", "tuple", "huge-int"],
+    )
+    def test_validate_strategy_non_dict_config_degrades_to_defaults(self, rng, bad_config):
+        """A non-dict config container degrades to {} (defaults), never raises.
+
+        ``config`` is the YAML-loaded ``CONFIG["validation"]`` node in every
+        in-tree caller, so ``validation: strict``/``validation: 5`` in the
+        config file forwarded a scalar into ``{**defaults, **config}`` and
+        raised TypeError out of the gate. A non-dict container is the same
+        absent-section class as ``config=None``: the default thresholds
+        apply, so the result is exactly the ``config={}`` result.
+        """
+        # Pre-fix negative control: the raw merge raised TypeError.
+        with pytest.raises(TypeError):
+            {**{"min_sharpe": 1.0}, **bad_config}
+        returns = rng.normal(0.001, 0.01, 200)
+        trades = self._trades(50)
+        expected = st.validate_strategy(returns, trades, {})
+        res = st.validate_strategy(returns, trades, bad_config)
+        assert res == expected
+
+    def test_validate_strategy_dict_config_still_merged(self):
+        """A real dict config is merged over the defaults unchanged."""
+        returns = np.array([0.001] * 100)
+        trades = self._trades(50)
+        res = st.validate_strategy(returns, trades, {"min_trades": 50})
+        assert res["n_trades"] == 50
+        assert res["trades_pass"] is True
+
     def test_validate_strategy_trades_none_fails_closed(self):
         """trades=None is a caller type violation; must fail closed, not raise."""
         returns = np.array([0.001] * 100)

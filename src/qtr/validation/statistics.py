@@ -1855,10 +1855,27 @@ def validate_strategy(
     # Caller-type guards: None for trades/config are type violations.
     # Fail closed rather than raise, for consistency with the other
     # degenerate-input guards in this function.
-    if config is None:
-        config = {}
     if trades is None:
         trades = pd.DataFrame()
+    # The config *container* gets the same screen the threshold *entries*
+    # below already have: ``config`` is a YAML-loaded mapping in every
+    # in-tree caller (``run_baseline``/``run_experiment`` forward
+    # ``CONFIG["validation"]`` straight through), so a section that parses
+    # as a scalar/list/string (``validation: strict``, ``validation: 5``)
+    # reaches ``{**defaults, **config}`` raw and raises
+    # ``TypeError: ... object is not a mapping`` out of the gate whose
+    # contract is to fail closed (reproduced first-hand for int/str/list/
+    # float/bool/tuple containers). This is the container half of the same
+    # defect class Cycle 621 closed for ``CostModel.futures_specs``: the
+    # entries were screened, the container was not. Degrade a non-dict
+    # container to ``{}`` -- the same tuple the ``config=None`` case already
+    # returns (the default PROMPT_V2 thresholds apply; ``None`` is not a
+    # dict either, so it takes this same path) -- via the same
+    # ``isinstance(..., dict)`` screen the config/insider/CostModel layers
+    # use. A real dict is merged unchanged, so every valid-domain config is
+    # bit-identical.
+    if not isinstance(config, dict):
+        config = {}
 
     defaults = {
         "min_sharpe": 1.0,
