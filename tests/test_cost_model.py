@@ -505,6 +505,86 @@ class TestCostModelDegenerateInput:
             == base.metrics["total_return"]
         )
 
+    def test_future_cost_and_multiplier_drop_a_non_mapping_specs_container(self):
+        # The container itself comes from the same untrusted config as the
+        # spec entries above: a YAML ``futures_specs:`` null / list / string /
+        # scalar loaded into the dataclass is not a mapping, so
+        # ``symbol in self.futures_specs`` raised ``TypeError`` (None/int/
+        # float) and a list/string containing the symbol raised it on the
+        # subscription -- out of methods every caller treats as returning a
+        # float. A non-dict container degrades to ``{}`` (the absent-spec
+        # path), so the per-symbol defaults apply, exactly as for an absent
+        # symbol. Valid dict containers are unchanged (pinned by the
+        # neighbouring tests and re-pinned here).
+        defaults = dict(
+            future_commission_per_contract=2.0,
+            future_tick_value=50.0,
+            future_spread_ticks=1.0,
+            future_slippage_ticks=0.5,
+            future_contract_multiplier=50.0,
+        )
+        absent = CostModel(**defaults)
+        for bad_container in (None, ["ES"], "ES", 5, 3.14, True):
+            cm = CostModel(futures_specs=bad_container, **defaults)
+            assert cm.future_cost_per_contract("ES") == absent.future_cost_per_contract("ES"), (
+                bad_container
+            )
+            assert (
+                cm.get_future_contract_multiplier("ES")
+                == absent.get_future_contract_multiplier("ES")
+                == 50.0
+            ), bad_container
+        # Behavioural negative control: the pre-guard consumers tested
+        # membership in / subscribed the raw container, which raises on
+        # every one of these shapes.
+        for bad_container in (None, ["ES"], "ES", 5, 3.14, True):
+            with pytest.raises(TypeError):
+                bad_container["ES"]  # type: ignore[index]
+        # A valid dict container is unchanged.
+        assert CostModel(
+            futures_specs={
+                "ES": {
+                    "commission": 2.0,
+                    "tick_value": 50.0,
+                    "spread_ticks": 1.0,
+                    "slippage_ticks": 0.5,
+                    "multiplier": 50.0,
+                }
+            },
+            **defaults,
+        ).future_cost_per_contract("ES") == pytest.approx(77.0)
+
+    def test_the_engine_futures_path_does_not_crash_on_a_non_mapping_specs_container(self):
+        # End-to-end: the engine's futures path calls
+        # ``get_future_contract_multiplier`` (twice) and
+        # ``future_cost_per_contract`` per column, so a non-dict
+        # ``futures_specs`` container used to abort the whole run_backtest.
+        # The guarded methods degrade to the absent-spec defaults, so the
+        # result is finite and identical to the ``futures_specs={}`` run.
+        prices, signals = self._futures_panel()
+        base_cfg = dict(
+            initial_capital=1_000_000.0,
+            asset_class=AssetClass.FUTURE,
+            max_position_size=1.0,
+            max_leverage=1.0,
+            allow_short=False,
+        )
+        absent = run_backtest(
+            prices=prices,
+            signals=signals,
+            config=BacktestConfig(cost_model=CostModel(futures_specs={}), **base_cfg),
+        )
+        for bad_container in (None, ["ES=F"], "ES=F", 5):
+            res = run_backtest(
+                prices=prices,
+                signals=signals,
+                config=BacktestConfig(
+                    cost_model=CostModel(futures_specs=bad_container), **base_cfg
+                ),
+            )
+            assert np.isfinite(res.metrics["total_return"]), bad_container
+            assert res.metrics["total_return"] == absent.metrics["total_return"], bad_container
+
     @staticmethod
     def _futures_panel(price: float = 100.0, n: int = 6) -> tuple[pd.DataFrame, pd.DataFrame]:
         rng = np.random.default_rng(7)

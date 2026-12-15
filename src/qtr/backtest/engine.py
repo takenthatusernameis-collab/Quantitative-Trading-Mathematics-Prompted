@@ -181,8 +181,20 @@ class CostModel:
 
     def future_cost_per_contract(self, symbol: str | None = None) -> float:
         """Per-contract dollar cost: commission + (spread + slippage) * tick."""
-        if symbol is not None and symbol in self.futures_specs:
-            entry = self.futures_specs[symbol]
+        # The container itself is from the same untrusted config as the
+        # entries ``_as_spec_mapping`` screens: a YAML ``futures_specs:``
+        # null, list, string or scalar loaded into the dataclass is not a
+        # mapping, so ``symbol in self.futures_specs`` raised ``TypeError``
+        # (``None``/int/float) or the subscription raised it (a list/string
+        # containing the symbol) -- out of a method every caller treats as
+        # returning a float, and out of the engine's futures path, which
+        # calls this per column (both reproduced first-hand). Degrade a
+        # non-dict container to ``{}`` via the same screen, i.e. the
+        # absent-spec path: the per-symbol defaults apply. A real dict is
+        # returned unchanged, so valid specs are bit-identical.
+        specs_by_symbol = self._as_spec_mapping(self.futures_specs)
+        if symbol is not None and symbol in specs_by_symbol:
+            entry = specs_by_symbol[symbol]
             if not isinstance(entry, dict):
                 return 0.0
             specs = entry
@@ -225,12 +237,17 @@ class CostModel:
         contract count, i.e. the symbol cannot be traded).  Zero is a real
         boundary and is returned as-is.
         """
+        # Same non-dict-container screen as ``future_cost_per_contract``:
+        # a malformed ``futures_specs`` container degrades to ``{}`` (the
+        # absent-spec path), so the default multiplier applies instead of
+        # a ``TypeError`` out of the membership test / subscription.
+        specs_by_symbol = self._as_spec_mapping(self.futures_specs)
         if (
             symbol is not None
-            and symbol in self.futures_specs
-            and "multiplier" in self._as_spec_mapping(self.futures_specs[symbol])
+            and symbol in specs_by_symbol
+            and "multiplier" in self._as_spec_mapping(specs_by_symbol[symbol])
         ):
-            raw = self._as_spec_mapping(self.futures_specs[symbol])["multiplier"]
+            raw = self._as_spec_mapping(specs_by_symbol[symbol])["multiplier"]
         else:
             raw = self.future_contract_multiplier
         converted = _finite_non_negative_float(raw)
