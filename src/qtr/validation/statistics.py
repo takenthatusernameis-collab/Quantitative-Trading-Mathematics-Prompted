@@ -409,6 +409,7 @@ def walk_forward_splits(
     Returns:
         List of (train_indices, test_indices) tuples
     """
+
     # Degenerate-input guard. A walk-forward split is only defined on a
     # finite, non-negative sample count, a finite split count, a finite
     # train ratio and a finite, non-negative gap. The function used to walk

@@ -101,7 +101,16 @@ def test_vol_scale_nonpositive_vol_returns_one():
     assert baselines._vol_scale(-1.0, 0.15) == 1.0
 
 
-_BAD_TARGET_VOL = [-0.15, float("nan"), float("inf"), float("-inf"), True, "0.15", 10**400, -(10**400)]
+_BAD_TARGET_VOL = [
+    -0.15,
+    float("nan"),
+    float("inf"),
+    float("-inf"),
+    True,
+    "0.15",
+    10**400,
+    -(10**400),
+]
 
 
 @pytest.mark.parametrize("bad", _BAD_TARGET_VOL)
@@ -340,9 +349,7 @@ def test_time_series_momentum_non_integer_lookback_or_skip_fails_closed(bad):
     assert (sig2.values == 0).all()
 
 
-@pytest.mark.parametrize(
-    "bad", [-1.0, float("nan"), float("inf"), True, "2", 10**400, -(10**400)]
-)
+@pytest.mark.parametrize("bad", [-1.0, float("nan"), float("inf"), True, "2", 10**400, -(10**400)])
 def test_time_series_momentum_bad_max_position_size_fails_closed(bad):
     prices = _make_prices(n_days=60)
     sig = baselines.time_series_momentum_signals(prices, lookback=20, skip=1, max_position_size=bad)
@@ -360,9 +367,7 @@ def test_vol_scaled_tsmom_non_integer_window_fails_closed(bad):
     assert (sig3.values == 0).all()
 
 
-@pytest.mark.parametrize(
-    "bad", [-1.0, float("nan"), float("inf"), True, "2", 10**400, -(10**400)]
-)
+@pytest.mark.parametrize("bad", [-1.0, float("nan"), float("inf"), True, "2", 10**400, -(10**400)])
 def test_vol_scaled_tsmom_bad_max_position_size_fails_closed(bad):
     prices = _make_prices(n_days=60)
     sig = baselines.vol_scaled_tsmom_signals(prices, lookback=20, skip=1, max_position_size=bad)

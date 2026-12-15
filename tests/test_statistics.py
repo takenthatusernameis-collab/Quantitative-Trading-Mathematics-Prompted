@@ -922,9 +922,7 @@ class TestMultipleTestingCorrectionAlphaGuard:
         """Every alpha shape the pre-fix screen accepted (real scalar,
         0-d and 1-element numeric arrays) keeps its result."""
         p = np.array([0.01, 0.04, 0.5, 0.001])
-        expected_rejected, expected_adjusted = st.multiple_testing_correction(
-            p, "bonferroni", 0.05
-        )
+        expected_rejected, expected_adjusted = st.multiple_testing_correction(p, "bonferroni", 0.05)
         for alpha in (np.float64(0.05), np.array(0.05), np.array([0.05])):
             rejected, adjusted = st.multiple_testing_correction(p, "bonferroni", alpha)
             assert rejected.tolist() == expected_rejected.tolist()
