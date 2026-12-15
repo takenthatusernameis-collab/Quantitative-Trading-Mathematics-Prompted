@@ -15,7 +15,10 @@ These tests must never regress: the PROMPT_V2 evidence gates (Sharpe,
 profit factor, drawdown) are only meaningful with correctly scaled costs.
 """
 
+import math
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -719,3 +722,171 @@ class TestCostModelDegenerateInput:
         cm = CostModel(future_tick_value=-12.5)
         assert pre_guard(cm, None) < 0.0  # the pre-guard path emitted a negative cost
         assert cm.future_cost_per_contract() == 0.0  # the guarded path fails closed
+
+
+# ============================================================
+# Non-real operand types: fail closed instead of raising
+# ============================================================
+# The cost guards called ``math.isfinite`` on the raw operand (instance
+# fields) or ``float()`` on it first (arguments / spec values). A quoted
+# YAML numeric, ``None``, a list, a complex, a ``Decimal``/``Fraction``, a
+# bool, a non-0-d (or non-numeric 0-d) array, or a huge arbitrary-precision
+# ``int`` raised ``TypeError``/``ValueError``/``OverflowError`` out of
+# methods whose contract is to fail closed to ``0.0`` (all reproduced
+# first-hand in every operand position). ``None`` is only a bad *instance*
+# operand: on the ``spread_bps``/``adv_pct``/``daily_vol_pct`` arguments it is
+# the documented "use the default" sentinel and stays valid there.
+_BAD_INSTANCE_OPERANDS = [
+    "2.0",
+    "abc",
+    None,
+    [1.0],
+    [1, 2],
+    {"a": 1},
+    1 + 2j,
+    Decimal("2.0"),
+    Fraction(1, 2),
+    10**400,
+    -(10**400),
+    True,
+    False,
+    np.bool_(True),
+    np.array([2.0]),
+    np.array([[2.0]]),
+    np.array(True),
+    np.array("2.0"),
+    np.array(1 + 2j),
+    np.array(2.0, dtype=object),
+]
+_BAD_ARGUMENT_OPERANDS = [v for v in _BAD_INSTANCE_OPERANDS if v is not None]
+
+_GOOD_OPERAND_SHAPES = [
+    2,
+    2.0,
+    np.int64(2),
+    np.int32(2),
+    np.float64(2.0),
+    np.float32(2.0),
+    np.array(2),
+    np.array(2.0),
+    np.array(2, dtype=np.uint64),
+]
+
+
+class TestCostModelDegenerateOperandTypes:
+    @pytest.mark.parametrize("bad", _BAD_INSTANCE_OPERANDS)
+    def test_equity_rejects_non_real_instance_operands(self, bad):
+        assert CostModel(equity_commission_bps=bad).equity_cost_bps() == 0.0
+        assert CostModel(equity_impact_bps_per_pct_adv=bad).equity_cost_bps(adv_pct=1.0) == 0.0
+        assert CostModel(equity_spread_bps=bad).equity_cost_bps() == 0.0
+
+    @pytest.mark.parametrize("bad", _BAD_ARGUMENT_OPERANDS)
+    def test_equity_rejects_non_real_argument_operands(self, bad):
+        assert CostModel().equity_cost_bps(spread_bps=bad) == 0.0
+        cm = CostModel(equity_impact_bps_per_pct_adv=1.0)
+        assert cm.equity_cost_bps(adv_pct=bad) == 0.0
+
+    def test_equity_none_arguments_keep_their_sentinel_meaning(self):
+        cm = CostModel(equity_commission_bps=1.0, equity_spread_bps=2.0)
+        # spread_bps=None -> instance spread; adv_pct=None -> zero impact.
+        assert cm.equity_cost_bps(spread_bps=None, adv_pct=None) == pytest.approx(3.0)
+
+    @pytest.mark.parametrize("bad", _BAD_INSTANCE_OPERANDS)
+    def test_future_cost_rejects_non_real_default_operands(self, bad):
+        for field in (
+            "future_commission_per_contract",
+            "future_tick_value",
+            "future_spread_ticks",
+            "future_slippage_ticks",
+        ):
+            assert CostModel(**{field: bad}).future_cost_per_contract() == 0.0, field
+
+    @pytest.mark.parametrize("bad", _BAD_INSTANCE_OPERANDS)
+    def test_future_cost_rejects_non_real_spec_operands(self, bad):
+        for key in ("commission", "tick_value", "spread_ticks", "slippage_ticks"):
+            cm = CostModel(futures_specs={"ES": {key: bad}})
+            assert cm.future_cost_per_contract("ES") == 0.0, key
+
+    @pytest.mark.parametrize("bad", _BAD_INSTANCE_OPERANDS)
+    def test_multiplier_rejects_non_real_default_and_spec_operands(self, bad):
+        assert CostModel(future_contract_multiplier=bad).get_future_contract_multiplier() == 0.0
+        # An invalid spec value fails closed to 0.0; it does not fall back
+        # to the (valid) default.
+        cm = CostModel(future_contract_multiplier=50.0, futures_specs={"ES": {"multiplier": bad}})
+        assert cm.get_future_contract_multiplier("ES") == 0.0
+
+    @pytest.mark.parametrize("bad", _BAD_INSTANCE_OPERANDS)
+    def test_crypto_rejects_non_real_instance_operands(self, bad):
+        assert CostModel(crypto_fee_bps=bad).crypto_cost_bps() == 0.0
+        assert CostModel(crypto_spread_bps=bad).crypto_cost_bps() == 0.0
+        assert CostModel(crypto_slippage_bps_per_pct_daily_vol=bad).crypto_cost_bps(1.0) == 0.0
+
+    @pytest.mark.parametrize("bad", _BAD_ARGUMENT_OPERANDS)
+    def test_crypto_rejects_non_real_vol_operand(self, bad):
+        cm = CostModel(crypto_slippage_bps_per_pct_daily_vol=1.0)
+        assert cm.crypto_cost_bps(bad) == 0.0
+
+    def test_crypto_none_vol_keeps_its_sentinel_meaning(self):
+        # daily_vol_pct=None -> zero vol, fee + spread still apply.
+        assert CostModel().crypto_cost_bps(None) == pytest.approx(7.0)
+
+    @pytest.mark.parametrize("good", _GOOD_OPERAND_SHAPES)
+    def test_valid_operand_shapes_are_bit_identical(self, good):
+        # Every shape the arithmetic has always accepted produces exactly
+        # the plain-float result.
+        assert CostModel(equity_commission_bps=good).equity_cost_bps() == 2.0
+        assert CostModel().equity_cost_bps(spread_bps=good) == 4.0
+        assert CostModel(crypto_fee_bps=good).crypto_cost_bps() == 4.0
+        assert CostModel(future_contract_multiplier=good).get_future_contract_multiplier() == 2.0
+        assert CostModel(future_commission_per_contract=good).future_cost_per_contract() == (
+            pytest.approx(11.375)
+        )
+
+    def test_large_but_float_representable_int_is_valid(self):
+        # 2**63 converts to a finite float, so it stays valid (only
+        # float-unrepresentable magnitudes such as 10**400 fail closed).
+        assert CostModel(future_contract_multiplier=2**63).get_future_contract_multiplier() == (
+            float(2**63)
+        )
+
+    def test_the_pre_guard_screen_raises_on_these_operands(self):
+        # Behavioural negative control: the pre-guard ``math.isfinite(raw)``
+        # screen raised on every non-real shape, and a ``Decimal`` commission
+        # crashed the downstream ``+`` even when the screen passed.
+        for bad in ("2.0", None, [1.0], 1 + 2j, np.array([2.0])):
+            with pytest.raises(TypeError):
+                math.isfinite(bad)
+        with pytest.raises(OverflowError):
+            math.isfinite(10**400)
+        with pytest.raises(TypeError):
+            Decimal("2.0") + 0.0
+        # The guarded methods fail closed on the same inputs instead.
+        assert CostModel(equity_commission_bps="2.0").equity_cost_bps() == 0.0
+
+    def test_engine_equity_path_fails_closed_on_a_non_real_commission(self):
+        # End-to-end: run_backtest calls equity_cost_bps() for the rate, so a
+        # quoted-YAML commission used to abort the whole backtest; now the
+        # cost fails closed to 0.0 and the result equals the zero-cost model.
+        prices, signals = TestCostModelDegenerateInput._futures_panel()
+        base_cfg = dict(
+            initial_capital=1_000_000.0,
+            asset_class=AssetClass.EQUITY,
+            max_position_size=1.0,
+            max_leverage=1.0,
+            allow_short=False,
+        )
+        zero_return = run_backtest(
+            prices=prices,
+            signals=signals,
+            config=BacktestConfig(
+                cost_model=CostModel(equity_commission_bps=0.0, equity_spread_bps=0.0),
+                **base_cfg,
+            ),
+        ).metrics["total_return"]
+        res = run_backtest(
+            prices=prices,
+            signals=signals,
+            config=BacktestConfig(cost_model=CostModel(equity_commission_bps="2.0"), **base_cfg),
+        )
+        assert np.isfinite(res.metrics["total_return"])
+        assert res.metrics["total_return"] == zero_return

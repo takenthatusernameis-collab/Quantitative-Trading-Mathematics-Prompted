@@ -38,6 +38,53 @@ class AssetClass(Enum):
     CRYPTO = "crypto"
 
 
+def _finite_non_negative_float(value: object) -> float | None:
+    """Return ``value`` as a float when it is a finite, non-negative real
+    cost operand, else ``None`` (fail closed).
+
+    A ``CostModel`` is assembled from caller config (a YAML document loaded
+    into the dataclass, per the ``futures_specs`` threat model in
+    ``CostModel._as_spec_mapping``), so a cost operand can be a quoted numeric
+    string, ``None``, a list, a complex, a ``Decimal``/``Fraction``, a huge
+    arbitrary-precision ``int`` (``10**400``, reachable from a YAML integer or
+    an env-override ``int()`` parse), a bool, or a non-0-d array. The guards
+    these operands fed called ``math.isfinite`` on the raw value (or
+    ``float()`` on it first): both raise ``TypeError``/``ValueError``/
+    ``OverflowError`` on every one of those shapes -- a crash out of methods
+    whose contract is to fail closed to ``0.0`` (reproduced first-hand in
+    every operand position of every ``CostModel`` method; a ``Decimal``
+    commission additionally crashed downstream in the ``+`` arithmetic).
+    ``bool``/``np.bool_`` are rejected for the same reason the validation
+    screens reject them: ``True`` is not a cost of 1bp.
+
+    Accepted shapes are exactly those the arithmetic has always handled:
+    ``int``/``float``/``np.integer``/``np.floating`` and 0-d numeric ndarrays.
+    The ``float()`` conversion is guarded, so a huge ``int`` beyond float
+    range fails closed instead of raising ``OverflowError``; representable
+    finite non-negative values convert to the identical float the previous
+    ``float()`` paths produced (verified: ``2 == 2.0 == np.int64(2) ==
+    np.float64(2.0) == np.array(2.0)``), so every valid-domain cost is
+    bit-identical. Numeric strings and ``Decimal``/``Fraction`` operands,
+    previously accepted only on the ``float()``-converted paths, now fail
+    closed -- the same type screen ``qtr.validation.statistics`` and
+    ``qtr.strategies.baselines`` apply to their scalar operands.
+    """
+    if isinstance(value, (bool, np.bool_)):
+        return None
+    if isinstance(value, np.ndarray):
+        if value.ndim != 0 or value.dtype.kind not in "fiu":
+            return None
+    elif not isinstance(value, (int, float, np.integer, np.floating)):
+        return None
+    try:
+        converted = float(value)
+    except (TypeError, OverflowError, ValueError):
+        return None
+    if not math.isfinite(converted) or converted < 0.0:
+        return None
+    return converted
+
+
 @dataclass
 class CostModel:
     """Transaction cost parameters.
@@ -74,10 +121,12 @@ class CostModel:
         zero (no market impact).  Any invalid (non-finite or negative) input
         fails closed to ``0.0``.
         """
-        commission = self.equity_commission_bps
-        impact_coef = self.equity_impact_bps_per_pct_adv
-        spread = self.equity_spread_bps if spread_bps is None else float(spread_bps)
-        adv_pct = 0.0 if adv_pct is None else float(adv_pct)
+        commission = _finite_non_negative_float(self.equity_commission_bps)
+        impact_coef = _finite_non_negative_float(self.equity_impact_bps_per_pct_adv)
+        spread = _finite_non_negative_float(
+            self.equity_spread_bps if spread_bps is None else spread_bps
+        )
+        adv_pct = _finite_non_negative_float(0.0 if adv_pct is None else adv_pct)
         # A cost is a *charge*: a negative commission, a negative impact
         # coefficient, a negative spread or a negative ADV participation is a
         # sign error in the caller's intent, not a rebate. The engine SUBTRACTS
@@ -87,17 +136,10 @@ class CostModel:
         # ``get_future_contract_multiplier`` and the spread/ADV guards below
         # close. Fail closed to 0.0 on every negative operand. For every
         # finite, non-negative input the arithmetic is bit-identical to before.
-        valid = (
-            math.isfinite(commission)
-            and commission >= 0.0
-            and math.isfinite(impact_coef)
-            and impact_coef >= 0.0
-            and math.isfinite(spread)
-            and spread >= 0.0
-            and math.isfinite(adv_pct)
-            and adv_pct >= 0.0
-        )
-        if not valid:
+        # ``_finite_non_negative_float`` additionally fails closed (``None``)
+        # on every non-real operand instead of letting ``math.isfinite`` /
+        # ``float()`` raise out of the method.
+        if commission is None or impact_coef is None or spread is None or adv_pct is None:
             return 0.0
         # Computed only after the guard: an infinite impact coefficient times a
         # zero ADV participation is ``inf * 0 = nan``, which numpy emits as a
@@ -146,10 +188,16 @@ class CostModel:
             specs = entry
         else:
             specs = {}
-        commission = float(specs.get("commission", self.future_commission_per_contract))
-        tick_value = float(specs.get("tick_value", self.future_tick_value))
-        spread_ticks = float(specs.get("spread_ticks", self.future_spread_ticks))
-        slippage_ticks = float(specs.get("slippage_ticks", self.future_slippage_ticks))
+        commission = _finite_non_negative_float(
+            specs.get("commission", self.future_commission_per_contract)
+        )
+        tick_value = _finite_non_negative_float(specs.get("tick_value", self.future_tick_value))
+        spread_ticks = _finite_non_negative_float(
+            specs.get("spread_ticks", self.future_spread_ticks)
+        )
+        slippage_ticks = _finite_non_negative_float(
+            specs.get("slippage_ticks", self.future_slippage_ticks)
+        )
         # A per-contract cost is a *charge*: a negative commission, tick value,
         # spread or slippage is a sign error in the caller's intent, not a
         # rebate. The engine SUBTRACTS the cost from the return
@@ -159,17 +207,14 @@ class CostModel:
         # ``get_future_contract_multiplier`` already fails closed on a negative
         # operand; a negative tick value / spread / slippage must do the same.
         # For every finite, non-negative input the arithmetic is bit-identical.
-        valid = (
-            math.isfinite(commission)
-            and commission >= 0.0
-            and math.isfinite(tick_value)
-            and tick_value >= 0.0
-            and math.isfinite(spread_ticks)
-            and spread_ticks >= 0.0
-            and math.isfinite(slippage_ticks)
-            and slippage_ticks >= 0.0
-        )
-        if not valid:
+        # ``_finite_non_negative_float`` additionally fails closed (``None``)
+        # on every non-real operand instead of letting ``float()`` raise.
+        if (
+            commission is None
+            or tick_value is None
+            or spread_ticks is None
+            or slippage_ticks is None
+        ):
             return 0.0
         return commission + (spread_ticks + slippage_ticks) * tick_value
 
@@ -185,11 +230,12 @@ class CostModel:
             and symbol in self.futures_specs
             and "multiplier" in self._as_spec_mapping(self.futures_specs[symbol])
         ):
-            raw = float(self._as_spec_mapping(self.futures_specs[symbol])["multiplier"])
+            raw = self._as_spec_mapping(self.futures_specs[symbol])["multiplier"]
         else:
-            raw = float(self.future_contract_multiplier)
-        if math.isfinite(raw) and raw >= 0.0:
-            return raw
+            raw = self.future_contract_multiplier
+        converted = _finite_non_negative_float(raw)
+        if converted is not None:
+            return converted
         return 0.0
 
     # ----------------------------------------------------------- crypto costs
@@ -202,23 +248,19 @@ class CostModel:
         spread still apply); any non-finite vol entry fails the whole charge
         closed to ``0.0``; a non-finite fee or spread fails closed to ``0.0``.
         """
-        fee = self.crypto_fee_bps
-        spread = self.crypto_spread_bps
-        slippage = self.crypto_slippage_bps_per_pct_daily_vol
+        fee = _finite_non_negative_float(self.crypto_fee_bps)
+        spread = _finite_non_negative_float(self.crypto_spread_bps)
+        slippage = _finite_non_negative_float(self.crypto_slippage_bps_per_pct_daily_vol)
         # Same fail-closed contract as the equity/futures cost paths: a fee,
         # spread or slippage coefficient that is non-finite or negative is not
         # a cost, it is a sign error that the engine would ADD to the return
         # (engine.py:477). Reject the whole cost before any arithmetic so a
         # negative operand cannot manufacture P&L (and an infinite slippage
         # coefficient cannot raise ``invalid value`` on the multiply below).
-        if not (
-            math.isfinite(fee)
-            and fee >= 0.0
-            and math.isfinite(spread)
-            and spread >= 0.0
-            and math.isfinite(slippage)
-            and slippage >= 0.0
-        ):
+        # ``_finite_non_negative_float`` additionally fails closed (``None``)
+        # on every non-real operand instead of letting ``math.isfinite``
+        # raise out of the method.
+        if fee is None or spread is None or slippage is None:
             return 0.0
         if daily_vol_pct is None:
             vol = 0.0
@@ -233,10 +275,10 @@ class CostModel:
                 return pd.Series(0.0, index=vol.index)
             out = fee + spread + slippage * vol.clip(lower=0.0)
             return out
-        vol = float(vol)
-        if not math.isfinite(vol) or vol < 0.0:
+        vol_value = _finite_non_negative_float(vol)
+        if vol_value is None:
             return 0.0
-        return fee + spread + slippage * vol
+        return fee + spread + slippage * vol_value
 
 
 @dataclass
