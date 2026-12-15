@@ -104,7 +104,56 @@ def bootstrap_confidence_interval(
     # evidence" rather than a swapped pair, a zero-width middle, or an
     # exception. For every input in the valid domain the arithmetic is
     # bit-identical to before. See tests/test_statistics.py.
-    if n_bootstrap <= 0 or not (0.0 < confidence <= 1.0):
+    # The two operands must also be real scalars of the right kind. The
+    # comparisons below used to run on the raw operands, so a ``str``/
+    # ``None``/list/complex/``Decimal``/``Fraction`` confidence (a quoted
+    # YAML level, reachable through ``sharpe_ratio_ci``'s straight
+    # forwarding) raised ``TypeError`` instead of failing closed, a
+    # ``Decimal`` confidence that passed the comparison crashed later in
+    # ``np.percentile``, a bool was silently accepted as ``1``, and a
+    # non-integer or bool ``n_bootstrap`` crashed ``range()`` -- while a
+    # huge-``int`` ``n_bootstrap`` (``10**400``, from a YAML integer or an
+    # env-override ``int()`` parse, both arbitrary-precision) entered an
+    # unbounded resample loop. ``confidence`` therefore takes the same
+    # screen as ``walk_forward_splits``' ``train_ratio`` and
+    # ``n_bootstrap`` the same count screen (an ``int``/``np.integer`` or a
+    # 0-d integer array, no larger than ``np.intp`` can index); valid-domain
+    # operands are not converted, so their arithmetic is unchanged.
+    # ``random_state`` is deliberately not screened here: it is consumed by
+    # ``np.random.default_rng`` above, which validates its own seed type.
+    def _is_real_scalar(value: object) -> bool:
+        if isinstance(value, (bool, np.bool_)):
+            return False
+        if isinstance(value, np.ndarray):
+            if value.shape != () or value.dtype.kind not in "fiu":
+                return False
+            return bool(np.isfinite(float(value)))
+        if isinstance(value, (int, float, np.integer, np.floating)):
+            try:
+                return bool(np.isfinite(float(value)))
+            except (TypeError, OverflowError, ValueError):
+                return False
+        return False
+
+    def _is_valid_n_bootstrap(value: object) -> bool:
+        if isinstance(value, (bool, np.bool_)):
+            return False
+        if isinstance(value, np.ndarray):
+            return (
+                value.shape == ()
+                and value.dtype.kind in "iu"
+                and bool(value <= np.iinfo(np.intp).max)
+            )
+        if not isinstance(value, (int, np.integer)):
+            return False
+        return bool(value <= np.iinfo(np.intp).max)
+
+    if (
+        not _is_valid_n_bootstrap(n_bootstrap)
+        or n_bootstrap <= 0
+        or not _is_real_scalar(confidence)
+        or not (0.0 < confidence <= 1.0)
+    ):
         return (np.nan, np.nan)
 
     bootstrap_stats = []

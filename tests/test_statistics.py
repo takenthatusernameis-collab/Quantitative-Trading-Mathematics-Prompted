@@ -175,6 +175,112 @@ class TestBootstrapConfidenceInterval:
         assert lo >= data.min() - 1e-12
         assert hi <= data.max() + 1e-12
 
+    @pytest.mark.parametrize(
+        "bad_conf",
+        [
+            "0.95",
+            None,
+            [0.95],
+            np.array([0.95]),
+            complex(0.95, 0),
+            Decimal("0.95"),
+            Fraction(19, 20),
+            True,
+            np.bool_(True),
+            np.array(True),
+            np.array("0.95"),
+            np.array(np.inf),
+            np.inf,
+            np.nan,
+            10**400,
+            -(10**400),
+        ],
+    )
+    def test_non_real_confidence_returns_nan_tuple(self, bad_conf):
+        """A non-real/non-scalar confidence level fails closed.
+
+        The range comparison used to run on the raw operand: a ``str``/
+        ``None``/list/complex confidence raised ``TypeError``, a
+        ``Decimal``/``Fraction`` one passed the comparison and crashed in
+        ``np.percentile``, ``True`` was silently accepted as confidence 1,
+        and a 1-element array returned array-valued bounds -- all out of a
+        function whose contract is the ``(nan, nan)`` no-evidence tuple,
+        reachable caller-shaped via ``sharpe_ratio_ci`` forwarding a
+        quoted YAML level straight through.
+        """
+        lo, hi = st.bootstrap_confidence_interval(
+            np.array([1.0, 2.0, 3.0]),
+            confidence=bad_conf,
+            n_bootstrap=10,
+            random_state=42,
+        )
+        assert np.isnan(lo) and np.isnan(hi), f"confidence={bad_conf!r}"
+
+    @pytest.mark.parametrize(
+        "bad_n",
+        [
+            "20",
+            None,
+            20.0,
+            10.5,
+            complex(20, 0),
+            Decimal(20),
+            Fraction(20, 1),
+            [20],
+            np.array([20]),
+            np.array(20.0),
+            np.array(True),
+            True,
+            np.bool_(True),
+            10**400,
+            np.iinfo(np.intp).max + 1,
+            np.array(np.uint64(2**63)),
+        ],
+    )
+    def test_non_integer_or_huge_bootstrap_count_returns_nan_tuple(self, bad_n):
+        """A non-integer or unindexably huge bootstrap count fails closed.
+
+        A float/str/``Decimal`` count crashed ``range()`` and a bool was
+        silently accepted as a count of 1, while a huge-``int`` count
+        (``10**400`` from a YAML integer or env-override ``int()`` parse)
+        entered an unbounded resample loop appending to a list -- all out
+        of a function whose contract is the ``(nan, nan)`` tuple the
+        ``n_bootstrap <= 0`` path already returns.
+        """
+        lo, hi = st.bootstrap_confidence_interval(
+            np.array([1.0, 2.0, 3.0]),
+            n_bootstrap=bad_n,
+            random_state=42,
+        )
+        assert np.isnan(lo) and np.isnan(hi), f"n_bootstrap={bad_n!r}"
+
+    def test_valid_scalar_operand_shapes_are_bit_identical(self):
+        """Representable valid-domain operands keep their exact interval.
+
+        ``np.float64``/0-d-array confidences and ``np.int64``/0-d-integer
+        counts are shapes the arithmetic has always accepted here; the
+        screen does not convert them, so with the same seed they reproduce
+        the plain ``float``/``int`` interval exactly.
+        """
+        data = np.array([0.01, -0.02, 0.03, 0.005, -0.01, 0.02])
+        base = st.bootstrap_confidence_interval(
+            data, confidence=0.95, n_bootstrap=20, random_state=42
+        )
+        for conf in (np.float64(0.95), np.array(0.95)):
+            assert (
+                st.bootstrap_confidence_interval(
+                    data, confidence=conf, n_bootstrap=20, random_state=42
+                )
+                == base
+            ), f"confidence={conf!r}"
+        for n_boot in (np.int64(20), np.array(20), np.array(np.int64(20))):
+            assert (
+                st.bootstrap_confidence_interval(
+                    data, confidence=0.95, n_bootstrap=n_boot, random_state=42
+                )
+                == base
+            ), f"n_bootstrap={n_boot!r}"
+
     @pytest.mark.parametrize("bad", [np.inf, -np.inf, np.nan])
     def test_non_finite_data_fail_closed(self, bad):
         # The H58/H61/H62 input class: an `inf`, a `-inf` or a `nan` reaching
