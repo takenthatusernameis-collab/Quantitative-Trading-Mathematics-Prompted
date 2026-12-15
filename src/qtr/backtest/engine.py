@@ -85,6 +85,38 @@ def _finite_non_negative_float(value: object) -> float | None:
     return converted
 
 
+def _allow_short_flag(value: object) -> bool:
+    """Return ``value`` as a short-sale permission, failing closed to ``False``.
+
+    ``allow_short`` is the remaining ``BacktestConfig`` scalar read with a
+    bare ``bool()``: a quoted YAML string (``"false"``) is truthy, so a
+    caller who disabled shorts in config got short exposure anyway; a
+    non-0-d array raised ``ValueError`` on truthiness; ``nan``/``inf`` and
+    huge ints were silently truthy -- all out of the engine's fail-closed
+    boundary. Accepted shapes mirror ``_finite_non_negative_float``
+    (``bool``/``np.bool_``, ``int``/``float``/``np.integer``/
+    ``np.floating`` and 0-d numeric ndarrays -- exactly the shapes
+    ``bool()`` handled unambiguously); every other shape, and any
+    non-finite numeric, fails closed to ``False`` (no shorts), the
+    no-exposure boundary a bad cap already normalizes to. Finite valid
+    values are unconverted in effect (``1``/``1.0``/``np.bool_(True)``/
+    0-d ``True`` all still permit shorts), so the valid path is
+    bit-identical.
+    """
+    if isinstance(value, (bool, np.bool_)):
+        return bool(value)
+    if isinstance(value, np.ndarray):
+        if value.ndim != 0 or value.dtype.kind not in "biuf":
+            return False
+    elif not isinstance(value, (int, float, np.integer, np.floating)):
+        return False
+    try:
+        converted = float(value)
+    except (TypeError, OverflowError, ValueError):
+        return False
+    return math.isfinite(converted) and converted != 0.0
+
+
 @dataclass
 class CostModel:
     """Transaction cost parameters.
@@ -676,7 +708,12 @@ def run_backtest(
     if max_pos is None:
         max_pos = 0.0
     positions = positions.clip(lower=-max_pos, upper=max_pos)
-    if not bool(cfg.allow_short):
+    # ``allow_short`` gets the same screen: a bare ``bool()`` made a quoted
+    # ``"false"`` truthy (shorts permitted against the caller's intent) and
+    # raised on a non-0-d array. ``_allow_short_flag`` fails closed to
+    # ``False`` (no shorts) on every degenerate shape; valid flags are
+    # unchanged, so the clean path is bit-identical.
+    if not _allow_short_flag(cfg.allow_short):
         positions = positions.clip(lower=0.0)
 
     # Futures with a degenerate multiplier cannot be traded: fail closed by

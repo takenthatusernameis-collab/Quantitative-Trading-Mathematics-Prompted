@@ -1201,3 +1201,89 @@ class TestRunBacktestConfigScalarGuards:
         assert shaped.equity_curve.equals(plain.equity_curve)
         assert shaped.returns.equals(plain.returns)
         assert shaped.metrics == plain.metrics
+
+
+class TestRunBacktestAllowShortGuard:
+    """``allow_short`` was read with a bare ``bool()``: a quoted ``"false"``
+    (a YAML/env string loaded into the dataclass) was truthy, permitting
+    shorts against the caller's intent, and a non-0-d array raised
+    ``ValueError`` on truthiness. The fix routes it through
+    ``_allow_short_flag``: degenerate shapes fail closed to ``False``
+    (no shorts, the no-exposure boundary); valid flag shapes and finite
+    numeric flags are unchanged.
+    """
+
+    _DEGENERATE = [
+        "false",
+        "true",
+        "",
+        None,
+        [True],
+        {"allow": True},
+        1 + 2j,
+        Decimal("1"),
+        Fraction(1, 1),
+        float("nan"),
+        float("inf"),
+        float("-inf"),
+        10**400,
+        np.array([True, False]),
+        np.array([1]),
+        np.array("true"),
+        np.array(float("nan")),
+    ]
+
+    _VALID_TRUE = [
+        True,
+        np.bool_(True),
+        1,
+        np.int64(1),
+        1.0,
+        np.float64(1.0),
+        np.array(True),
+        np.array(1),
+    ]
+
+    _VALID_FALSE = [False, np.bool_(False), 0, 0.0, np.array(False), np.array(0)]
+
+    def _panel(self):
+        prices = _make_prices(n=10, symbols=("A",))
+        signals = pd.DataFrame({"A": -0.5}, index=prices.index)
+        return prices, signals
+
+    def test_pre_fix_bool_crashes_or_misreads_degenerate_flags(self):
+        assert bool("false") is True
+        with pytest.raises(ValueError):
+            bool(np.array([True, False]))
+
+    @pytest.mark.parametrize("bad", _DEGENERATE)
+    def test_degenerate_allow_short_fails_closed_to_no_shorts(self, bad):
+        prices, signals = self._panel()
+        res = run_backtest(prices=prices, signals=signals, config=_make_config(allow_short=bad))
+        baseline = run_backtest(
+            prices=prices, signals=signals, config=_make_config(allow_short=False)
+        )
+        assert (res.positions.to_numpy() >= 0.0).all()
+        assert res.positions.equals(baseline.positions)
+        assert res.returns.equals(baseline.returns)
+
+    @pytest.mark.parametrize("good", _VALID_TRUE)
+    def test_valid_truthy_allow_short_shapes_still_permit_shorts(self, good):
+        prices, signals = self._panel()
+        res = run_backtest(prices=prices, signals=signals, config=_make_config(allow_short=good))
+        baseline = run_backtest(
+            prices=prices, signals=signals, config=_make_config(allow_short=True)
+        )
+        assert (res.positions.to_numpy() < 0.0).any()
+        assert res.positions.equals(baseline.positions)
+        assert res.returns.equals(baseline.returns)
+
+    @pytest.mark.parametrize("good", _VALID_FALSE)
+    def test_valid_falsy_allow_short_shapes_still_block_shorts(self, good):
+        prices, signals = self._panel()
+        res = run_backtest(prices=prices, signals=signals, config=_make_config(allow_short=good))
+        baseline = run_backtest(
+            prices=prices, signals=signals, config=_make_config(allow_short=False)
+        )
+        assert res.positions.equals(baseline.positions)
+        assert res.returns.equals(baseline.returns)
