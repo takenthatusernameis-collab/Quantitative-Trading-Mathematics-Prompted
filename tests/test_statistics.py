@@ -1561,6 +1561,42 @@ class TestStressedCostTest:
         )
         assert res == self._zero_for("spread", "impact")
 
+    @pytest.mark.parametrize(
+        "bad", ["stress", [("commission", 2.0)], 5, 2.0, True, 1 + 1j, 10**400, (("a", 2.0),)]
+    )
+    def test_non_dict_container_degrades_to_default_multipliers(self, bad):
+        # The container half of the Cycle 612 threat model: every entry was
+        # screened, but the container itself was iterated via ``.values()``,
+        # so a YAML string/list/scalar forwarded as ``stress_multipliers``
+        # raised AttributeError out of a fail-closed function. A non-dict
+        # now degrades to the ``None`` default dict, exactly like
+        # ``futures_specs`` (Cycle 621) and ``validate_strategy``'s
+        # ``config`` (Cycle 623).
+        base_returns = np.array([0.001, -0.0005, 0.002, 0.0])
+        base_costs = np.array([0.0004, 0.0004, 0.0004, 0.0004])
+        default = st.stressed_cost_test(base_returns, base_costs, None)
+        assert st.stressed_cost_test(base_returns, base_costs, bad) == default
+        # Pre-fix negative control: the multiplier loop called
+        # ``stress_multipliers.values()`` on the raw container.
+        with pytest.raises(AttributeError):
+            bad.values()  # type: ignore[attr-defined]
+
+    def test_non_dict_container_with_non_finite_inputs_uses_default_keys(self):
+        # The non-finite-input guard iterates the container too, so a str
+        # container used to key the no-evidence tuple by character. The
+        # container screen runs first, so the default stressor keys apply.
+        res = st.stressed_cost_test(np.array([np.inf, 0.0]), np.array([0.0, 0.0]), "ab")
+        assert res == self._zero_for("commission", "spread", "slippage", "impact")
+
+    def test_dict_subclass_container_unchanged(self):
+        # A dict subclass is a real dict: merged/iterated exactly as before.
+        from collections import OrderedDict
+
+        base_returns = np.array([0.001, -0.0005, 0.002, 0.0])
+        base_costs = np.array([0.0004, 0.0004, 0.0004, 0.0004])
+        plain = st.stressed_cost_test(base_returns, base_costs, {"impact": 2.0})
+        assert st.stressed_cost_test(base_returns, base_costs, OrderedDict(impact=2.0)) == plain
+
     def test_negative_multiplier_never_inflates_return(self):
         base_returns = np.array([0.001] * 10)
         base_costs = np.array([0.0005] * 10)

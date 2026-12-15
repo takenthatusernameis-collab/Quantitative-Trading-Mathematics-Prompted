@@ -913,7 +913,16 @@ def stressed_cost_test(
     Returns:
         Dictionary with stressed metrics
     """
-    if stress_multipliers is None:
+    # Screen the container itself, not just its entries (Cycles 621/623):
+    # the multiplier screen below iterates ``.values()`` and both fail-closed
+    # tuples key by iterating the container, so a non-dict container (a YAML
+    # ``stress_multipliers:`` string/list/scalar forwarded through caller
+    # config -- the same assembly path whose huge-int entries Cycle 612
+    # screens) raised ``AttributeError`` on finite inputs and silently keyed
+    # the no-evidence tuple by characters/elements on non-finite ones. A
+    # non-dict degrades to the ``None`` default dict below; a real dict is
+    # used unchanged, so valid calls are bit-identical.
+    if not isinstance(stress_multipliers, dict):
         stress_multipliers = {
             "commission": 2.0,
             "spread": 2.0,
