@@ -14,11 +14,27 @@ def _is_int(value: object) -> bool:
     test ``<= 0``, so such a value slips past and the pandas call raises an
     opaque ``ValueError``/``TypeError``/``OverflowError`` from deep inside the
     library instead of degrading to the no-exposure signal the surrounding
-    degenerate guards already return. ``bool`` is excluded because it is an
+    degenerate guards already return.     ``bool`` is excluded because it is an
     ``int`` subclass but ``True`` is not a meaningful window. For every real
     integer this returns ``True`` and the caller's arithmetic is unchanged.
+
+    A huge Python ``int`` (``10**400``, reachable from a YAML integer or an
+    env-override ``int()`` parse -- both arbitrary-precision) beyond
+    ``np.intp`` range is *not* a window either: it passes the ``isinstance``
+    screen and the ``<= 0`` comparisons, then the pandas call
+    (``pct_change``/``shift``) raises ``OverflowError: Python int too large
+    to convert to C long`` instead of degrading to the zero signal. The
+    ``np.intp`` bound is exact on this platform's C long: a window at the
+    bound itself still converts and behaves as before (all-NaN momentum on
+    any real panel), and every in-range integer -- including a huge
+    *negative* one, which the callers' ``<= 0`` checks already reject --
+    keeps its original value in the downstream arithmetic.
     """
-    return isinstance(value, (int, np.integer)) and not isinstance(value, bool)
+    return (
+        isinstance(value, (int, np.integer))
+        and not isinstance(value, bool)
+        and value <= np.iinfo(np.intp).max
+    )
 
 
 def _is_finite_non_negative(value: object) -> bool:
@@ -32,10 +48,21 @@ def _is_finite_non_negative(value: object) -> bool:
     (engine.py: ``if not math.isfinite(...) or ... < 0.0``). A non-numeric or
     boolean value is not a cap either. For every finite, non-negative number
     this returns ``True`` and the caller's arithmetic is unchanged.
+
+    A huge Python ``int`` (``10**400``, both signs, reachable from a YAML
+    integer or an env-override ``int()`` parse) passes the type screen but
+    makes ``np.isfinite`` raise ``TypeError`` (numpy cannot safely coerce it
+    to a supported dtype), so the screen is guarded and such a value fails
+    closed here instead of crashing out of a builder whose contract is the
+    all-zero frame. Representable finite caps are bit-identical.
     """
     if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)):
         return False
-    return bool(np.isfinite(value)) and value >= 0.0
+    try:
+        finite = bool(np.isfinite(value))
+    except (TypeError, OverflowError, ValueError):
+        return False
+    return finite and value >= 0.0
 
 
 def _drop_duplicate_price_columns(prices: pd.DataFrame) -> pd.DataFrame:
@@ -382,7 +409,10 @@ def _vol_scale(vol: float, target_vol: float) -> float:
 
     Both fail closed to ``1.0`` (the no-scaling boundary), so a bad target
     can only ever leave a position at its raw direction weight, never
-    invert or blow it up. ``target_vol == 0.0`` is a real, measured boundary
+    invert or blow it up. A huge Python ``int`` target (``10**400``, both
+    signs) passes the type screen but makes ``np.isfinite`` raise
+    ``TypeError`` the same way, so the finiteness screen is guarded and
+    fails closed to ``1.0`` here too. ``target_vol == 0.0`` is a real, measured boundary
     (a zero target means no risk to take, so every position scales to zero)
     and is returned as ``0.0`` -- the no-exposure answer, consistent with the
     way ``max_position_size == 0.0`` and ``adv == 0.0`` are handled elsewhere
@@ -399,9 +429,13 @@ def _vol_scale(vol: float, target_vol: float) -> float:
     if not (
         isinstance(target_vol, (int, float, np.integer, np.floating))
         and not isinstance(target_vol, bool)
-        and np.isfinite(target_vol)
-        and target_vol >= 0.0
     ):
+        return 1.0
+    try:
+        finite = bool(np.isfinite(target_vol))
+    except (TypeError, OverflowError, ValueError):
+        return 1.0
+    if not finite or target_vol < 0.0:
         return 1.0
     if vol <= 0:
         return 1.0

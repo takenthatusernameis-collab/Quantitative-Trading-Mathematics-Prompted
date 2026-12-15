@@ -101,7 +101,7 @@ def test_vol_scale_nonpositive_vol_returns_one():
     assert baselines._vol_scale(-1.0, 0.15) == 1.0
 
 
-_BAD_TARGET_VOL = [-0.15, float("nan"), float("inf"), float("-inf"), True, "0.15"]
+_BAD_TARGET_VOL = [-0.15, float("nan"), float("inf"), float("-inf"), True, "0.15", 10**400, -(10**400)]
 
 
 @pytest.mark.parametrize("bad", _BAD_TARGET_VOL)
@@ -211,7 +211,16 @@ def test_ewma_crossover_invalid_span():
 # degenerate guards already return, and are bit-identical on every valid input.
 # ---------------------------------------------------------------------------
 
-_BAD_INT_PARAMS = [float("nan"), float("inf"), float("-inf"), 20.5, True, "20"]
+_BAD_INT_PARAMS = [
+    float("nan"),
+    float("inf"),
+    float("-inf"),
+    20.5,
+    True,
+    "20",
+    10**400,
+    np.iinfo(np.intp).max + 1,
+]
 
 
 def test_is_int_distinguishes_real_integers():
@@ -234,6 +243,38 @@ def test_is_finite_non_negative_distinguishes_valid_caps():
     assert not baselines._is_finite_non_negative(float("inf"))
     assert not baselines._is_finite_non_negative(True)
     assert not baselines._is_finite_non_negative("2")
+
+
+def test_is_int_huge_int_beyond_intp_fails_closed():
+    """A huge Python int window passes ``isinstance`` but cannot convert to
+    a C long, so ``pct_change``/``shift`` raised ``OverflowError`` out of
+    builders whose contract is the all-zero frame. The bound is exact: a
+    window at ``np.intp`` max still converts, and a huge *negative* int is
+    still an int here (the callers' ``<= 0`` checks reject it)."""
+    intp_max = np.iinfo(np.intp).max
+    assert baselines._is_int(intp_max)
+    assert not baselines._is_int(intp_max + 1)
+    assert not baselines._is_int(10**400)
+    assert not baselines._is_int(np.uint64(2**64 - 1))
+    assert baselines._is_int(-(10**400))
+
+
+def test_is_finite_non_negative_huge_int_fails_closed():
+    """``np.isfinite`` raises ``TypeError`` on a huge Python int (both
+    signs); the guarded screen fails closed instead of crashing the
+    builder."""
+    assert not baselines._is_finite_non_negative(10**400)
+    assert not baselines._is_finite_non_negative(-(10**400))
+
+
+def test_momentum_intp_max_lookback_still_runs():
+    """The in-bound boundary is unchanged: ``lookback == np.intp`` max
+    converts inside pandas and yields the all-zero frame on a short panel
+    (momentum is all-NaN), exactly as before the bound was screened."""
+    prices = _make_prices(n_days=60)
+    sig = baselines.momentum_signals(prices, lookback=np.iinfo(np.intp).max, skip=1)
+    assert sig.shape == prices.shape
+    assert (sig.values == 0).all()
 
 
 @pytest.mark.parametrize("bad", _BAD_INT_PARAMS)
@@ -283,7 +324,7 @@ def test_mean_reversion_non_integer_window_fails_closed(bad):
     assert (sig.values == 0).all()
 
 
-@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1.0, True, "2"])
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1.0, True, "2", 10**400, -(10**400)])
 def test_mean_reversion_non_finite_num_std_fails_closed(bad):
     prices = _make_prices(n_days=60)
     sig = baselines.mean_reversion_signals(prices, window=10, num_std=bad)
@@ -299,7 +340,9 @@ def test_time_series_momentum_non_integer_lookback_or_skip_fails_closed(bad):
     assert (sig2.values == 0).all()
 
 
-@pytest.mark.parametrize("bad", [-1.0, float("nan"), float("inf"), True, "2"])
+@pytest.mark.parametrize(
+    "bad", [-1.0, float("nan"), float("inf"), True, "2", 10**400, -(10**400)]
+)
 def test_time_series_momentum_bad_max_position_size_fails_closed(bad):
     prices = _make_prices(n_days=60)
     sig = baselines.time_series_momentum_signals(prices, lookback=20, skip=1, max_position_size=bad)
@@ -317,7 +360,9 @@ def test_vol_scaled_tsmom_non_integer_window_fails_closed(bad):
     assert (sig3.values == 0).all()
 
 
-@pytest.mark.parametrize("bad", [-1.0, float("nan"), float("inf"), True, "2"])
+@pytest.mark.parametrize(
+    "bad", [-1.0, float("nan"), float("inf"), True, "2", 10**400, -(10**400)]
+)
 def test_vol_scaled_tsmom_bad_max_position_size_fails_closed(bad):
     prices = _make_prices(n_days=60)
     sig = baselines.vol_scaled_tsmom_signals(prices, lookback=20, skip=1, max_position_size=bad)
