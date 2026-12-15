@@ -699,7 +699,19 @@ STRATEGY_REGISTRY = {
 
 def get_strategy(name: str):
     """Get strategy function by name."""
-    if name not in STRATEGY_REGISTRY:
+    # ``name`` is forwarded verbatim from config by the runners
+    # (``run_strategy(prices, CONFIG["strategy"], ...)``), so a YAML
+    # ``strategy: [ma_crossover]`` list (or a mapping) arrives here: the bare
+    # ``name not in STRATEGY_REGISTRY`` raised ``TypeError: unhashable type``
+    # instead of this function's documented ``ValueError`` for an unknown
+    # name. Screen the membership test so every unknown shape -- hashable or
+    # not -- takes the same named ``ValueError``; a registered name is
+    # returned unchanged.
+    try:
+        known = name in STRATEGY_REGISTRY
+    except TypeError:
+        known = False
+    if not known:
         raise ValueError(f"Unknown strategy: {name}. Available: {list(STRATEGY_REGISTRY.keys())}")
     return STRATEGY_REGISTRY[name]
 

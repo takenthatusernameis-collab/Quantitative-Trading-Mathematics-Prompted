@@ -85,6 +85,44 @@ def test_get_strategy_invalid():
         baselines.get_strategy("nope")
 
 
+@pytest.mark.parametrize(
+    "bad_name",
+    [
+        ["ma_crossover"],
+        {"name": "ma_crossover"},
+        {"ma_crossover"},
+        bytearray(b"ma_crossover"),
+    ],
+)
+def test_get_strategy_unhashable_name_raises_value_error(bad_name):
+    """An unhashable name is an unknown name: ``ValueError``, not ``TypeError``.
+
+    The runners forward ``CONFIG["strategy"]`` verbatim into
+    ``run_strategy``, so a YAML list/mapping strategy node reaches
+    ``get_strategy`` raw; the bare dict-membership test leaked ``TypeError:
+    unhashable type`` (negative control below) instead of the documented
+    unknown-strategy ``ValueError``.
+    """
+    with pytest.raises(TypeError):
+        bad_name in baselines.STRATEGY_REGISTRY
+    with pytest.raises(ValueError, match="Unknown strategy"):
+        baselines.get_strategy(bad_name)
+    with pytest.raises(ValueError, match="Unknown strategy"):
+        baselines.run_strategy(_make_prices(n_days=10), bad_name)
+
+
+@pytest.mark.parametrize("bad_name", [5, None, 3.14, True])
+def test_get_strategy_hashable_unknown_name_still_value_error(bad_name):
+    """Hashable non-strategy names keep the pre-existing ``ValueError``."""
+    with pytest.raises(ValueError, match="Unknown strategy"):
+        baselines.get_strategy(bad_name)
+
+
+def test_get_strategy_valid_name_bit_identical():
+    assert baselines.get_strategy("ma_crossover") is baselines.moving_average_crossover_signals
+    assert baselines.get_strategy("buy_and_hold") is baselines.buy_and_hold_signals
+
+
 def test_momentum_signals_n_top_nonpositive_skips():
     prices = _make_prices(n_days=300)
     sig = baselines.momentum_signals(prices, lookback=20, skip=1, n_top=0)
