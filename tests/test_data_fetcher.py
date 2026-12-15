@@ -1780,3 +1780,71 @@ class TestFreshYahooIndexCanonicalization:
         assert list(pre_fix.index) == list(
             pd.to_datetime(["2020-01-03", "2020-01-02", "2020-01-04"])
         )
+
+
+class TestBareStringSymbols:
+    """A bare ticker string is one symbol, not an iterable of characters.
+
+    ``fetch_yahoo("SPY", ...)`` iterated the string, fetching ``"S"``,
+    ``"P"`` and ``"Y"`` and returning a result keyed by those characters --
+    a silently wrong universe instead of the requested symbol (the shape
+    yfinance's own entry points accept). All three fetch methods now treat
+    a bare string as a one-symbol list; the documented list path is
+    unchanged.
+    """
+
+    def _panel(self):
+        return pd.DataFrame(
+            {"Open": [1.0], "High": [2.0], "Low": [0.5], "Close": [1.5], "Volume": [100]},
+            index=pd.to_datetime(["2020-01-02"]),
+        )
+
+    def test_fetch_yahoo_bare_string_fetches_one_symbol(self, tmp_path, monkeypatch):
+        _install_yahoo(monkeypatch, self._panel())
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        bare = fetcher.fetch_yahoo("SPY", "2020-01-01", "2020-02-01", use_cache=False)
+        assert list(bare) == ["SPY"]
+        assert len(bare["SPY"]) == 1
+        listed = fetcher.fetch_yahoo(["SPY"], "2020-01-01", "2020-02-01", use_cache=False)
+        pd.testing.assert_frame_equal(bare["SPY"], listed["SPY"], check_names=False)
+
+    def test_fetch_futures_bare_string_fetches_one_symbol(self, tmp_path, monkeypatch):
+        _install_yahoo(monkeypatch, self._panel())
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        bare = fetcher.fetch_futures("ES=F", "2020-01-01", "2020-02-01", use_cache=False)
+        assert list(bare) == ["ES=F"]
+        listed = fetcher.fetch_futures(["ES=F"], "2020-01-01", "2020-02-01", use_cache=False)
+        pd.testing.assert_frame_equal(bare["ES=F"], listed["ES=F"], check_names=False)
+
+    def test_fetch_ccxt_bare_string_fetches_one_symbol(self, tmp_path, monkeypatch):
+        import sys
+        import types
+
+        calls = []
+
+        class FakeExchange:
+            def fetch_ohlcv(self, symbol, timeframe, since=None, limit=1000):
+                calls.append(symbol)
+                return [
+                    [1577836800000, 1.0, 2.0, 0.5, 1.5, 100.0],
+                    [1577923200000, 1.5, 2.5, 1.0, 2.0, 120.0],
+                ]
+
+        fake_ccxt = types.ModuleType("ccxt")
+        fake_ccxt.binance = lambda cfg: FakeExchange()
+        monkeypatch.setitem(sys.modules, "ccxt", fake_ccxt)
+
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        bare = fetcher.fetch_ccxt("binance", "BTC/USDT", "2020-01-01", "2020-02-01", use_cache=False)
+        assert calls == ["BTC/USDT"]
+        assert list(bare) == ["BTC/USDT"]
+        assert len(bare["BTC/USDT"]) == 2
+
+    def test_symbol_list_screen(self):
+        # Negative control for the defect class: a bare string iterates by
+        # character. The screen wraps it as one symbol and passes every
+        # other iterable through unchanged (the same object).
+        assert list("SPY") == ["S", "P", "Y"]
+        assert DataFetcher._symbol_list("SPY") == ["SPY"]
+        listed = ["SPY", "AAPL"]
+        assert DataFetcher._symbol_list(listed) is listed

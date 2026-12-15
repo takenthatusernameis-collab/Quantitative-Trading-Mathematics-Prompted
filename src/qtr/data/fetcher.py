@@ -242,6 +242,22 @@ class DataFetcher:
             return df.iloc[:0]
         return df[~df.index.duplicated(keep="first")].sort_index()
 
+    @staticmethod
+    def _symbol_list(symbols: list[str] | str) -> list[str]:
+        """Return ``symbols`` as a list, treating a bare string as one symbol.
+
+        A single ticker passed bare -- ``fetch_yahoo("AAPL", ...)``, the shape
+        yfinance's own ``Ticker``/``download`` entry points accept -- is an
+        iterable of characters, so iterating it fetched ``"A"``, ``"P"``,
+        ``"P"``, ``"L"`` and returned a result keyed by those characters: a
+        silently wrong universe (empty per-character panels under the wrong
+        keys) instead of the requested symbol (reproduced first-hand in all
+        three fetch methods). Wrap a string in a one-element list; every
+        other iterable (the documented ``list[str]`` and its tuple/set/dict
+        kin) is iterated unchanged, so the valid path is bit-identical.
+        """
+        return [symbols] if isinstance(symbols, str) else symbols
+
     def _fetch_yahoo_panel(
         self,
         source: str,
@@ -329,7 +345,7 @@ class DataFetcher:
 
     def fetch_yahoo(
         self,
-        symbols: list[str],
+        symbols: list[str] | str,
         start: str,
         end: str | None = None,
         interval: str = "1d",
@@ -339,7 +355,8 @@ class DataFetcher:
         Fetch data from Yahoo Finance.
 
         Args:
-            symbols: List of ticker symbols (e.g., ["SPY", "AAPL"])
+            symbols: List of ticker symbols (e.g., ["SPY", "AAPL"]), or one
+                bare ticker string, fetched as a single symbol.
             start: Start date "YYYY-MM-DD"
             end: End date "YYYY-MM-DD" (default: today)
             interval: "1d", "1h", "5m", etc. (yfinance supported intervals)
@@ -352,7 +369,7 @@ class DataFetcher:
         end = end or datetime.now().strftime("%Y-%m-%d")
         results = {}
 
-        for symbol in symbols:
+        for symbol in self._symbol_list(symbols):
             df = self._fetch_yahoo_panel("yahoo", symbol, start, end, interval, use_cache)
             self._reject_non_positive_prices(symbol, df)
             results[symbol] = df
@@ -361,7 +378,7 @@ class DataFetcher:
 
     def fetch_futures(
         self,
-        symbols: list[str],
+        symbols: list[str] | str,
         start: str,
         end: str | None = None,
         interval: str = "1d",
@@ -371,7 +388,8 @@ class DataFetcher:
         Fetch continuous futures data from Yahoo Finance using =F tickers.
 
         Args:
-            symbols: List of futures symbols with =F suffix (e.g., ["ES=F", "NQ=F", "CL=F", "GC=F", "ZB=F"])
+            symbols: List of futures symbols with =F suffix (e.g., ["ES=F", "NQ=F", "CL=F", "GC=F", "ZB=F"]),
+                or one bare ticker string, fetched as a single symbol.
             start: Start date "YYYY-MM-DD"
             end: End date "YYYY-MM-DD" (default: today)
             interval: "1d", "1h", etc. (yfinance supported intervals)
@@ -389,7 +407,7 @@ class DataFetcher:
         end = end or datetime.now().strftime("%Y-%m-%d")
         results = {}
 
-        for symbol in symbols:
+        for symbol in self._symbol_list(symbols):
             if not symbol.endswith("=F"):
                 logger.warning(f"Futures symbol {symbol} should end with =F; proceeding anyway")
 
@@ -402,7 +420,7 @@ class DataFetcher:
     def fetch_ccxt(
         self,
         exchange_id: str,
-        symbols: list[str],
+        symbols: list[str] | str,
         start: str,
         end: str | None = None,
         timeframe: str = "1h",
@@ -413,7 +431,8 @@ class DataFetcher:
 
         Args:
             exchange_id: CCXT exchange ID (e.g., "binance", "coinbase", "kraken")
-            symbols: List of unified symbols (e.g., ["BTC/USDT", "ETH/USDT"])
+            symbols: List of unified symbols (e.g., ["BTC/USDT", "ETH/USDT"]), or
+                one bare unified symbol string, fetched as a single symbol.
             start: Start date "YYYY-MM-DD"
             end: End date "YYYY-MM-DD" (default: today)
             timeframe: CCXT timeframe (e.g., "1m", "5m", "1h", "1d")
@@ -462,7 +481,7 @@ class DataFetcher:
         since = int(pd.Timestamp(start).timestamp() * 1000)
         end_ms = int(pd.Timestamp(end).timestamp() * 1000)
 
-        for symbol in symbols:
+        for symbol in self._symbol_list(symbols):
             cache_symbol = symbol.replace("/", "_")
             if use_cache:
                 # ``DataCache.get`` canonicalizes the index to tz-naive on the
@@ -613,7 +632,7 @@ def fetch_sp500_constituents(date: str | None = None) -> list[str]:
 
 def fetcher(
     source: str,
-    symbols: list[str],
+    symbols: list[str] | str,
     start: str,
     end: str | None = None,
     interval: str = "1d",
