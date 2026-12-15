@@ -255,8 +255,27 @@ class DataFetcher:
         three fetch methods). Wrap a string in a one-element list; every
         other iterable (the documented ``list[str]`` and its tuple/set/dict
         kin) is iterated unchanged, so the valid path is bit-identical.
+
+        A non-iterable container (``None``/int/float/bool) is the YAML-node
+        shape of the same defect: the runners forward ``CONFIG["symbols"]``
+        verbatim (`run_baseline.py`, `run_experiment.py`, `run_param_sweep.py`,
+        `run_alternatives.py` all call ``fetch_yahoo(symbols=CONFIG["symbols"])``),
+        so a ``symbols:`` null, ``symbols: 5`` or ``symbols: true`` document
+        reached the ``for symbol in ...`` loop raw and raised ``TypeError``
+        before the per-symbol non-fatal handling in ``_fetch_yahoo_panel``
+        could log-and-continue (reproduced first-hand in all three fetch
+        methods). Degrade to ``[]`` -- the empty universe, indistinguishable
+        from ``symbols: []``, so every fetch method returns ``{}`` exactly as
+        the empty-list path already does; every iterable is returned
+        unchanged (the same object).
         """
-        return [symbols] if isinstance(symbols, str) else symbols
+        if isinstance(symbols, str):
+            return [symbols]
+        try:
+            iter(symbols)
+        except TypeError:
+            return []
+        return symbols
 
     def _fetch_yahoo_panel(
         self,

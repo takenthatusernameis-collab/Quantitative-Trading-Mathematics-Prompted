@@ -1848,3 +1848,71 @@ class TestBareStringSymbols:
         assert DataFetcher._symbol_list("SPY") == ["SPY"]
         listed = ["SPY", "AAPL"]
         assert DataFetcher._symbol_list(listed) is listed
+
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            None,
+            5,
+            3.14,
+            True,
+            10**400,
+            -(10**400),
+            1 + 2j,
+        ],
+    )
+    def test_symbol_list_non_iterable_container_fails_closed(self, bad):
+        # Negative control for the defect class: the pre-fix screen returned
+        # the container unchanged, so the fetch loop raised TypeError on it.
+        with pytest.raises(TypeError):
+            iter(bad)
+        assert DataFetcher._symbol_list(bad) == []
+
+    def test_symbol_list_non_iterable_decimal_fraction_and_0d_array(self):
+        from decimal import Decimal
+        from fractions import Fraction
+
+        import numpy as np
+
+        for bad in (Decimal("1.5"), Fraction(1, 2), np.array(5), np.array("SPY")):
+            with pytest.raises(TypeError):
+                iter(bad)
+            assert DataFetcher._symbol_list(bad) == []
+
+    def test_symbol_list_iterables_pass_through_unchanged(self):
+        import numpy as np
+
+        listed = ["SPY", "AAPL"]
+        tupled = ("SPY", "AAPL")
+        mapped = {"SPY": 1}
+        array = np.array(["SPY", "AAPL"])
+        assert DataFetcher._symbol_list(listed) is listed
+        assert DataFetcher._symbol_list(tupled) is tupled
+        assert DataFetcher._symbol_list(mapped) is mapped
+        assert DataFetcher._symbol_list(array) is array
+
+    @pytest.mark.parametrize("bad", [None, 5, 3.14, True])
+    def test_fetch_yahoo_non_iterable_symbols_returns_empty(self, tmp_path, bad):
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        assert fetcher.fetch_yahoo(bad, "2020-01-01", "2020-02-01", use_cache=True) == {}
+
+    def test_fetch_futures_non_iterable_symbols_returns_empty(self, tmp_path):
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        assert fetcher.fetch_futures(None, "2020-01-01", "2020-02-01", use_cache=True) == {}
+        assert fetcher.fetch_futures(5, "2020-01-01", "2020-02-01", use_cache=True) == {}
+
+    def test_fetch_ccxt_non_iterable_symbols_returns_empty(self, tmp_path, monkeypatch):
+        import sys
+        import types
+
+        class FakeExchange:
+            def fetch_ohlcv(self, symbol, timeframe, since=None, limit=1000):
+                raise AssertionError("must not be called for an empty universe")
+
+        fake_ccxt = types.ModuleType("ccxt")
+        fake_ccxt.binance = lambda cfg: FakeExchange()
+        monkeypatch.setitem(sys.modules, "ccxt", fake_ccxt)
+
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        assert fetcher.fetch_ccxt("binance", None, "2020-01-01", "2020-02-01") == {}
+        assert fetcher.fetch_ccxt("binance", 5, "2020-01-01", "2020-02-01") == {}
