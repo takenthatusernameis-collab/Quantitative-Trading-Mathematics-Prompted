@@ -2092,6 +2092,17 @@ def _purged_cv_operands_valid(
       ``lo = test_start + 1``, so the purge masks the *wrong* side and
       training data leaks across the test fold) -- a silent wrong answer
       rather than a rejection.
+    * a ``n_samples`` beyond ``np.intp`` range (a huge Python ``int`` such
+      as ``10**400``, reachable from a YAML integer or an env-override
+      ``int()`` parse -- both arbitrary-precision -- passes the
+      ``isinstance``/``>= 0`` screen, then ``np.ones(n_samples)`` raises
+      ``ValueError: Maximum allowed size exceeded`` / ``array is too big``
+      (reproduced first-hand at ``10**400`` and at ``2**63``). ``n_samples``
+      is the only operand that drives an allocation or an index, so only
+      it is size-screened: ``purge``/``embargo`` are clamped by
+      ``min(n_samples, ...)`` and a huge ``embargo`` correctly masks the
+      rest of the series today, so screening them would change valid
+      behaviour. An un-indexable ``n_samples`` fails closed to ``[]``.
 
     The valid domain keeps ``0`` for ``purge``/``embargo``/``n_test_splits``
     (the documented degenerate boundary: no purge, no embargo, and for the
@@ -2110,10 +2121,15 @@ def _purged_cv_operands_valid(
     operands = (n_samples, n_splits, purge, embargo)
     if n_test_splits is not None:
         operands = operands + (n_test_splits,)
-    return all(
+    if not all(
         isinstance(op, (int, np.integer)) and not isinstance(op, bool) and op >= 0
         for op in operands
-    )
+    ):
+        return False
+    # ``n_samples`` screens above already established it is a non-negative
+    # int; the comparison runs on the original operand, so in-range values
+    # keep their original type in the arithmetic below and are bit-identical.
+    return n_samples <= np.iinfo(np.intp).max
 
 
 def purged_kfold_splits(

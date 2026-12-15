@@ -3020,6 +3020,36 @@ class TestPurgedCvDegenerateOperands:
         assert st.combinatorial_purged_cv(4, n_splits=2, n_test_splits=1, purge=10) == []
         assert st.combinatorial_purged_cv(100, n_splits=5, n_test_splits=0) == []
 
+    @pytest.mark.parametrize(
+        "n_samples",
+        [10**400, -(10**400), np.iinfo(np.intp).max + 1],
+    )
+    def test_huge_n_samples_fails_closed(self, n_samples):
+        # A huge Python int passes the isinstance/>=0 screen, then
+        # ``np.ones(n_samples)`` raised ValueError out of a function every
+        # caller treats as returning a list. Both schemes share the guard.
+        assert st.purged_kfold_splits(n_samples, n_splits=5) == []
+        assert st.combinatorial_purged_cv(n_samples, n_splits=5, n_test_splits=2) == []
+
+    def test_huge_n_samples_pre_fix_ones_crash_rejected(self):
+        # Behavioural negative control: the pre-fix allocation raised
+        # ``ValueError: Maximum allowed dimension exceeded``; the real
+        # functions must return [] instead.
+        with pytest.raises(ValueError):
+            np.ones(10**400, dtype=bool)
+        assert st.purged_kfold_splits(10**400, n_splits=5) == []
+        assert st.combinatorial_purged_cv(10**400, n_splits=5, n_test_splits=2) == []
+
+    def test_huge_purge_embargo_valid_domain_unchanged(self):
+        # Only n_samples is size-screened: purge/embargo are clamped by
+        # ``min(n_samples, ...)``, so a huge embargo still masks the rest
+        # of the series (4 of 5 folds keep a train side) and a huge purge
+        # still drops every fold -- bit-identical to before the guard.
+        assert len(st.purged_kfold_splits(100, n_splits=5, embargo=10**400)) == 4
+        assert st.purged_kfold_splits(100, n_splits=5, purge=10**400) == []
+        assert len(st.purged_kfold_splits(np.int64(100), n_splits=5)) == 5
+        assert len(st.combinatorial_purged_cv(np.int64(100), n_splits=5, n_test_splits=2)) == 10
+
     def test_purged_kfold_pre_fix_arange_crash_rejected(self):
         # Behavioural negative control: the pre-fix guard was absent, so the
         # function walked straight into ``np.arange(n_samples)`` with a
