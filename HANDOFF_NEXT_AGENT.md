@@ -8,7 +8,7 @@ The only actionable items require maintainer action:
 2. **Paid/consensus source authorization for H202** — pending maintainer.
 
 ## Sanctioned Check
-`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD` → `0 1` (HEAD has 1 local commit: Cycle 628 `fetch_ccxt` non-string `exchange_id` fail-closed guard). No new maintainer commits.
+`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD == origin/main). No new maintainer commits.
 
 ## Current State (Cycle 628 Complete)
 All src correctness fixes landed (Cycles 607–628). Every probe list exhausted. Key fixes since last consolidated handoff:
