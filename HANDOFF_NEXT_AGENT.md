@@ -44,11 +44,11 @@ All src correctness fixes landed (Cycles 607–628). Every probe list exhausted.
 - `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (7 violations, patch resolves all)
 - `python -m pytest tests/test_verify_hypothesis_inventory.py tests/test_verify_gates_workflow_patch.py -q -W error` → 44 passed
 
-## Cycle 630 re-verification (this session)
+## Cycle 630 re-verification (this session — complete)
 - Sanctioned check: `git fetch origin main` → `0  0` (HEAD == origin/main, clean tree); both maintainer-blocked items still unlanded.
 - Live `.github/workflows/gates.yml` still unpatched: `tests/test_gates_workflow.py` → 7 failed (the known maintainer-blocked assertions); `python scripts/verify_gates_workflow_patch.py` → `PATCH VERIFIED` (patch applies clean, resolves all 7).
-- Focused consumer set at HEAD: `pytest -q -W error tests/test_statistics.py test_baselines_extra.py test_backtest_engine.py test_engine_edge_stress.py test_engine_metric_agreement.py test_engine_total_return_consistency.py test_experiment_tracker.py test_sec_insider.py test_data_fetcher.py test_config.py test_frozen_contract_gates_edge_stress.py` → **1409 passed, 0 failed** (14.7s).
-- Cheap invariants: `verify_hypothesis_inventory.py` → IN SYNC (H201); `ruff check` clean; `git apply --check patches/0001-...patch` → OK.
+- Focused consumer set at HEAD: `pytest -q -W error tests/test_statistics.py test_baselines_extra.py test_backtest_engine.py test_engine_edge_stress.py test_engine_metric_agreement.py test_engine_total_return_consistency.py test_experiment_tracker.py test_sec_insider.py test_data_fetcher.py test_config.py test_frozen_contract_gates_edge_stress.py` → **1409 passed, 0 failed** (14.17s).
+- Cheap invariants: `verify_hypothesis_inventory.py` → IN SYNC (H201); `ruff check` clean; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → OK.
 - No new src candidate: `BacktestConfig(cost_model=None)` still has no caller-shaped path (no in-tree construction passes None; `run_baseline.py:164-170` builds the default `CostModel()` and overwrites scalar fields), so the undecided fail-closed semantics is not actionable without a maintainer semantics decision. `record_artifact`'s traversal/duplicate-column hardening is present in HEAD; out of scope without new evidence.
 
 ## Do NOT Do
