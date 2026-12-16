@@ -266,16 +266,42 @@ class DataFetcher:
         could log-and-continue (reproduced first-hand in all three fetch
         methods). Degrade to ``[]`` -- the empty universe, indistinguishable
         from ``symbols: []``, so every fetch method returns ``{}`` exactly as
-        the empty-list path already does; every iterable is returned
-        unchanged (the same object).
+        the empty-list path already does.
+
+        A non-string *element* is the same YAML-node shape one level down
+        (``symbols: [[SPY]]``, ``symbols: [{ticker: SPY}]``, ``symbols:
+        [SPY, 5]`` -- all forwarded verbatim by the same four runners):
+        an unhashable element raised ``TypeError`` at the
+        ``results[symbol] = df`` assignment in ``fetch_yahoo``, *outside*
+        the per-symbol try that degrades a hashable failure, and an
+        ``int``/``None`` element crashed ``fetch_futures`` at
+        ``symbol.endswith`` and ``fetch_ccxt`` at ``symbol.replace``
+        before their per-symbol tries (all reproduced first-hand). Drop
+        non-string elements -- the skip-non-string-name precedent in
+        :func:`qtr.data.insider.filing_documents` -- so the string
+        remainder is fetched exactly as if the bad entries were absent,
+        and a container with no string element degrades to ``[]``/``{}``.
+        A container whose elements are all strings is returned unchanged
+        (the same object, identity-pinned); a one-shot iterator is
+        materialised into the screened list, since screening it in place
+        would exhaust the caller's iteration.
         """
         if isinstance(symbols, str):
             return [symbols]
         try:
-            iter(symbols)
+            iterator = iter(symbols)
         except TypeError:
             return []
-        return symbols
+        if iterator is symbols:
+            return [symbol for symbol in symbols if isinstance(symbol, str)]
+        screened: list[str] = []
+        unchanged = True
+        for symbol in symbols:
+            if isinstance(symbol, str):
+                screened.append(symbol)
+            else:
+                unchanged = False
+        return symbols if unchanged else screened
 
     def _fetch_yahoo_panel(
         self,

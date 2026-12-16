@@ -1918,3 +1918,82 @@ class TestBareStringSymbols:
         fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
         assert fetcher.fetch_ccxt("binance", None, "2020-01-01", "2020-02-01") == {}
         assert fetcher.fetch_ccxt("binance", 5, "2020-01-01", "2020-02-01") == {}
+
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            ["SPY"],
+            {"ticker": "SPY"},
+            {"SPY"},
+            5,
+            None,
+            True,
+            3.14,
+            ("SPY",),
+            b"SPY",
+            10**400,
+        ],
+    )
+    def test_symbol_list_non_string_element_is_dropped(self, bad):
+        assert DataFetcher._symbol_list(["SPY", bad, "AAPL"]) == ["SPY", "AAPL"]
+        assert DataFetcher._symbol_list([bad]) == []
+
+    def test_symbol_list_non_string_element_negative_controls(self):
+        # Pre-fix defect shapes: an unhashable element cannot key the fetch
+        # result dict in ``fetch_yahoo``, and a non-string element has no
+        # ``endswith`` for the futures pre-check.
+        with pytest.raises(TypeError):
+            {["SPY"]: None}
+        with pytest.raises(AttributeError):
+            (5).endswith("=F")  # type: ignore[attr-defined]
+
+    def test_symbol_list_one_shot_iterator_is_screened(self):
+        assert DataFetcher._symbol_list(iter(["SPY", 5, "AAPL"])) == ["SPY", "AAPL"]
+        assert DataFetcher._symbol_list(iter(["SPY", "AAPL"])) == ["SPY", "AAPL"]
+        assert DataFetcher._symbol_list(s for s in ["SPY", ["AAPL"]]) == ["SPY"]
+
+    def test_fetch_yahoo_non_string_elements_are_skipped(self, tmp_path, monkeypatch):
+        _install_yahoo(monkeypatch, self._panel())
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        res = fetcher.fetch_yahoo(
+            ["SPY", ["AAPL"], {"ticker": "MSFT"}, 5, None],
+            "2020-01-01",
+            "2020-02-01",
+            use_cache=False,
+        )
+        assert list(res) == ["SPY"]
+        assert fetcher.fetch_yahoo([["SPY"]], "2020-01-01", "2020-02-01", use_cache=False) == {}
+
+    def test_fetch_futures_non_string_elements_are_skipped(self, tmp_path, monkeypatch):
+        _install_yahoo(monkeypatch, self._panel())
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        res = fetcher.fetch_futures(
+            ["ES=F", 5, ["CL=F"]], "2020-01-01", "2020-02-01", use_cache=False
+        )
+        assert list(res) == ["ES=F"]
+
+    def test_fetch_ccxt_non_string_elements_are_skipped(self, tmp_path, monkeypatch):
+        import sys
+        import types
+
+        calls = []
+
+        class FakeExchange:
+            def fetch_ohlcv(self, symbol, timeframe, since=None, limit=1000):
+                calls.append(symbol)
+                return [[1577836800000, 1.0, 2.0, 0.5, 1.5, 100.0]]
+
+        fake_ccxt = types.ModuleType("ccxt")
+        fake_ccxt.binance = lambda cfg: FakeExchange()
+        monkeypatch.setitem(sys.modules, "ccxt", fake_ccxt)
+
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        res = fetcher.fetch_ccxt(
+            "binance",
+            ["BTC/USDT", 5, ["ETH/USDT"]],
+            "2020-01-01",
+            "2020-02-01",
+            use_cache=False,
+        )
+        assert calls == ["BTC/USDT"]
+        assert list(res) == ["BTC/USDT"]
