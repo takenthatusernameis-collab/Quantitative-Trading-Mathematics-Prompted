@@ -1,4 +1,4 @@
-# Next Agent Task — 2026-12-16 (Cycle 630)
+# Next Agent Task — 2026-12-16 (Cycle 631)
 
 ## Task
 **No agent-executable work remaining.** The research program is CLOSED (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus data source).
@@ -44,11 +44,12 @@ All src correctness fixes landed (Cycles 607–628). Every probe list exhausted.
 - `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (7 violations, patch resolves all)
 - `python -m pytest tests/test_verify_hypothesis_inventory.py tests/test_verify_gates_workflow_patch.py -q -W error` → 44 passed
 
-## Cycle 630 re-verification (this session — complete)
+## Cycle 631 re-verification (this session — complete)
 - Sanctioned check: `git fetch origin main` → `0  0` (HEAD == origin/main, clean tree); both maintainer-blocked items still unlanded.
 - Live `.github/workflows/gates.yml` still unpatched: `tests/test_gates_workflow.py` → 7 failed (the known maintainer-blocked assertions); `python scripts/verify_gates_workflow_patch.py` → `PATCH VERIFIED` (patch applies clean, resolves all 7).
+- **Full suite at HEAD (fresh after 22 cycles of src/test fixes): `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → 5619 passed, 51 skipped, 0 failed (12:45).** This is the authoritative green baseline; the focused consumer set below remains valid as a fast subset.
 - Focused consumer set at HEAD: `pytest -q -W error tests/test_statistics.py test_baselines_extra.py test_backtest_engine.py test_engine_edge_stress.py test_engine_metric_agreement.py test_engine_total_return_consistency.py test_experiment_tracker.py test_sec_insider.py test_data_fetcher.py test_config.py test_frozen_contract_gates_edge_stress.py` → **1409 passed, 0 failed** (14.17s).
-- Cheap invariants: `verify_hypothesis_inventory.py` → IN SYNC (H201); `ruff check` clean; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → OK.
+- Cheap invariants: `verify_hypothesis_inventory.py` → IN SYNC (H201); `ruff check` + `ruff format --check` clean (407 files); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → OK.
 - No new src candidate: `BacktestConfig(cost_model=None)` still has no caller-shaped path (no in-tree construction passes None; `run_baseline.py:164-170` builds the default `CostModel()` and overwrites scalar fields), so the undecided fail-closed semantics is not actionable without a maintainer semantics decision. `record_artifact`'s traversal/duplicate-column hardening is present in HEAD; out of scope without new evidence.
 
 ## Do NOT Do
@@ -60,7 +61,7 @@ All src correctness fixes landed (Cycles 607–628). Every probe list exhausted.
 ## Handoff for Next Session
 If a maintainer lands the workflow fix and/or authorizes a paid source, the next agent should:
 1. Run the sanctioned check (`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD`)
-2. If `0 0` → program still CLOSED, no agent work (the focused 1409-pass consumer set above is the fresh baseline; do not re-run the full suite as a deliverable)
+2. If `0 0` → program still CLOSED, no agent work (the full-suite 5619-pass / 51-skip result in the Cycle 631 re-verification above is the fresh baseline; do not re-run the full suite as a deliverable)
 3. If non-zero → re-verify which blocked item landed and act accordingly (workflow fix = run full suite; paid source = evaluate H202 feasibility)
 
 If neither is authorized: research STOP — do not fabricate H202, do not re-probe exhausted sites, do not make an empty/control-marker commit, and do not append another session summary. The next agent-executable work is a bounded src correctness fix with a new first-hand reproduction and a caller-shaped path (none is currently queued).
