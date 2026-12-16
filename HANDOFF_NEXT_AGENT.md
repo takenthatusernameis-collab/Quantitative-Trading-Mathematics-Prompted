@@ -17,7 +17,7 @@ The `run_backtest` mixed-awareness time-basis fix landed in **two commits**:
 superseded it** and extended the fail-closed check to any
 `DatetimeIndex` vs non-`DatetimeIndex` mismatch (RangeIndex/PeriodIndex),
 with 3 new `TestTimeBasisAlignment` tests. The committed fix is
-`src/qtr/backtest/engine.py:679-698`.
+`src/qtr/backtest/engine.py:691`.
 
 Fresh verification at `792099c` (this session):
 - Focused: `pytest tests/test_backtest_engine.py -q -W error` → **157 passed**.
