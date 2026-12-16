@@ -676,6 +676,29 @@ def run_backtest(
         prices = prices.drop(columns=all_nan_cols)
         signals = signals.drop(columns=all_nan_cols, errors="ignore")
 
+    # A tz-aware index and a tz-naive index cannot be aligned unambiguously:
+    # pandas ``reindex`` does not match them and yields an all-NaN frame, which
+    # the ``ffill().fillna(0.0)`` below turns into zero exposure -- a silent
+    # no-trade rather than an error. The naive panel carries no offset, so there
+    # is no correct way to choose one, and guessing would reintroduce a silent
+    # wrong answer. Fail closed with a clear message instead. Both-naive and
+    # both-tz-aware (pandas aligns instants across zones, so different zones
+    # are fine) are untouched. A non-datetime index on either side is left to
+    # the existing alignment path rather than guessed at here.
+    prices_is_dti = isinstance(prices.index, pd.DatetimeIndex)
+    signals_is_dti = isinstance(signals.index, pd.DatetimeIndex)
+    if prices_is_dti and signals_is_dti:
+        prices_aware = prices.index.tz is not None
+        signals_aware = signals.index.tz is not None
+        if prices_aware != signals_aware:
+            raise ValueError(
+                "prices and signals must share a time basis: got a "
+                f"{'tz-aware' if prices_aware else 'tz-naive'} prices index and a "
+                f"{'tz-aware' if signals_aware else 'tz-naive'} signals index; "
+                "normalize both to the same awareness (and, when aware, the "
+                "same time basis) before calling run_backtest"
+            )
+
     # Align signals to the price panel (common index / columns), forward-fill
     # targets so a position holds until the next explicit target, then fill any
     # remaining NaN (e.g. a brand-new column) with zero exposure.

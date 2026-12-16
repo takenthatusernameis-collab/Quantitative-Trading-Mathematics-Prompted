@@ -10,6 +10,10 @@ The only actionable items require maintainer action:
 ## Sanctioned Check
 `git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD == origin/main). No new maintainer commits.
 
+## Cycle 632 (this session — uncommitted, working tree only)
+
+First-hand bug found and fixed (not a guard probe): `run_backtest` silently flattened the book to 0.0 total return / 0 trades when the prices index was tz-aware and the signals index tz-naive (or vice versa) — pandas `reindex` cannot match them and `ffill().fillna(0.0)` zeroed exposure. `src/qtr/backtest/engine.py` now raises a clear `ValueError` on that mixed-awareness pair; both-naive and both-tz-aware (pandas aligns instants across zones, including different zones) are unchanged. Added 5 tests in `tests/test_backtest_engine.py::TestTimeBasisAlignment` (mixed both directions, different-zone same-instant alignment, same-zone unchanged, non-datetime skip). Verified: `engine.py` 100% branch coverage in the consumer set; 754 passed / 1 skipped focused; full suite `5624 passed, 51 skipped` with `--ignore=tests/test_gates_workflow.py`; ruff check + format clean; `git diff --check` clean. Global coverage report is 99% with 9 pre-existing `statistics.py` misses (lines 222–233, 433–434, 1141–1142), unchanged by this diff; `engine.py` is 100%. Changes are uncommitted (no commit was requested). Next agent: review/commit this fix, then run the sanctioned check; if the maintainer lands the workflow patch or authorizes H202, act accordingly; otherwise research STOP.
+
 ## Current State (Cycle 628 Complete)
 All src correctness fixes landed (Cycles 607–628). Every probe list exhausted. Key fixes since last consolidated handoff:
 - Cycle 628: `fetch_ccxt` non-string `exchange_id` fail-closed guard (9 new tests in `TestUnknownExchangeId`)

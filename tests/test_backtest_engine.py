@@ -624,6 +624,74 @@ class TestEmptyPanelHandling:
         assert res.trades.iloc[0]["symbol"] == "GOOD"
 
 
+class TestTimeBasisAlignment:
+    """A timezone mismatch must fail closed, not silently flatten the book.
+
+    ``run_backtest`` aligns prices and signals with ``reindex``. A tz-aware
+    index and a tz-naive index do not match, so the aligned frame is all-NaN
+    and ``ffill().fillna(0.0)`` turns it into zero exposure -- a silent
+    no-trade. The naive panel carries no offset, so there is no correct way to
+    pick one; the mixed case raises instead. Both-naive and both-tz-aware
+    (pandas aligns instants across zones) must keep working.
+    """
+
+    @staticmethod
+    def _panels(tz: str | None) -> tuple[pd.DataFrame, pd.DataFrame]:
+        prices = _make_prices(n=60, seed=7)
+        signals = (prices > prices.rolling(5).mean()).astype(float)
+        if tz is not None:
+            prices.index = prices.index.tz_localize(tz)
+            signals.index = signals.index.tz_localize(tz)
+        return prices, signals
+
+    def test_tz_aware_prices_with_naive_signals_fails_closed(self):
+        prices, signals = self._panels("UTC")
+        with pytest.raises(ValueError, match="time basis"):
+            run_backtest(prices, signals.tz_localize(None), _make_config())
+
+    def test_naive_prices_with_tz_aware_signals_fails_closed(self):
+        prices, signals = self._panels("UTC")
+        with pytest.raises(ValueError, match="time basis"):
+            run_backtest(prices.tz_localize(None), signals, _make_config())
+
+    def test_tz_aware_different_zones_same_instants_align(self):
+        prices, signals = self._panels("UTC")
+        expected = run_backtest(
+            prices.tz_localize(None), signals.tz_localize(None), _make_config()
+        ).metrics["total_return"]
+        # Same instants, different labels: pandas must align by instant.
+        signals.index = signals.index.tz_convert("America/New_York")
+        res = run_backtest(prices, signals, _make_config())
+        assert res.metrics["total_return"] == pytest.approx(expected)
+        assert len(res.trades) > 0
+
+    def test_tz_aware_same_zone_is_unchanged(self):
+        prices, signals = self._panels("America/New_York")
+        expected = run_backtest(
+            prices.tz_localize(None), signals.tz_localize(None), _make_config()
+        ).metrics["total_return"]
+        res = run_backtest(prices, signals, _make_config())
+        assert res.metrics["total_return"] == pytest.approx(expected)
+        assert res.equity_curve.index.tz is not None
+        assert str(res.equity_curve.index.tz) == "America/New_York"
+
+    def test_non_datetime_index_skips_time_basis_check(self):
+        prices = pd.DataFrame(
+            {"A": [100.0, 101.0, 102.0, 103.0, 104.0, 105.0]},
+            index=pd.RangeIndex(6),
+        )
+        signals = pd.DataFrame({"A": [0.0, 1.0, 1.0, 0.0, 0.0, 0.0]}, index=pd.RangeIndex(6))
+        dt_index = pd.date_range("2020-01-01", periods=6, freq="D")
+        expected = run_backtest(
+            pd.DataFrame({"A": prices["A"].to_numpy()}, index=dt_index),
+            pd.DataFrame({"A": signals["A"].to_numpy()}, index=dt_index),
+            _make_config(),
+        ).metrics["total_return"]
+        res = run_backtest(prices, signals, _make_config())
+        assert res.metrics["total_return"] == pytest.approx(expected)
+        assert len(res.trades) == 2
+
+
 # _total_costs (engine-level cost summation)
 # ============================================================
 class TestTotalCosts:
