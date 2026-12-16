@@ -738,6 +738,53 @@ class TestUnknownExchangeId:
         with pytest.raises(ValueError, match="unknown CCXT exchange"):
             fetcher.fetch_ccxt("kraken", ["BTC/USDT"], "2020-01-01", "2020-02-01", use_cache=False)
 
+    @pytest.mark.parametrize(
+        "bad_id",
+        [
+            ["binance"],
+            {"id": "binance"},
+            {"binance"},
+            5,
+            None,
+            True,
+            3.14,
+            b"binance",
+        ],
+    )
+    def test_non_string_exchange_id_raises_value_error(self, monkeypatch, tmp_path, bad_id):
+        # A non-string id is an unknown exchange, but pre-fix it crashed with
+        # a bare ``TypeError`` before the named ``ValueError`` could fire: an
+        # unhashable id at the ``not in self._ccxt_exchanges`` membership test,
+        # a hashable non-string at ``getattr(ccxt, exchange_id)``. The screen
+        # runs before either, so ccxt need not even be stubbed to reach it.
+        self._stub_ccxt(monkeypatch, with_exchange=True)
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        with pytest.raises(ValueError, match="unknown CCXT exchange"):
+            fetcher.fetch_ccxt(bad_id, ["BTC/USDT"], "2020-01-01", "2020-02-01", use_cache=False)
+
+    def test_non_string_exchange_id_pre_fix_type_error_control(self, monkeypatch, tmp_path):
+        # Behavioural negative control: reconstruct the two pre-fix crash
+        # paths and assert the corrected code rejects both ids as a
+        # ``ValueError`` instead.
+        import sys
+        import types
+
+        self._stub_ccxt(monkeypatch, with_exchange=True)
+        fake_ccxt = sys.modules["ccxt"]
+        assert isinstance(fake_ccxt, types.ModuleType)
+        with pytest.raises(TypeError):
+            ["binance"] in {}  # the pre-fix membership test on an unhashable id
+        with pytest.raises(TypeError):
+            getattr(fake_ccxt, 5, None)  # the pre-fix lookup on a non-string id
+
+        fetcher = DataFetcher(cache=DataCache(cache_dir=tmp_path))
+        with pytest.raises(ValueError, match="unknown CCXT exchange"):
+            fetcher.fetch_ccxt(
+                ["binance"], ["BTC/USDT"], "2020-01-01", "2020-02-01", use_cache=False
+            )
+        with pytest.raises(ValueError, match="unknown CCXT exchange"):
+            fetcher.fetch_ccxt(5, ["BTC/USDT"], "2020-01-01", "2020-02-01", use_cache=False)
+
 
 def test_fetch_ccxt_keeps_required_column_order(tmp_path, monkeypatch):
     """A complete CCXT panel returns its columns in the required order.

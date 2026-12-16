@@ -490,7 +490,20 @@ class DataFetcher:
         end = end or datetime.now().strftime("%Y-%m-%d")
         results = {}
 
-        # Initialize exchange
+        # Initialize exchange. A non-string id (a list/dict/set from a config
+        # node, or an int/None/bool scalar) is simply an unknown exchange, but
+        # it used to crash before the named ``ValueError`` below could fire:
+        # an unhashable id raised ``TypeError`` at the ``not in`` membership
+        # test on ``self._ccxt_exchanges`` and a hashable non-string raised
+        # ``TypeError: attribute name must be string`` at
+        # ``getattr(ccxt, exchange_id)`` (both reproduced first-hand) -- out of
+        # a method whose contract for an unusable exchange id is the named
+        # ``ValueError``. Screen the type first so every unusable id takes
+        # that same path; a string id (known or unknown) is unchanged.
+        if not isinstance(exchange_id, str):
+            raise ValueError(
+                f"unknown CCXT exchange {exchange_id!r}. Pass an id that exists on the ccxt module."
+            )
         if exchange_id not in self._ccxt_exchanges:
             try:
                 import ccxt  # lazy import
