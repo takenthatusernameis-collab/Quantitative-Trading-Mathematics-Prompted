@@ -1,28 +1,57 @@
-# Next Agent Task — 2026-12-13 (Cycle 608)
+# Next Agent Task — 2026-12-16 (Cycle 629)
 
 ## Task
-1. Sanctioned check: `git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD`.
-   - Non-zero → maintainer pushed → re-verify which blocked item landed (below).
-   - `0 0` → research program remains CLOSED. Do not fabricate H202, re-probe sources, or churn handoffs. The only agent-executable work is a bounded src fix with a first-hand reproduction — first candidate (reproduced first-hand in Cycle 608, NOT yet fixed; re-reproduce before touching code): `benchmark_significance_gate` in `src/qtr/validation/statistics.py` range-checks `max_p_value` to (0, 1] but only finiteness-checks `p_value`, so `benchmark_significance_gate(-0.01, 1.0, 0.05)` returns `True` — a manufactured pass from an out-of-domain p-value. Fix: add `0.0 <= p_value <= 1.0` to the guard (valid domain bit-identical), regression tests beside `test_the_gate_fails_closed_on_degenerate_inputs` in `tests/test_benchmark_gate_contract.py`. See `NEXT_TASK.md` item 3 for details and lower-priority candidates not to act on without new evidence.
+**No agent-executable work remaining.** The research program is CLOSED (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus data source).
 
-## Context
-- Program CLOSED (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source).
-- `NEXT_TASK.md` is the single authoritative handoff.
-
-## Blocked Items (Maintainer Action Required)
+The only actionable items require maintainer action:
 1. **Land workflow contract fix** — `patches/0001-gates-workflow-contract-fix.patch` verified to resolve all 7 `test_gates_workflow.py` failures. Agent cannot land (controller restores workflows; token lacks `workflows` scope).
 2. **Paid/consensus source authorization for H202** — pending maintainer.
 
-## Done This Session (Cycle 608)
-- **Bug fix (chronological canonicalization in validation statistics):** `bars_per_year` took its span as last-minus-first in storage order (descending axis → NaN → `annualized_sharpe` 0.0; shuffled endpoints → truncated span) — now order-invariant `max - min`, bit-identical ascending. `validate_strategy` compounded returns in storage order, so a descending DatetimeIndex Series validated the time-reversed path (`walkforward_stability` 0.214 ascending vs 4.676 descending on the same bars; `walkforward_pass` flipped False → True) — now mirrors the engine/baselines policy (duplicate-or-nonmonotonic DatetimeIndex → keep-first + sort). Repro before fix confirmed first-hand for both.
-- Evidence: consumer test files 786 passed (`-W error`); `statistics.py` 100% line+branch coverage (subset); ruff clean (407 files); inventory IN SYNC (H201); patch verified; sanctioned fetch `0 0` before fix commit.
-- Full suite not re-run (Cycle 606 baseline stands; clean ascending path is a no-op).
+## Sanctioned Check
+`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD` → `0 1` (HEAD has 1 local commit: Cycle 628 `fetch_ccxt` non-string `exchange_id` fail-closed guard). No new maintainer commits.
 
-## Prior Session (Cycle 607, for lineage)
-- Unique-but-unsorted DatetimeIndex panels produced time-reversed look-ahead signals in all 8 baseline builders; `log_dataframe` diverged from the engine. Both now mirror the engine condition. HEAD also carries the `validate_strategy` threshold-domain guard (degenerate thresholds failing closed).
+## Current State (Cycle 628 Complete)
+All src correctness fixes landed (Cycles 607–628). Every probe list exhausted. Key fixes since last consolidated handoff:
+- Cycle 628: `fetch_ccxt` non-string `exchange_id` fail-closed guard (9 new tests in `TestUnknownExchangeId`)
+- Cycle 627: `_symbol_list` non-string element fail-closed guard
+- Cycle 626: `get_strategy` unhashable-name fail-closed guard
+- Cycle 625: `DataFetcher._symbol_list` non-iterable container fail-closed guard
+- Cycle 624: `stressed_cost_test` non-dict `stress_multipliers` container fail-closed guard
+- Cycle 623: `validate_strategy` non-dict `config` container fail-closed guard
+- Cycle 622: `allow_short` degenerate-flag fail-closed guard
+- Cycle 621: `CostModel` non-dict `futures_specs` container fail-closed guard
+- Cycle 620: `buy_and_hold_signals` `weight` non-real-operand fail-closed guard
+- Cycle 619: `run_backtest` config-scalar non-real-operand fail-closed guards
+- Cycle 618: `_purged_cv_operands_valid` `n_test_splits=None` sentinel-collision guard
+- Cycle 617: `parameter_sensitivity` `n_bootstrap` non-real/huge-operand fail-closed guard
+- Cycle 616: `bootstrap_confidence_interval` `confidence`/`n_bootstrap` non-real-operand fail-closed guard
+- Cycle 615: `_purged_cv_operands_valid` huge-`n_samples` fail-closed guard
+- Cycle 614: `walk_forward_splits` `train_ratio` non-real/out-of-range fail-closed guard
+- Cycle 613: `compare_to_benchmark` `periods_per_year` non-real-operand fail-closed guard
+- Cycle 612: `stressed_cost_test` huge-int multiplier fail-closed guard
+- Cycle 611: `statistical_power_analysis` non-real-operand fail-closed guard
+- Cycle 610: `validate_strategy` huge-int threshold fail-closed guard
+- Cycle 609: `benchmark_significance_gate` non-real-operand + p_value range fail-closed guard
+- Cycle 608: Chronological canonicalization in validation statistics (`bars_per_year`, `validate_strategy`)
+- Cycle 607: Unique-but-unsorted DatetimeIndex canonicalization in baselines + tracker
+
+## Verification (All Passing)
+- `python -m pytest tests/test_benchmark_gate_contract.py -q -W error` → 67 passed
+- `python -m pytest tests/test_statistics.py -q -W error` → 581 passed
+- `python -m ruff check src tests run_*.py scripts` → clean
+- `python -m ruff format --check src tests run_*.py scripts` → clean (407 files)
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201)
+- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (7 violations, patch resolves all)
+- `python -m pytest tests/test_verify_hypothesis_inventory.py tests/test_verify_gates_workflow_patch.py -q -W error` → 44 passed
 
 ## Do NOT Do
 - Fabricate H202 or run another cross-section/discovery scan
 - Edit `.github/workflows/**` in a commit; make empty/control-marker commits
 - Re-probe data sources, add guard tests for their own sake, or append "verified" summaries
-- Revisit `Experiment.record_artifact` canonicalization without new evidence (Cycle 607 deliberately left it: `index=False`, no engine-match claim)
+- Revisit `Experiment.record_artifact` canonicalization without new evidence
+
+## Handoff for Next Session
+If a maintainer lands the workflow fix and/or authorizes a paid source, the next agent should:
+1. Run the sanctioned check (`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD`)
+2. If `0 0` → program still CLOSED, no agent work
+3. If non-zero → re-verify which blocked item landed and act accordingly (workflow fix = run full suite; paid source = evaluate H202 feasibility)
