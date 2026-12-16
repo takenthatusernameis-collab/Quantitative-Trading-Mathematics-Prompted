@@ -10,9 +10,29 @@ The only actionable items require maintainer action:
 ## Sanctioned Check
 `git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD == origin/main). No new maintainer commits.
 
-## Cycle 632 (this session — committed in a73a02a, HEAD == origin/main)
+## Cycle 632 (this session — verified at 792099c, HEAD == origin/main)
 
-The `run_backtest` mixed-awareness time-basis fix (`src/qtr/backtest/engine.py:690-700`, raises `ValueError` when prices and signals indexes differ in tz-awareness) and the 5 new `TestTimeBasisAlignment` tests in `tests/test_backtest_engine.py` are committed. Verified: focused consumer set 1414 passed / 0 failed (`-W error`); full suite at HEAD 5619 passed / 51 skipped ignoring `tests/test_gates_workflow.py`; ruff check + format clean (407 files); `verify_hypothesis_inventory.py` IN SYNC (H201); sanctioned check `0 0`. Next agent: run the sanctioned check; if the maintainer lands the workflow patch or authorizes H202, act accordingly; otherwise research STOP — do not review/commit (already landed), do not fabricate H202.
+The `run_backtest` mixed-awareness time-basis fix landed in **two commits**:
+`a73a02a` (2026-12-16 22:52) added the tz-only guard; **`792099c` (23:12)
+superseded it** and extended the fail-closed check to any
+`DatetimeIndex` vs non-`DatetimeIndex` mismatch (RangeIndex/PeriodIndex),
+with 3 new `TestTimeBasisAlignment` tests. The committed fix is
+`src/qtr/backtest/engine.py:679-698`.
+
+Fresh verification at `792099c` (this session):
+- Focused: `pytest tests/test_backtest_engine.py -q -W error` → **157 passed**.
+- Full suite at `792099c`: `pytest -q -W error --ignore=tests/test_gates_workflow.py` →
+  **5627 passed, 51 skipped, 0 failed (763s)**. (The earlier 5619-pass figure was
+  pre-`792099c`; this is the authoritative green baseline.)
+- `ruff check` + `ruff format --check` on the 2 changed files → clean.
+- `verify_hypothesis_inventory.py` → IN SYNC (H201).
+- `verify_gates_workflow_patch.py` → PATCH VERIFIED (7 violations, patch resolves all).
+- Sanctioned check `git fetch origin main` + `git rev-list --left-right --count` →
+  `0 0` (HEAD == origin/main); no maintainer commits.
+
+Next agent: run the sanctioned check. If the maintainer lands the workflow patch or
+authorizes H202, act accordingly; otherwise research STOP — do not review/commit
+(already landed), do not fabricate H202, and do not append another session summary.
 
 ## Current State (Cycle 628 Complete)
 All src correctness fixes landed (Cycles 607–628). Every probe list exhausted. Key fixes since last consolidated handoff:
@@ -61,11 +81,16 @@ All src correctness fixes landed (Cycles 607–628). Every probe list exhausted.
 - Edit `.github/workflows/**` in a commit; make empty/control-marker commits
 - Re-probe data sources, add guard tests for their own sake, or append "verified" summaries
 - Revisit `Experiment.record_artifact` canonicalization without new evidence
-
 ## Handoff for Next Session
 If a maintainer lands the workflow fix and/or authorizes a paid source, the next agent should:
 1. Run the sanctioned check (`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD`)
-2. If `0 0` → program still CLOSED, no agent work (the full-suite 5619-pass / 51-skip result in the Cycle 631 re-verification above is the fresh baseline; do not re-run the full suite as a deliverable)
-3. If non-zero → re-verify which blocked item landed and act accordingly (workflow fix = run full suite; paid source = evaluate H202 feasibility)
+2. If `0 0` → program still CLOSED, no agent work. The authoritative green baseline is the fresh
+   full-suite run at `792099c`: **5627 passed / 51 skipped / 0 failed** (12:43), ignoring
+   `tests/test_gates_workflow.py`; do not re-run the full suite as a deliverable.
+3. If non-zero → re-verify which blocked item landed and act accordingly (workflow fix = run
+   full suite; paid source = evaluate H202 feasibility).
 
-If neither is authorized: research STOP — do not fabricate H202, do not re-probe exhausted sites, do not make an empty/control-marker commit, and do not append another session summary. The next agent-executable work is a bounded src correctness fix with a new first-hand reproduction and a caller-shaped path (none is currently queued).
+If neither is authorized: research STOP — do not fabricate H202, do not re-probe exhausted sites,
+do not make an empty/control-marker commit, and do not append another session summary. The next
+agent-executable work is a bounded src correctness fix with a new first-hand reproduction and a
+caller-shaped path (none is currently queued).
