@@ -71,7 +71,7 @@ All src correctness fixes landed (Cycles 607–628). Every probe list exhausted.
 ## Cycle 631 re-verification (this session — complete)
 - Sanctioned check: `git fetch origin main` → `0  0` (HEAD == origin/main, clean tree); both maintainer-blocked items still unlanded.
 - Live `.github/workflows/gates.yml` still unpatched: `tests/test_gates_workflow.py` → 7 failed (the known maintainer-blocked assertions); `python scripts/verify_gates_workflow_patch.py` → `PATCH VERIFIED` (patch applies clean, resolves all 7).
-- **Full suite at HEAD (fresh after 22 cycles of src/test fixes): `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → 5619 passed, 51 skipped, 0 failed (12:45).** This is the authoritative green baseline; the focused consumer set below remains valid as a fast subset.
+- **Full suite at HEAD (pre-`792099c`, 12:45): `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → 5619 passed, 51 skipped, 0 failed.** This figure is superseded by the 5627-pass result at `792099c` recorded above; do not use it as the current baseline.
 - Focused consumer set at HEAD: `pytest -q -W error tests/test_statistics.py test_baselines_extra.py test_backtest_engine.py test_engine_edge_stress.py test_engine_metric_agreement.py test_engine_total_return_consistency.py test_experiment_tracker.py test_sec_insider.py test_data_fetcher.py test_config.py test_frozen_contract_gates_edge_stress.py` → **1409 passed, 0 failed** (14.17s).
 - Cheap invariants: `verify_hypothesis_inventory.py` → IN SYNC (H201); `ruff check` + `ruff format --check` clean (407 files); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → OK.
 - No new src candidate: `BacktestConfig(cost_model=None)` still has no caller-shaped path (no in-tree construction passes None; `run_baseline.py:164-170` builds the default `CostModel()` and overwrites scalar fields), so the undecided fail-closed semantics is not actionable without a maintainer semantics decision. `record_artifact`'s traversal/duplicate-column hardening is present in HEAD; out of scope without new evidence.
@@ -79,8 +79,9 @@ All src correctness fixes landed (Cycles 607–628). Every probe list exhausted.
 ## Do NOT Do
 - Fabricate H202 or run another cross-section/discovery scan
 - Edit `.github/workflows/**` in a commit; make empty/control-marker commits
-- Re-probe data sources, add guard tests for their own sake, or append "verified" summaries
+- Re-probe data sources, add guard tests for their own sake, or append redundant "verified" summaries
 - Revisit `Experiment.record_artifact` canonicalization without new evidence
+
 ## Handoff for Next Session
 If a maintainer lands the workflow fix and/or authorizes a paid source, the next agent should:
 1. Run the sanctioned check (`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD`)
