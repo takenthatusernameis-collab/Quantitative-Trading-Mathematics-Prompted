@@ -676,17 +676,25 @@ def run_backtest(
         prices = prices.drop(columns=all_nan_cols)
         signals = signals.drop(columns=all_nan_cols, errors="ignore")
 
-    # A tz-aware index and a tz-naive index cannot be aligned unambiguously:
+    # A DatetimeIndex and a non-datetime index cannot be aligned unambiguously:
     # pandas ``reindex`` does not match them and yields an all-NaN frame, which
     # the ``ffill().fillna(0.0)`` below turns into zero exposure -- a silent
-    # no-trade rather than an error. The naive panel carries no offset, so there
-    # is no correct way to choose one, and guessing would reintroduce a silent
-    # wrong answer. Fail closed with a clear message instead. Both-naive and
-    # both-tz-aware (pandas aligns instants across zones, so different zones
-    # are fine) are untouched. A non-datetime index on either side is left to
-    # the existing alignment path rather than guessed at here.
+    # no-trade rather than an error. A tz-aware index and a tz-naive index, or
+    # a DatetimeIndex and a PeriodIndex, likewise carry incompatible time
+    # bases: the naive panel carries no offset and there is no correct way to
+    # choose one, and guessing would reintroduce a silent wrong answer. Fail
+    # closed with a clear message instead. Both-naive and both-tz-aware (pandas
+    # aligns instants across zones, so different zones are fine) are untouched,
+    # as are two non-datetime indexes of the same kind.
     prices_is_dti = isinstance(prices.index, pd.DatetimeIndex)
     signals_is_dti = isinstance(signals.index, pd.DatetimeIndex)
+    if prices_is_dti != signals_is_dti:
+        raise ValueError(
+            "prices and signals must share a time basis: got a DatetimeIndex on "
+            "one side and a non-DatetimeIndex (e.g. RangeIndex or PeriodIndex) "
+            "on the other; normalize both to the same index type before calling "
+            "run_backtest"
+        )
     if prices_is_dti and signals_is_dti:
         prices_aware = prices.index.tz is not None
         signals_aware = signals.index.tz is not None

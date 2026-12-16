@@ -625,14 +625,17 @@ class TestEmptyPanelHandling:
 
 
 class TestTimeBasisAlignment:
-    """A timezone mismatch must fail closed, not silently flatten the book.
+    """Incompatible time bases must fail closed, not silently flatten the book.
 
     ``run_backtest`` aligns prices and signals with ``reindex``. A tz-aware
     index and a tz-naive index do not match, so the aligned frame is all-NaN
     and ``ffill().fillna(0.0)`` turns it into zero exposure -- a silent
     no-trade. The naive panel carries no offset, so there is no correct way to
-    pick one; the mixed case raises instead. Both-naive and both-tz-aware
-    (pandas aligns instants across zones) must keep working.
+    pick one; the mixed case raises instead. The same holds when one side is a
+    DatetimeIndex and the other a non-datetime index (RangeIndex/PeriodIndex):
+    they share no labels, so the alignment silently empties the book.
+    Both-naive and both-tz-aware (pandas aligns instants across zones) must
+    keep working, as must two non-datetime indexes of the same kind.
     """
 
     @staticmethod
@@ -690,6 +693,34 @@ class TestTimeBasisAlignment:
         res = run_backtest(prices, signals, _make_config())
         assert res.metrics["total_return"] == pytest.approx(expected)
         assert len(res.trades) == 2
+
+    @staticmethod
+    def _single_symbol_panels(price_index, signal_index) -> tuple[pd.DataFrame, pd.DataFrame]:
+        prices = pd.DataFrame({"A": [100.0, 101.0, 102.0, 103.0, 104.0, 105.0]}, index=price_index)
+        signals = pd.DataFrame({"A": [0.0, 1.0, 1.0, 0.0, 0.0, 0.0]}, index=signal_index)
+        return prices, signals
+
+    def test_rangeindex_prices_with_datetime_signals_fails_closed(self):
+        prices, signals = self._single_symbol_panels(
+            pd.RangeIndex(6), pd.date_range("2020-01-01", periods=6, freq="D")
+        )
+        with pytest.raises(ValueError, match="time basis"):
+            run_backtest(prices, signals, _make_config())
+
+    def test_datetime_prices_with_rangeindex_signals_fails_closed(self):
+        prices, signals = self._single_symbol_panels(
+            pd.date_range("2020-01-01", periods=6, freq="D"), pd.RangeIndex(6)
+        )
+        with pytest.raises(ValueError, match="time basis"):
+            run_backtest(prices, signals, _make_config())
+
+    def test_datetime_prices_with_period_signals_fails_closed(self):
+        prices, signals = self._single_symbol_panels(
+            pd.date_range("2020-01-01", periods=6, freq="D"),
+            pd.period_range("2020-01-01", periods=6, freq="D"),
+        )
+        with pytest.raises(ValueError, match="time basis"):
+            run_backtest(prices, signals, _make_config())
 
 
 # _total_costs (engine-level cost summation)
