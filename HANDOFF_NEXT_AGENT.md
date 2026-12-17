@@ -116,3 +116,13 @@ If neither is authorized: research STOP — do not fabricate H202, do not re-pro
 do not make an empty/control-marker commit, and do not append another session summary. The next
 agent-executable work is a bounded src correctness fix with a new first-hand reproduction and a
 caller-shaped path (none is currently queued).
+## Cycle 634 (this session — 2026-12-17)
+
+Sanctioned check at session start: `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0  0` (HEAD `fa7f671` == origin/main; `fa7f671` is the handoff-only commit on top of `90fe54a`, whose source is identical to `3e5696d`); clean tree; no maintainer commits. Both maintainer-blocked items (workflow contract patch; H202 paid-source authorization) remain unlanded.
+
+First-hand verification at this HEAD (no re-run of the full suite — the 5662-passed / 51-skipped baseline at `90fe54a` stands, and this commit is docs-only):
+- `python -m pytest -q -W error tests/test_statistics.py tests/test_backtest_engine.py tests/test_baselines_extra.py tests/test_data_fetcher.py tests/test_benchmark_gate_contract.py tests/test_engine_metric_agreement.py tests/test_engine_total_return_consistency.py tests/test_runner_metric_agreement.py tests/test_experiment_tracker.py tests/test_config.py` → **1391 passed, 0 failed** (14.17s).
+- `ruff check` + `ruff format --check` on `src tests run_*.py scripts` → clean (407 files).
+- `verify_hypothesis_inventory.py` → IN SYNC (H201 == documented max); `verify_gates_workflow_patch.py` → PATCH VERIFIED (7 violations, patch resolves all); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean.
+
+No new src candidate and no queued work; program remains CLOSED. Next task (one precise item): run the sanctioned check. If `0  0` → program still CLOSED, no agent work; the authoritative baseline is the full suite at HEAD `90fe54a` (**5662 passed / 51 skipped / 0 failed**, 472.56s, ignoring `tests/test_gates_workflow.py`) plus the focused evidence above; do not re-run the full suite as a deliverable. If non-zero → re-verify which blocked item landed (workflow fix = full suite; paid source = evaluate H202 feasibility). If neither is authorized: research STOP — do not fabricate H202, do not re-probe exhausted sites, do not make an empty/control-marker commit, and do not append another session summary. The next agent-executable work is a bounded src correctness fix with a new first-hand reproduction and a caller-shaped path (none is currently queued).
