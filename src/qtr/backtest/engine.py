@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import math
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any
 
@@ -539,6 +539,23 @@ def run_backtest(
     screen_non_positive_prices: bool = True,
 ) -> BacktestResult:
     cfg: BacktestConfig = config
+    # ``cost_model`` is the last ``BacktestConfig`` operand read without a
+    # container screen: a bare ``cfg.cost_model`` handed to
+    # ``CostModel.equity_cost_bps``/``crypto_cost_bps``/``get_future_contract_multiplier``
+    # crashed with AttributeError on ``None``/a list/a string/a mapping (a
+    # public-API construction such as ``BacktestConfig(cost_model=None)``, or a
+    # mapping loaded straight into the field; the runners construct the default
+    # and assign its scalar fields, so this is the public-API path). Fail closed
+    # to the dataclass default ``CostModel()`` -- the same absent-cost-model
+    # path the constructor's default selects -- instead of crashing on the first
+    # charge computation. Substituting the default is fail-closed here: a
+    # zero-cost model would silently remove every transaction charge, whereas
+    # the dataclass default is the library's own intended pricing. A real
+    # ``CostModel`` (including subclasses) is used unchanged, so the valid path
+    # is bit-identical and the caller's config object is not mutated when it
+    # already carries a cost model.
+    if not isinstance(cfg.cost_model, CostModel):
+        cfg = replace(cfg, cost_model=CostModel())
     # ``initial_capital`` is the same caller-config scalar class
     # ``_finite_non_negative_float`` screens for the CostModel: a bare
     # ``float(cfg.initial_capital)`` raised TypeError/OverflowError on a

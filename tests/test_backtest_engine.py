@@ -1386,3 +1386,73 @@ class TestRunBacktestAllowShortGuard:
         )
         assert res.positions.equals(baseline.positions)
         assert res.returns.equals(baseline.returns)
+
+
+class TestRunBacktestCostModelFallback:
+    """``BacktestConfig.cost_model`` was consumed raw: a ``None``/list/string/
+    mapping in the field was handed straight to ``CostModel.equity_cost_bps``
+    (or ``crypto_cost_bps``/``get_future_contract_multiplier``) and crashed
+    with ``AttributeError: 'NoneType' object has no attribute
+    'equity_cost_bps'`` out of a function whose contract is a priced result.
+    The public API allows the field to be any object (the dataclass does not
+    validate it), and a YAML mapping loaded straight into the field is the
+    same unusable shape. The fix substitutes the dataclass default
+    ``CostModel()`` before any charge computation -- the same absent-cost-model
+    path the constructor's default selects -- while a real ``CostModel`` (or
+    subclass) is used untouched. Substituting the default is fail-closed:
+    a zero-cost model would silently remove every transaction charge, whereas
+    the default is the library's intended pricing. Valid configs keep their
+    object identity (no replacement), so the clean path is bit-identical.
+    """
+
+    _NON_COST_MODELS = [
+        None,
+        {},
+        ["equity"],
+        "equity",
+        5,
+        3.14,
+        True,
+        Decimal("2"),
+        Fraction(1, 1),
+        [1.0],
+        np.array(5),
+    ]
+
+    def _panel(self):
+        prices = _make_prices(n=10, symbols=("A",))
+        signals = pd.DataFrame({"A": 1.0}, index=prices.index)
+        return prices, signals
+
+    def test_pre_fix_none_cost_model_crashed_on_the_first_charge(self):
+        model = None  # type: ignore[assignment]
+        with pytest.raises(AttributeError):
+            model.equity_cost_bps()  # type: ignore[attr-defined]
+
+    @pytest.mark.parametrize("bad", _NON_COST_MODELS)
+    @pytest.mark.parametrize(
+        "asset_class", [AssetClass.EQUITY, AssetClass.FUTURE, AssetClass.CRYPTO]
+    )
+    def test_non_cost_model_falls_back_to_the_dataclass_default(self, bad, asset_class):
+        prices, signals = self._panel()
+        res = run_backtest(
+            prices=prices,
+            signals=signals,
+            config=BacktestConfig(asset_class=asset_class, cost_model=bad),
+        )
+        baseline = run_backtest(
+            prices=prices,
+            signals=signals,
+            config=_make_config(asset_class=asset_class, cost_model=CostModel()),
+        )
+        assert isinstance(res.config.cost_model, CostModel)
+        assert res.positions.equals(baseline.positions)
+        assert res.returns.equals(baseline.returns)
+        assert res.metrics == baseline.metrics
+
+    def test_valid_cost_model_is_used_without_replacement(self):
+        prices, signals = self._panel()
+        cfg = _make_config(cost_model=CostModel(equity_commission_bps=1.5))
+        res = run_backtest(prices=prices, signals=signals, config=cfg)
+        assert res.config is cfg
+        assert res.config.cost_model.equity_commission_bps == 1.5
