@@ -31,6 +31,19 @@ Fresh verification this session (sanctioned check `git fetch origin main` →
 
 Next agent: run the sanctioned check (`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD`). If `0 0` → program still CLOSED, no agent work; the authoritative baseline is green above. If non-zero → re-verify which blocked item landed (workflow fix = live workflow patched; paid source = evaluate H202 feasibility). Otherwise research STOP — do not fabricate H202, do not re-probe exhausted sites, do not make an empty/control-marker commit, do not append another session summary.
 
+## Cycle 633 (this session — 2026-12-17)
+
+Sanctioned check at session start: `git fetch origin main` → `0 0` (HEAD `90fe54a` == origin/main; the content commit `ca42775` is the root commit containing the Cycle 630 fix), clean tree, no maintainer commits — both items still maintainer-blocked. No uncommitted diff.
+
+The committed Cycle 630 fix (`BacktestConfig(cost_model=None)`/non-`CostModel` → default `CostModel()` fallback, `src/qtr/backtest/engine.py:557`) was verified first-hand at current HEAD:
+- `tests/test_backtest_engine.py::TestRunBacktestCostModelFallback` → **35 passed**
+- `tests/test_backtest_engine.py` (full file) → **192 passed**
+- Engine consumer set (`test_engine_metric_agreement`, `test_engine_total_return_consistency`, `test_runner_metric_agreement`, `test_backtest_perf_regression_gate`) → **136 passed**
+- `ruff check` + `ruff format --check` on both changed files → clean
+- `verify_hypothesis_inventory.py` → IN SYNC (H201); `verify_gates_workflow_patch.py` → PATCH VERIFIED (maintainer must land); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean
+
+Next task (one precise item, unchanged): run the sanctioned check. If `0 0` → program still CLOSED, no agent work; the authoritative full-suite baseline remains **5662 passed / 51 skipped / 0 failed** at this HEAD (472.56s, ignoring `tests/test_gates_workflow.py`; the last commits are handoff-only, source identical to `3e5696d`). If non-zero → re-verify which blocked item landed and act. If neither is authorized: **research STOP** — do not fabricate H202, do not re-probe exhausted sites, do not make an empty/control-marker commit. The only agent-executable work is a bounded src correctness fix with a new first-hand reproduction and a caller-shaped path (none is currently queued).
+
 ## Current State (Cycle 628 Complete)
 All src correctness fixes landed (Cycles 607–628). Every probe list exhausted. Key fixes since last consolidated handoff:
 - Cycle 628: `fetch_ccxt` non-string `exchange_id` fail-closed guard (9 new tests in `TestUnknownExchangeId`)
@@ -91,8 +104,11 @@ All src correctness fixes landed (Cycles 607–628). Every probe list exhausted.
 If a maintainer lands the workflow fix and/or authorizes a paid source, the next agent should:
 1. Run the sanctioned check (`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD`)
 2. If `0 0` → program still CLOSED, no agent work. The authoritative green baseline is the full
-   suite at HEAD `3e5696d` (this session): **5662 passed / 51 skipped / 0 failed** (472.56s),
-   ignoring `tests/test_gates_workflow.py`; do not re-run the full suite as a deliverable.
+   suite at HEAD `90fe54a` (source identical to `3e5696d`; the last commits are handoff-only):
+   **5662 passed / 51 skipped / 0 failed** (472.56s), ignoring `tests/test_gates_workflow.py`;
+   plus the focused Cycle 633 evidence above (35/35 fallback, 192/192 engine, 136/136 engine
+   consumers, ruff clean, inventory IN SYNC, patch PATCH VERIFIED); do not re-run the full
+   suite as a deliverable.
 3. If non-zero → re-verify which blocked item landed and act accordingly (workflow fix = run
    full suite; paid source = evaluate H202 feasibility).
 
