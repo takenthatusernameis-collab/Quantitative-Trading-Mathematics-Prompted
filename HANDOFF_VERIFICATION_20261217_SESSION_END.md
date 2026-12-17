@@ -8,12 +8,17 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - `git status --porcelain` → empty (clean working tree).
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
+- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (workflow fix not landed on origin/main).
+- `python -m pytest -q tests/test_verify_hypothesis_inventory.py` → 28 passed.
+- `python -m pytest -q tests/test_runner_import_contract.py` → 316 passed.
+- `python -m ruff check src tests run_*.py scripts` → All checks passed.
+- `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 
 ## Decision
 **Decision 3 (normal case): neither workflow fix landed nor paid/consensus source authorized.** Free-data frontier evidenced exhausted; program remains closed — **research STOP**.
 
 ## Actions Taken
-- No guards added, no re-probe of exhausted sites, no H202 fabrication, no full-suite re-run on unchanged tree (src/tests byte-identical to Cycle 630 commit, 5665 passed / 48 skipped baseline stands).
+- No guards added, no re-probe of exhausted sites, no H202 fabrication, no full-suite re-run on unchanged tree (src/tests byte-identical to Cycle 630 commit, baseline stands).
 - No empty/control-marker commit created.
 
 ## What Remains Unresolved (maintainer action required — unchanged)
