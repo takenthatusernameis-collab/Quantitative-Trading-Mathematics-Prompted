@@ -1,0 +1,42 @@
+# Handoff — Verification Session 2026-12-17
+
+## State
+Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source; see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319). Both items maintainer-blocked. No agent-executable research work.
+
+## Verification Performed This Session (first-hand, 2026-12-17)
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (local HEAD == origin/main; **no new maintainer commits on origin/main, no authorization signal**; `git diff HEAD origin/main -- .github/workflows/` empty, H-ID still H201).
+- `git status --porcelain` → empty (clean working tree).
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → applies clean.
+- `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED` — patch resolves all 7 violations.
+- `python -m pytest -q tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → 344 passed.
+- `python -m ruff check src tests run_*.py scripts` → All checks passed.
+- `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
+- `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (exactly the maintainer-blocked workflow-contract assertions: missing `scripts/**` path filters, `scripts` ruff targets, editable install, perf-regression gate).
+
+## Unresolved (maintainer action required — unchanged)
+1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows` token scope; `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main each session). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
+2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed incl. N-CEN false-premise resolution). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
+
+## Approaches Already Failed — Do NOT Repeat
+- Re-running full suite / re-declaring closure / adding guards / churning handoff docs — make-work / control-marker commits.
+- Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe.
+- Editing `.github/workflows/**` in a commit — controller-restored; token lacks `workflows` scope.
+- Re-declaring sources "data-blocked" without a named-source probe (all probed).
+- Empty / control-marker-only commits — not project progress.
+- Re-attempting the N-CEN "heavier multi-exhibit parser" (Cycle 319: false premise).
+
+## Next Task (one precise item)
+**Single decision, evaluated with ONE bounded `git fetch origin main`** (0 0 = no authorization; the remote has never contained a maintainer commit in this clone, so `0 0` will persist otherwise — do not loop fetches):
+1. **Maintainer pushed the workflow patch** → `python -m pytest -q tests/test_gates_workflow.py` should go 7 failed → 7 passed. Verify and report; nothing else changes.
+2. **Maintainer authorized a paid/consensus source** → bump H-ID H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together (per contract), open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202 on the paid source.
+3. **Neither (the normal case)** → free-data frontier exhausted; program remains closed — **research STOP**: no guards, no re-probe of exhausted sites, no H202 fabrication, no full-suite re-run on the unchanged tree (src/tests are byte-identical to the Cycle 630 commit, so 5665/48 stands), no empty/control-marker commit. No src candidate is queued — Cycle 630 closed the last one (`BacktestConfig.cost_model`); the remaining `Experiment.record_artifact` / private `_calculate_metrics` items are hardened/unreachable per Cycles 607/629. A new executable task requires a new first-hand reproduction with a caller-shaped path.
+
+## Session Summary (this session, 2026-12-17)
+- What changed: Nothing (working tree clean; local HEAD == origin/main; nothing new committed).
+- What was actually verified: `git fetch origin main` → `0 0` (no authorization signal); full history is 2 commits, both `kilo-autonomous`, latest doc-only → no maintainer push has ever landed in this clone; inventory IN SYNC H201; patch applies clean and `PATCH VERIFIED` (resolves all 7); live workflow still has 0 `scripts/**` filters; `src/`/`tests/` byte-identical to the Cycle 630 commit so the 5665/48 full-suite baseline stands without re-running; Cycle 630 `BacktestConfig.cost_model` fallback present at `engine.py:557-558`.
+- What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization). No agent-executable research or src work remains.
+- Approaches already failed: none re-attempted; see list above.
+- Next task: one bounded `git fetch`; if a maintainer push lands, apply decision 1 or 2; otherwise STOP (decision 3).
+
+(End)
