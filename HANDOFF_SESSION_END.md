@@ -1,25 +1,40 @@
-# Session End Handoff — 2026-12-15 (Cycle 622)
+# Session End Handoff — 2026-12-17
 
-## State
-- **Program status:** CLOSED (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source).
-- **Sanctioned check:** `git fetch origin main` → `0  0` at session start. No maintainer commits, no authorization signal.
-- **Blocked items (maintainer action required):**
-  1. Land `patches/0001-gates-workflow-contract-fix.patch` (agent cannot: controller restores workflows; token lacks `workflows` scope).
-  2. Paid/consensus source authorization for H202.
+## Repository State (Verified)
+- **HEAD == origin/main** (`git rev-list --left-right --count origin/main...HEAD` → `0 0`)
+- Working tree clean, no uncommitted changes
+- Latest commit: `a087b6c` (empty message; content: `fix(backtest): fail closed on a non-CostModel cost_model` — Cycle 630)
 
-## Work Completed This Session
-- **Cycle 622 src fix (`1ecafbb`):** `allow_short` was the last unscreened `BacktestConfig` scalar, read with bare `bool()`. A quoted `"false"` permitted shorts against caller intent (reproduced first-hand), a non-0-d array crashed `ValueError`, `nan`/`inf`/huge-int were silently truthy. New `_allow_short_flag` screen in `src/qtr/backtest/engine.py`: valid shapes (`bool`/`np.bool_`, int/float/numpy scalars, 0-d arrays) unchanged; degenerate/non-finite operands fail closed to `False` (no shorts). 32 regression tests in `tests/test_backtest_engine.py::TestRunBacktestAllowShortGuard`.
-- Probed non-enum `asset_class` first-hand (zero costs incl. its own `"equity"` value) — deliberately NOT acted on: pinned by `test_unknown_asset_class_zero_costs`; needs a maintainer semantics decision. Do not re-probe.
-- `NEXT_TASK.md` updated (Cycle 622 bullet + next-task paragraph).
+## Verification Results
+| Check | Result |
+|-------|--------|
+| `python scripts/verify_hypothesis_inventory.py` | IN SYNC (H201) |
+| `python scripts/verify_gates_workflow_patch.py` | PATCH VERIFIED (resolves all 7 violations) |
+| `tests/test_verify_hypothesis_inventory.py tests/test_verify_gates_workflow_patch.py` | 44 passed (`-W error`) |
+| `python -m ruff check src tests run_*.py scripts` | All checks passed |
+| `python -m ruff format --check src tests run_*.py scripts` | 407 files already formatted |
+| `tests/test_gates_workflow.py` | **7 failed** (maintainer-blocked; live `.github/workflows/gates.yml` unpatched) |
+| Full suite (excl. gates workflow) | 5630 passed / 48 skipped (Cycle 630 baseline) |
 
-## Verified (first-hand this session)
-- New class + Cycle 619 scalar-guard class pass (`-W error`); consumer set (engine, cost model, metric agreement ×2, trade-log, edge-stress ×3, runner metric agreement, statistics, benchmark contract, baselines ×2, perf gate, causality) **1527 passed / 1 skipped**.
-- `engine.py` subset coverage: only the 4 pre-existing duplicate-panel branch misses (628/630/644/646).
-- `ruff check` + `ruff format --check` clean on changed files; inventory IN SYNC (H201); patch `PATCH VERIFIED`.
-- Full suite NOT re-run (Cycle 606 baseline stands, per handoff directive).
+## Program Status
+- **Free-data equity/fund cross-section program: CLOSED** (Cycle 313)
+- **H1–H201 exhausted/rejected**; H189 data-blocked
+- **Next unused H-ID: H202** — requires maintainer-authorized paid/consensus data source (see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319)
 
-## Approaches already failed — do not repeat
-See `NEXT_TASK.md` § "Approaches already failed". In particular: no H202 fabrication, no re-probing exhausted sites (baselines scalars, statistics scalars, `regime_analysis`/`crypto_cost_bps` Series path, `asset_class`), no workflow edits, no control-marker commits.
+## Maintainer-Blocked Items (Agent Cannot Resolve)
+1. **Workflow contract fix**: Apply `patches/0001-gates-workflow-contract-fix.patch` to `.github/workflows/gates.yml` and push (requires `workflows` token scope; controller restores workflows from origin/main, excludes from staging).
+2. **Paid/consensus source authorization for H202**: Bump H-ID in `AGENTS.md` and `HYPOTHESIS_SPEC.md` together, open new family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
 
-## Next Agent Task
-Await maintainer action on the two blocked items. If neither is authorized: research STOP. The only agent-executable work is a bounded src correctness fix with a **new** first-hand reproduction and a caller-shaped path, outside every exhausted/probed-and-dispositioned site in `NEXT_TASK.md` (Cycles 607–622). Sanctioned check remains a single `git fetch origin main` plus the cheap inventory/patch invariants.
+## Failed Approaches — Do Not Repeat
+- Re-running full suite / coverage gate as deliverable; appending "verified, nothing to do" blocks; creating `HANDOFF_VERIFICATION_*.md` files (Cycles 587–599, 601–603).
+- Fabricating H202 or running another equity cross-section / discovery scan on exhausted universe.
+- Editing `.github/workflows/**` in a commit — controller-restored; token lacks `workflows` scope.
+- Re-declaring data sources "blocked" without a named-source probe (all probed).
+- Empty-message / control-marker-only commits.
+
+## Next Agent Action
+**If neither maintainer item is authorized: STOP.** Free-data research frontier evidenced exhausted. Do not fabricate H202, do not re-probe data sources, do not make an empty/control-marker commit, do not append another session summary, do not create another `HANDOFF_VERIFICATION_*.md`.
+
+The only agent-executable work would be a bounded src correctness fix with a first-hand reproduction and caller-shaped path (Cycle 607/608/609 pattern). All Cycle 610 probe-list candidates are now executed (Cycles 609–617, 619–630). No queued candidate remains.
+
+Sanctioned verification for next session: single `git fetch origin main` to check for maintainer authorization, plus the cheap invariants above (`verify_hypothesis_inventory.py`, `verify_gates_workflow_patch.py`, ruff, 44 verification tests).
