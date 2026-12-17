@@ -73,6 +73,14 @@ All src correctness fixes landed (Cycles 607–628). Every probe list exhausted.
 - Cheap invariants: `verify_hypothesis_inventory.py` → IN SYNC (H201); `ruff check` + `ruff format --check` clean (407 files); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → OK.
 - No new src candidate: `BacktestConfig(cost_model=None)` still has no caller-shaped path (no in-tree construction passes None; `run_baseline.py:164-170` builds the default `CostModel()` and overwrites scalar fields), so the undecided fail-closed semantics is not actionable without a maintainer semantics decision. `record_artifact`'s traversal/duplicate-column hardening is present in HEAD; out of scope without new evidence.
 
+## Cycle 632 re-verification (this session — 2026-12-17 — current authoritative baseline)
+
+- Sanctioned check: `git fetch origin main` → `git rev-list --left-right --count origin/main...HEAD` → `0  0`; clean tree. HEAD `3e5696d` == origin/main; `ca42775` is the content commit (the top commit touches only `HANDOFF_NEXT_AGENT.md`, empty message). Both maintainer-blocked items still unlanded.
+- Full suite first-hand at HEAD: `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → **5662 passed, 51 skipped, 0 failed** (472.56s). This supersedes the stale 5619/5627/5665 figures quoted above (those commit references `792099c`/`19c9f44` do not exist as git objects in this tree; `git cat-file -t` → not a valid object). The 7 excluded assertions are the known maintainer-blocked workflow contract items.
+- `python -m pytest tests/test_gates_workflow.py -q -W error` → 7 failed (same 7; patch resolves all).
+- Invariants: `test_verify_hypothesis_inventory.py` + `test_verify_gates_workflow_patch.py` → 44 passed; `verify_hypothesis_inventory.py` → IN SYNC (H201); `verify_gates_workflow_patch.py` → PATCH VERIFIED (7 violations, patch resolves all); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `ruff check` + `ruff format --check` clean (407 files).
+- No new src candidate and no queued work; program remains CLOSED. The next action is the maintainer gate below; do not re-probe exhausted sites, fabricate H202, or make an empty/control-marker commit.
+
 ## Do NOT Do
 - Fabricate H202 or run another cross-section/discovery scan
 - Edit `.github/workflows/**` in a commit; make empty/control-marker commits
@@ -82,9 +90,9 @@ All src correctness fixes landed (Cycles 607–628). Every probe list exhausted.
 ## Handoff for Next Session
 If a maintainer lands the workflow fix and/or authorizes a paid source, the next agent should:
 1. Run the sanctioned check (`git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD`)
-2. If `0 0` → program still CLOSED, no agent work. The authoritative green baseline is the fresh
-   full-suite run at `792099c`: **5627 passed / 51 skipped / 0 failed** (12:43), ignoring
-   `tests/test_gates_workflow.py`; do not re-run the full suite as a deliverable.
+2. If `0 0` → program still CLOSED, no agent work. The authoritative green baseline is the full
+   suite at HEAD `3e5696d` (this session): **5662 passed / 51 skipped / 0 failed** (472.56s),
+   ignoring `tests/test_gates_workflow.py`; do not re-run the full suite as a deliverable.
 3. If non-zero → re-verify which blocked item landed and act accordingly (workflow fix = run
    full suite; paid source = evaluate H202 feasibility).
 
