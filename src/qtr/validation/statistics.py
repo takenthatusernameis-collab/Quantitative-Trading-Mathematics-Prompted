@@ -510,8 +510,11 @@ def multiple_testing_correction(
     Returns:
         Tuple of (rejected, adjusted_p_values)
     """
-    p_values = np.asarray(p_values, dtype=float)
-    n = len(p_values)
+    try:
+        p_values = np.asarray(p_values, dtype=float)
+        n = len(p_values)
+    except (TypeError, ValueError):
+        return np.zeros(0, dtype=bool), np.ones(0, dtype=float)
 
     # Degenerate-input guard. A multiple-testing correction is only defined
     # on a set of valid p-values, and every adjusted p-value in BOTH

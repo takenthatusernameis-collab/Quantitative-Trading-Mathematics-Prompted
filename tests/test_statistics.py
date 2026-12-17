@@ -765,6 +765,51 @@ class TestMultipleTestingCorrection:
 
 
 # ===========================================================================
+# multiple_testing_correction: p_values operand guard
+# ===========================================================================
+class TestMultipleTestingCorrectionPValuesGuard:
+    """Degenerate-operand guard on ``p_values``. The conversion
+    ``np.asarray(p_values, dtype=float)`` and ``len(p_values)`` ran before
+    the degenerate-input guard, so a non-array / non-numeric ``p_values``
+    crashed with TypeError/ValueError instead of failing closed to the
+    no-evidence tuple."""
+
+    DEGENERATE_P_VALUES = [
+        ("not_an_array", "str"),
+        (None, "none"),
+        (5, "int"),
+        (["a", "b"], "str_list"),
+        (np.array("x"), "str_scalar_array"),
+    ]
+
+    @pytest.mark.parametrize("method", ["bonferroni", "benjamini_hochberg"])
+    @pytest.mark.parametrize(
+        "bad,_id", DEGENERATE_P_VALUES, ids=[i for _, i in DEGENERATE_P_VALUES]
+    )
+    def test_non_array_p_values_fail_closed(self, method, bad, _id):
+        """A non-array or non-numeric ``p_values`` crashes before the
+        degenerate-input guard can see it. The guard now catches
+        TypeError/ValueError from ``np.asarray`` and ``len`` and returns
+        the empty no-evidence tuple."""
+        rejected, adjusted = st.multiple_testing_correction(bad, method, 0.05)
+        assert rejected.tolist() == []
+        assert adjusted.tolist() == []
+
+    def test_pre_fix_crash_negative_control(self):
+        """Negative control: the pre-fix code raised on every degenerate
+        p_values shape, so the fail-closed contract is required."""
+        with pytest.raises((TypeError, ValueError)):
+            p_values = np.asarray("not_an_array", dtype=float)
+            n = len(p_values)
+        with pytest.raises(TypeError):
+            p_values = np.asarray(None, dtype=float)
+            n = len(p_values)
+        with pytest.raises(TypeError):
+            p_values = np.asarray(5, dtype=float)
+            n = len(p_values)
+
+
+# ===========================================================================
 # multiple_testing_correction: alpha operand guard
 # ===========================================================================
 class TestMultipleTestingCorrectionAlphaGuard:
