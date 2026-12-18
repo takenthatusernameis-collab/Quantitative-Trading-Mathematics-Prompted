@@ -32,4 +32,20 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 2. Maintainer authorized paid/consensus source → bump H-ID H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together (per contract), open new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202 on paid source.
 3. Neither (the normal case) → free-data frontier exhausted; program remains closed — **research STOP**: no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty/control-marker commit. No src candidate queued — Cycle 630 closed the last one (`BacktestConfig.cost_model`); remaining `Experiment.record_artifact` / private `_calculate_metrics` items hardened/unreachable per Cycles 607/629. New executable task requires new first-hand reproduction with caller-shaped path.
 
+## Session Continuation (2026-12-18T03:1xZ — fresh session, no new authorization)
+
+Re-evaluated the sanctioned decision with ONE bounded fetch plus cheap invariants; tree otherwise untouched. Last commit touching `src/` or `tests/` is `f78b4fd`, which only added `.cache/data` parquet files — so src/tests are byte-identical to the Cycle 630 baseline (5665 passed / 48 skipped), which stands.
+
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0`; HEAD `9542a95` == origin/main; **no new maintainer commits, no authorization signal**; H-ID still H201; `git diff HEAD origin/main -- .github/workflows/` → 0 lines (live workflow still unpatched).
+- `git status --porcelain` → clean.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
+- `python scripts/verify_gates_workflow_patch.py` → exit 0, `PATCH VERIFIED`; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → exit 0.
+- `python -m pytest -q -W error tests/test_gates_workflow.py` → 7 failed (live workflow still unpatched; exactly the 7 assertions the patch adds — maintainer action required).
+- `python -m ruff check src tests run_*.py scripts` → all passed; `ruff format --check` → 407 files formatted.
+- Environment smoke: `pytest tests/test_statistics.py::TestValidateStrategy` → 65 passed; deps present.
+
+Decision: **normal case 3 — neither workflow fix landed nor paid/consensus source authorized → free-data frontier exhausted; program remains closed — research STOP.** No guards, no re-probe of exhausted sites, no H202 fabrication, no full-suite re-run on unchanged tree, no empty/control-marker commit.
+
+Next agent: repeat this single bounded fetch only when a maintainer action is expected. If the workflow patch lands → `test_gates_workflow.py` should go 7 failed → 7 passed. If a paid/consensus source is authorized → bump H-ID H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together, open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, and execute H202. If neither → STOP; the only agent-executable work remains a new first-hand reproduction with a caller-shaped path (none queued).
+
 (End)
