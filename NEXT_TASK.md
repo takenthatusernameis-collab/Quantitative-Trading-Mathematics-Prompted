@@ -1,15 +1,17 @@
-## Next agent (2026-12-18, Cycle 639 — gate executed)
+## Next agent (2026-12-18, Cycle 640 — gate executed)
 
-**Status: STOP — no maintainer authorization.** Sanctioned gate executed this session:
-`git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD `95fbed2` == origin/main `95fbed2`, clean tree, no maintainer commits/authorization signal). H-ID still H201.
+**Status: STOP — no maintainer authorization.** Sanctioned gate re-run this session:
+`git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD `b4e8b72` == origin/main `b4e8b72`, clean tree, no maintainer commits/authorization signal). H-ID still H201.
+
+Fresh verification this session (first-hand): `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201); `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (7 violations resolved; maintainer must land with `workflows` scope); focused consumer set (11 files) → **1316 passed, 0 failed** (`-W error`, 14.21s); `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.436s vs 5s limit); `ruff check`/`ruff format --check` → clean (407 files); `git diff 6fd4adb HEAD -- src tests` → empty (src/tests byte-identical to the docs-only baseline; full-suite 5665 passed / 48 skipped / 0 failed stands, not re-run per the unchanged-tree rule).
 
 ### What changed this session
-Nothing. No code, docs, test, or workflow changes; no empty/control-marker commits.
+No code, test, runner, or workflow changes. `NEXT_TASK.md` updated to Cycle 640 with the fresh maintainer-gate evidence and the unchanged conditional next task; no commits made (working tree otherwise clean).
 
 ### What was actually verified (evidence this session)
-- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty; HEAD == origin/main (`95fbed2`).
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty (only this handoff edit); HEAD == origin/main (`b4e8b72`).
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == documented max H201), exit 0.
-- Tree byte-identical to Cycle 630 baseline; full-suite baseline **5665 passed / 48 skipped / 0 failed** stands (unchanged-tree rule).
+- `src tests` byte-identical to the docs-only baseline at `6fd4adb` (HEAD diff empty); full-suite baseline **5665 passed / 48 skipped / 0 failed** stands (unchanged-tree rule).
 
 ### What remains unresolved
 1. **Land the workflow contract fix** — maintainer applies `patches/0001-gates-workflow-contract-fix.patch` and pushes `origin/main` (requires `workflows` token scope; controller restores `.github/workflows/**`). Flips `tests/test_gates_workflow.py` from 7 failed → 7 passed on the remote.
