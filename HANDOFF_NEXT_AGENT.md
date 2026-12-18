@@ -102,3 +102,16 @@ Next task (one precise item): maintainer gate only.
 1. If the workflow patch lands (`origin/main` non-zero ahead): verify live `gates.yml` is patched, run `python -m pytest -q -W error tests/test_gates_workflow.py` → expect 7 passed, then the full suite `-W error` → expect ~5680 passed / 51 skipped.
 2. If a paid/consensus source is authorized: bump H-ID H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together, open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycles 313/319, execute H202 on the paid source.
 3. If neither: program remains CLOSED and research STOP — do not fabricate H202, do not re-probe exhausted sites, do not edit `.github/workflows/**`, do not make an empty/control-marker commit, and do not append another session summary. The next agent-executable work would be a new first-hand reproduction with a caller-shaped path (none is queued).
+
+## Cycle 638 (2026-12-18 — continuation; maintainer gate re-run)
+
+Sanctioned gate re-run this session:
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (HEAD == origin/main, clean tree). No maintainer commits or authorization signal.
+- Live `tests/test_gates_workflow.py` → 7 failed (the known maintainer-blocked contract assertions).
+- **Definitive landing check**: `git worktree add --detach /tmp/gates_check origin/main` + `git apply patches/0001-gates-workflow-contract-fix.patch` → `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed** (0.04s). The patch is apply-clean and sufficient; the only remaining blocker is the maintainer's `workflows`-scoped landing.
+- `python scripts/backtest_perf_regression_gate.py` → `PERF GATE PASSED` (0.433s vs 5s limit), so the patch's new CI step will not fail on the perf threshold.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201); `verify_gates_workflow_patch.py` → PATCH VERIFIED; ruff check/format → clean (407 files).
+- Focused consumer set → **1316 passed / 0 failed** (`-W error`, 14.99s).
+- `git status --porcelain` → empty. No commits, no workflow edits, no fabricated H202.
+
+Next task (unchanged, still maintainer-gated): if `origin/main` moves non-zero, verify which blocked item landed (workflow patch → live `gates.yml` patched + `pytest tests/test_gates_workflow.py` 7 passed; paid source → evaluate H202). If still `0 0`/no authorization → research STOP; do not fabricate H202, re-probe exhausted sites, edit `.github/workflows/**`, or make empty/control-marker commits. The next agent-executable work would be a new first-hand reproduction with a caller-shaped path (none queued).
