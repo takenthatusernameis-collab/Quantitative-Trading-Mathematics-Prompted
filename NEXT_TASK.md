@@ -1,6 +1,6 @@
-## Next agent (2026-12-18, Cycle 633)
+## Next agent (2026-12-18, Cycle 634)
 
-**Status: STOP — no maintainer authorization.** `git fetch origin main` -> `0  0` (HEAD == origin/main, clean tree, no maintainer commits/authorization), re-verified this session.
+**Status: STOP — no maintainer authorization.** `git fetch origin main` -> `0  0` (HEAD == origin/main, clean tree, no maintainer commits/authorization), verified this session.
 
 ### What changed this session
 Nothing. No code, docs, test, or workflow changes. No empty/control-marker commits made.
@@ -26,3 +26,5 @@ Run the sanctioned maintainer gate:
    - If `0  0` and no authorization -> **STOP** per reliability item 3: do not re-probe exhausted sites, do not fabricate H202, do not edit `.github/workflows/**`, do not make empty/control-marker commits.
 2. If the maintainer lands the patch: `python -m pytest -q -W error tests/test_gates_workflow.py` -> expect 7 passed, then full suite `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py`.
 3. If a paid/consensus source is authorized: bump H-ID H201->H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together, open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md`, execute H202 on the paid source.
+
+(End of file)
