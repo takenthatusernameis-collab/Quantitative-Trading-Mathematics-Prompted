@@ -1,3 +1,24 @@
+# Next Agent Task — 2026-12-18 (Cycle 652)
+
+## Canonical task
+See `NEXT_TASK.md` (canonical, rewritten this cycle). Fresh sanctioned gate `0 0` at `HEAD == origin/main == 9a21954`; clean tree; no maintainer commits, no open PRs, no paid-source authorization; H-ID H201. Workflow patch verified apply-clean and sufficient (temp worktree + patch → 7 passed); live `gates.yml` still 7 failed; focused set 1316 passed; ruff clean. No agent-executable work remains: STOP unless `origin/main` moves or authorization appears.
+
+## Cycle 652 (2026-12-18 — sanctioned gate re-run; STOP re-confirmed; canonical handoff consolidated)
+
+Fresh verification this session:
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (`HEAD == origin/main == 9a2195455424e44b05c3b630397bc489967f1294`); clean tree.
+- `git diff 453557f HEAD -- src tests .github/workflows` → empty (src/tests/workflow unchanged; Cycle 630 full-suite baseline **5665 passed / 48 skipped / 0 failed** stands, not re-run).
+- Live `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed** (maintainer-blocked contract assertions).
+- Definitive landing check: temp worktree at `origin/main` + `patches/0001-gates-workflow-contract-fix.patch` → `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed (0.04s)**; patch applies clean and resolves all 7.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201); `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED; `python scripts/backtest_perf_regression_gate.py` → PERF GATE PASSED (0.434s vs 5s).
+- Focused consumer set (11 files) → **1316 passed / 0 failed** (`-W error`, 14.50s); `ruff check` + `ruff format --check` → clean (407 files).
+- `git diff 38e58fb HEAD` → only `NEXT_TASK.md` (the four intervening commits `81341f1`, `28592ae`, `a6409d9`, `9a21954` are harness docs-only commits, not maintainer landings).
+- No code, test, runner, or workflow change; no fabricated H202; no re-probes.
+
+Next task (unchanged, still maintainer-gated): run the sanctioned gate. If `origin/main..HEAD` left count > 0 or authorization appears → verify which blocked item landed (workflow patch → live `gates.yml` patched + 7 passed + full suite; paid source → evaluate H202). If still `0 0`/no authorization → research STOP; do not fabricate H202, re-probe exhausted sites, edit `.github/workflows/**`, make empty/control-marker commits, or re-run the full suite on the unchanged tree. The only agent-executable work would be a new first-hand reproduction with a caller-shaped path (none queued).
+
+---
+
 # Next Agent Task — 2026-12-18 (Cycle 647)
 
 ## Task
