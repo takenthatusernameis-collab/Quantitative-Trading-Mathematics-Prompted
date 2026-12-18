@@ -1,3 +1,22 @@
+# Next Agent Task — 2026-12-18 (Cycle 646)
+
+## Task
+**No agent-executable work remaining.** The research program is CLOSED (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus data source).
+
+## Cycle 646 (2026-12-18 — sanctioned maintainer gate re-run; STOP confirmed; no new authorization)
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (`HEAD == origin/main == a2829ebea949b9bfb6e1084fda5fec486e558f4c`; clean tree before this handoff; no maintainer commits, no open PRs (`gh pr list` empty), no authorization signal; H-ID still H201).
+- `git status --porcelain` → empty; `git diff 453557f -- src tests` → empty (src/tests unchanged since Cycle 630 baseline `453557f`; full-suite baseline **5665 passed / 48 skipped / 0 failed** stands, not re-run per the unchanged-tree rule).
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == documented max H201), exit 0.
+- `python scripts/verify_gates_workflow_patch.py` → `PATCH VERIFIED` (7 violations resolved; maintainer must land with `workflows` scope).
+- Definitive landing check: detached worktree at `origin/main` + `git apply patches/0001-gates-workflow-contract-fix.patch` → `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed** (0.04s); live tree → **7 failed**.
+- `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.433s vs 5s limit).
+- Focused consumer set (11 files) → **1316 passed / 0 failed** (`-W error`, 14.18s); `ruff check`/`ruff format --check` → clean (407 files).
+- No commits, no workflow edits, no fabricated H202 made this session.
+
+Next task (unchanged, still maintainer-gated): run the sanctioned gate. If `origin/main` moves non-zero → verify which blocked item landed (workflow patch → live `gates.yml` patched + `pytest tests/test_gates_workflow.py` 7 passed; paid source → evaluate H202). If still `0 0`/no authorization → research STOP; do not fabricate H202, re-probe exhausted sites, edit `.github/workflows/**`, or make empty/control-marker commits. The only agent-executable work would be a new first-hand reproduction with a caller-shaped path (none queued).
+
+---
+
 # Next Agent Task — 2026-12-18 (Cycle 636)
 
 ## Task
