@@ -6,7 +6,7 @@
 Nothing. No code, docs, test, or workflow changes. No empty/control-marker commits made.
 
 ### What was actually verified (evidence this session)
-- `git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD` -> `0  0` (HEAD == origin/main; both maintainer items still blocked)
+- `git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD` -> `0	0` (HEAD == origin/main; clean tree; both maintainer items still blocked)
 - `python scripts/verify_hypothesis_inventory.py` -> IN SYNC (H201 == documented max H201), exit 0
 - `python scripts/verify_gates_workflow_patch.py` -> `PATCH VERIFIED`: 7 live contract violations in `.github/workflows/gates.yml`, patch `patches/0001-gates-workflow-contract-fix.patch` resolves all 7; maintainer must land with `workflows`-scoped credentials
 - `python -m ruff check src tests scripts` -> All checks passed; `ruff format --check` -> 250 files formatted
