@@ -10,6 +10,20 @@ The only actionable items require maintainer action:
 ## Sanctioned Check
 `git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD == origin/main). No new maintainer commits.
 
+## Cycle 644 (2026-12-18 — sanctioned maintainer gate re-run; STOP confirmed; no new authorization)
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD == origin/main == `87b8465a1729dfe4e7346d9df4c548917ea50303`; clean tree before this handoff; no maintainer commits or authorization signal).
+- `git diff 453557f HEAD -- src tests` → empty; the Cycle 630 full-suite baseline **5665 passed / 48 skipped / 0 failed** stands (not re-run; src/tests unchanged).
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == documented max H201), exit 0.
+- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (7 violations, patch resolves all); live `gates.yml` still fails the same 7 contract assertions.
+- Definitive landing check: clean worktree at `origin/main` + `patches/0001-gates-workflow-contract-fix.patch` → `pytest -q -W error tests/test_gates_workflow.py` → **7 passed** (0.04s); live tree → 7 failed.
+- `python scripts/backtest_perf_regression_gate.py` → `PERF GATE PASSED` (0.416s vs 5s limit).
+- Focused consumer set (11 files) → **1316 passed / 0 failed** (`-W error`, 14.42s).
+- `python -m pytest -q -W error tests/test_verify_hypothesis_inventory.py tests/test_verify_gates_workflow_patch.py tests/test_runner_import_contract.py` → **360 passed** (2.15s).
+- `python -m ruff check src tests run_*.py scripts` → clean; `ruff format --check` → clean (407 files).
+- Note: the Cycle 643 handoff text cited `deebcec` as HEAD because it was written before the docs commit `87b8465` existed; `87b8465` is the actual HEAD. This session made no commit (docs-only handoff left uncommitted).
+
+Next agent: run the sanctioned check. If `0 0` → program still CLOSED, no agent work; the authoritative baseline is green above. If non-zero → re-verify which blocked item landed (workflow fix = live `gates.yml` patched + `pytest tests/test_gates_workflow.py` 7 passed; paid source = evaluate H202 feasibility). Otherwise research STOP — do not fabricate H202, do not re-probe exhausted sites, do not edit `.github/workflows/**`, do not make empty/control-marker commits.
+
 ## Cycle 636 (2026-12-18 — re-ran the sanctioned gate, no new authorization)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (HEAD == origin/main; clean tree; no maintainer commits on origin/main, no authorization signal).
 - `git status --porcelain` → empty (clean tree).
