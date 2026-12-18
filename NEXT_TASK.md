@@ -1,8 +1,8 @@
-# Next Agent Task — 2026-12-18 (Cycle 652)
+# Next Agent Task — 2026-12-18 (Cycle 652, re-verified this session)
 
 ## Current state (fresh first-hand this session)
 
-- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `HEAD == origin/main == 9a21954`; clean tree (`git status --porcelain` empty).
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `HEAD == origin/main == 246e85b`; clean tree (`git status --porcelain` empty).
 - No maintainer commits, no open PRs (`gh pr list` empty), no paid/consensus authorization. H-ID remains **H201** (high-water mark H201); `scripts/verify_hypothesis_inventory.py` → IN SYNC.
 - `src`/`tests` byte-identical to `453557f` (Cycle 630 baseline). Authoritative full suite: **5665 passed / 48 skipped / 0 failed** (not re-run; unchanged tree). Live `tests/test_gates_workflow.py` → **7 failed** (the maintainer-blocked contract assertions).
 - Workflow patch `patches/0001-gates-workflow-contract-fix.patch`: applies clean to live `gates.yml` and resolves all 7 violations. Definitive landing check: temp worktree at `origin/main` + patch → `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed (0.04s)**. `scripts/backtest_perf_regression_gate.py` → PERF GATE PASSED (0.434s vs 5s).
