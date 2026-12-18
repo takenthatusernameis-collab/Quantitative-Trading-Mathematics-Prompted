@@ -1,13 +1,16 @@
-# Next Agent Task — 2026-12-18 (Cycle 652, re-verified this session)
+# Next Agent Task — 2026-12-18 (Cycle 653, fresh sanctioned gate re-run)
 
 ## Current state (fresh first-hand this session)
 
-- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `HEAD == origin/main == 246e85b`; clean tree (`git status --porcelain` empty).
-- No maintainer commits, no open PRs (`gh pr list` empty), no paid/consensus authorization. H-ID remains **H201** (high-water mark H201); `scripts/verify_hypothesis_inventory.py` → IN SYNC.
-- `src`/`tests` byte-identical to `453557f` (Cycle 630 baseline). Authoritative full suite: **5665 passed / 48 skipped / 0 failed** (not re-run; unchanged tree). Live `tests/test_gates_workflow.py` → **7 failed** (the maintainer-blocked contract assertions).
-- Workflow patch `patches/0001-gates-workflow-contract-fix.patch`: applies clean to live `gates.yml` and resolves all 7 violations. Definitive landing check: temp worktree at `origin/main` + patch → `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed (0.04s)**. `scripts/backtest_perf_regression_gate.py` → PERF GATE PASSED (0.434s vs 5s).
-- Focused consumer set (11 files) → **1316 passed / 0 failed** (`-W error`, 14.50s); `ruff check` + `ruff format --check` → clean (407 files).
-- Commits `81341f1`, `28592ae`, `a6409d9`, `9a21954` are harness docs-only commits touching only `NEXT_TASK.md`; they are **not** maintainer landings and not project progress.
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `HEAD == origin/main == dda15141f7dc2645d0a46ed7eaebfca62bf80b1d`; clean tree (`git status --porcelain` empty).
+- No maintainer commits, no open PRs (`gh pr list` shows only old merged PRs), no paid/consensus authorization. H-ID remains **H201** (high-water mark H201); `scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded H201 == documented max H201).
+- `src`/`tests` byte-identical to `453557f` (Cycle 630 baseline). Authoritative full suite: **5665 passed / 48 skipped / 0 failed** (not re-run; unchanged tree). `git diff 453557f HEAD -- src tests .github/workflows` → empty; the only changes since baseline are the three handoff docs (`HANDOFF_FINAL.md`, `HANDOFF_NEXT_AGENT.md`, `NEXT_TASK.md`).
+- Live `tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions: lint job missing the `scripts/**` ruff targets and editable install; research_gates job missing editable install and the perf-regression step; push/PR path triggers missing `scripts/**`.
+- Workflow patch `patches/0001-gates-workflow-contract-fix.patch`: applies clean and resolves all 7 violations. Definitive landing check: temp worktree at `origin/main` + patch → `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed (0.04s)**. `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED.
+- `scripts/backtest_perf_regression_gate.py` → PERF GATE PASSED (0.422s vs 5s limit).
+- Focused consumer set (11 files) → **1316 passed / 0 failed** (`-W error`, 14.19s); `ruff check` + `ruff format --check` → clean (407 files).
+- `NEW_FAMILY_RESEARCH_REGISTER.md` remains at Cycle 319/313; **no H202 pre-registration and no authorization signal**.
+- Commits `81341f1`, `28592ae`, `a6409d9`, `9a21954`, `246e85b`, `dda1514` are harness/handoff docs-only commits; they are **not** maintainer landings and not project progress.
 
 ## Task for the next agent (one precise item)
 
@@ -19,7 +22,7 @@ git rev-list --left-right --count origin/main...HEAD
 ```
 
 1. If the left count is > 0, or a maintainer authorization appears, identify what landed and act:
-   - **Workflow patch landed** → confirm live `.github/workflows/gates.yml` contains the patch, run `python -m pytest -q -W error tests/test_gates_workflow.py` → expect 7 passed, then the full suite `-W error` (expect the authoritative 5665/48 baseline plus the 7 workflow tests; do not assume a number).
+   - **Workflow patch landed** → confirm live `.github/workflows/gates.yml` contains the patch, run `python -m pytest -q -W error tests/test_gates_workflow.py` → expect 7 passed, then the full suite `-W error` (do not assume a number; the 7 contract assertions should flip and the authoritative baseline should stand).
    - **Paid/consensus source authorized** → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together, pre-register H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycles 313/319, and execute it on the authorized source with the standard 8 gates.
 2. If `0 0` and no authorization → **STOP**. The research program is CLOSED (Cycle 313); no agent-executable work remains. Do not fabricate H202, re-probe exhausted sources, re-run the N-CEN parser, edit `.github/workflows/**`, make empty/control-marker commits, or re-run the full suite on the unchanged tree.
 
