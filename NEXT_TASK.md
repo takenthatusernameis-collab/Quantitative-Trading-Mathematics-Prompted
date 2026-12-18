@@ -78,9 +78,9 @@ The only sanctioned verification is a single bounded `git fetch origin main` to 
 
 ---
 
-## Next agent (2026-12-18, Cycle 631)
+## Next agent (2026-12-18, Cycle 632)
 
-Task: **Execute the maintainer gate; do not invent work.** No agent-executable fix remains (all Cycle 607–630 candidates executed; no queued candidate). Verified first-hand this session: `git fetch origin main` -> `0  0` (HEAD == origin/main, clean tree, no maintainer commits/authorization); `verify_hypothesis_inventory.py` -> IN SYNC (H201); `verify_gates_workflow_patch.py` -> PATCH VERIFIED (7 live violations, patch resolves all); `ruff check` + `ruff format --check` clean (407 files); recorded consumer set (`test_statistics test_backtest_engine test_baselines_extra test_data_fetcher test_benchmark_gate_contract test_engine_metric_agreement test_engine_total_return_consistency test_runner_metric_agreement test_experiment_tracker test_config`) -> **1402 passed / 0 failed** (`-W error`); focused engine/statistics/baselines/tracker subset -> 1018 passed. Full-suite baseline from Cycle 630 (without the workflow patch): 5665 passed / 48 skipped; with the patch applied in a throwaway worktree: 5680 passed / 51 skipped.
+Task: **Re-run the sanctioned maintainer gate; do not invent work.** Cycle 631 executed the gate and found no authorization: `git fetch origin main` -> `0  0` (HEAD == origin/main, clean tree, no maintainer commits/authorization), and the cheap invariants held — `verify_hypothesis_inventory.py` -> IN SYNC (H201), `verify_gates_workflow_patch.py` -> PATCH VERIFIED (7 live violations, patch resolves all), `ruff check` + `ruff format --check` clean (407 files). No new first-hand reproduction exists (all Cycle 607–630 candidates executed), so there is no bounded fix to land.
 
 Next action, in order:
 1. Run the sanctioned `git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD`. If non-zero -> identify what landed (workflow patch -> live `gates.yml` patched; paid source -> evaluate H202) and verify accordingly. If `0  0` and no authorization -> **STOP** per item 3 below; do not re-probe exhausted sites, do not fabricate H202, do not edit `.github/workflows/**` (controller-restored; token lacks `workflows` scope), do not make empty/control-marker commits.
