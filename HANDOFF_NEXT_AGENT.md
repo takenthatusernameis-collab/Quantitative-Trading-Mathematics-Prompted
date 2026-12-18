@@ -10,6 +10,14 @@ The only actionable items require maintainer action:
 ## Sanctioned Check
 `git fetch origin main` + `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD == origin/main). No new maintainer commits.
 
+## Cycle 645 (2026-12-18 — fresh sanctioned gate at HEAD 8fbf5e9; still `0 0`; no new authorization)
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (`HEAD == origin/main == 8fbf5e96219b3e11a6ed3640c765da3b20f8d5b9`); clean tree before this handoff; no maintainer commits, no open PRs (`gh pr list` empty), no extra remote branches; no authorization signal.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == documented max H201), exit 0; `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (7 violations, patch resolves all).
+- Live `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed** (the same maintainer-blocked contract assertions); `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.414s vs 5s).
+- Focused 11-file consumer set → **1316 passed / 0 failed** (`-W error`, 14.36s); `ruff check`/`ruff format --check` → clean (407 files).
+- Note: HEAD `8fbf5e9` is the harness docs-only auto-commit of the Cycle 644 handoff (empty message), not agent code progress; `src`/`tests` are unchanged since the Cycle 630 baseline (`453557f`), so the full-suite baseline **5665 passed / 48 skipped / 0 failed** stands and was not re-run.
+- Next task: maintainer gate only. If `origin/main` moves non-zero, verify which blocked item landed (workflow patch → live `gates.yml` patched + `pytest tests/test_gates_workflow.py` 7 passed; paid source → evaluate H202). If still `0 0`/no authorization → research STOP: do not fabricate H202, re-probe exhausted sites, edit `.github/workflows/**`, or make empty/control-marker commits; the only agent-executable work remains a new first-hand src reproduction with a caller-shaped path (none queued).
+
 ## Cycle 644 (2026-12-18 — sanctioned maintainer gate re-run; STOP confirmed; no new authorization)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD == origin/main == `87b8465a1729dfe4e7346d9df4c548917ea50303`; clean tree before this handoff; no maintainer commits or authorization signal).
 - `git diff 453557f HEAD -- src tests` → empty; the Cycle 630 full-suite baseline **5665 passed / 48 skipped / 0 failed** stands (not re-run; src/tests unchanged).
