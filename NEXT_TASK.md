@@ -1,18 +1,17 @@
-# Next Agent Task — 2026-12-18 (Cycle 655, continuation; sanctioned gate re-run; STOP re-confirmed)
+# Next Agent Task — 2026-12-18 (Cycle 656, continuation; sanctioned gate re-run; STOP re-confirmed)
 
 ## Current state (fresh first-hand this session)
 
-- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `HEAD == origin/main` at gate time (`122a8cf` before this handoff commit); clean tree (`git status --porcelain` empty).
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `HEAD == origin/main` at gate time (`9877ffb`, the Cycle 655 handoff commit); clean tree (`git status --porcelain` empty before this handoff).
 - No maintainer commits, no open PRs (`gh pr list` shows only old merged PRs), no paid/consensus authorization. H-ID remains **H201** (high-water mark H201); `scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded H201 == documented max H201).
-- `src`/`tests` byte-identical to `453557f` (Cycle 630 baseline). Authoritative full suite: **5665 passed / 48 skipped / 0 failed** (not re-run; unchanged tree). `git diff 453557f HEAD -- src tests .github/workflows` → empty; the only changes since baseline are the three handoff docs (`HANDOFF_FINAL.md`, `HANDOFF_NEXT_AGENT.md`, `NEXT_TASK.md`).
+- `src`/`tests` byte-identical to `453557f` (Cycle 630 baseline); `git diff 453557f HEAD -- src tests .github/workflows` → empty. Authoritative full suite: **5665 passed / 48 skipped / 0 failed** (Cycle 630, not re-run; unchanged tree).
 - Live `tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions: lint job missing the `scripts/**` ruff targets and editable install; research_gates job missing editable install and the perf-regression step; push/PR path triggers missing `scripts/**`.
 - Workflow patch `patches/0001-gates-workflow-contract-fix.patch`: applies clean and resolves all 7 violations. Definitive landing check: temp worktree at `origin/main` + patch → `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed (0.04s)**. `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED.
-- `scripts/backtest_perf_regression_gate.py` → PERF GATE PASSED (0.422s vs 5s limit).
+- `scripts/backtest_perf_regression_gate.py` → PERF GATE PASSED (0.442s vs 5s limit).
 - Focused consumer set (11 files) → **1316 passed / 0 failed** (`-W error`, 14.19s); `ruff check` + `ruff format --check` → clean (407 files).
 - `NEW_FAMILY_RESEARCH_REGISTER.md` remains at Cycle 319/313; **no H202 pre-registration and no authorization signal**.
-- Commits `81341f1`, `28592ae`, `a6409d9`, `9a21954`, `246e85b`, `dda1514`, `4e0e006` are harness/handoff docs-only commits (author `kilo-autonomous`); they are **not** maintainer landings and not project progress.
-- Cycle 654 re-execution (this session, 2026-12-18T22:5xZ): gate re-run → `0 0`; no maintainer landing, no open PR, no H202 pre-registration; workflow patch re-verified in a clean worktree at `origin/main` → **7 passed**; perf gate PASSED (0.413s). The research program remains CLOSED; the conclusion is unchanged.
-- Cycle 655 continuation (this session, 2026-12-18T22:5xZ): fresh sanctioned gate → `0 0` at `122a8cf`; live `test_gates_workflow.py` → **7 failed** (maintainer-blocked); patched clean worktree → **7 passed** (0.04s); focused 11-file set → **1316 passed / 0 failed** (14.39s, `-W error`); inventory IN SYNC; `verify_gates_workflow_patch.py` → PATCH VERIFIED; perf gate PASSED (0.423s); ruff clean. No maintainer landing, open PR, or authorization. Research program remains CLOSED; next task unchanged.
+- Commit `9877ffb` (`docs: record Cycle 655 ...`) is a harness/handoff docs-only commit (author `kilo-autonomous`); it is **not** a maintainer landing and not project progress.
+- Cycle 656 (this session, 2026-12-18T22:5xZ): fresh sanctioned gate → `0 0` at `9877ffb`; live `test_gates_workflow.py` → **7 failed** (maintainer-blocked); patched clean worktree → **7 passed** (0.04s); inventory IN SYNC; `verify_gates_workflow_patch.py` → PATCH VERIFIED; perf gate PASSED (0.442s); no open PRs; no H202; `src`/`tests` unchanged. Research program remains CLOSED; next task unchanged.
 
 ## Task for the next agent (one precise item)
 
