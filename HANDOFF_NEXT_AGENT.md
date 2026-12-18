@@ -115,3 +115,19 @@ Sanctioned gate re-run this session:
 - `git status --porcelain` → empty. No commits, no workflow edits, no fabricated H202.
 
 Next task (unchanged, still maintainer-gated): if `origin/main` moves non-zero, verify which blocked item landed (workflow patch → live `gates.yml` patched + `pytest tests/test_gates_workflow.py` 7 passed; paid source → evaluate H202). If still `0 0`/no authorization → research STOP; do not fabricate H202, re-probe exhausted sites, edit `.github/workflows/**`, or make empty/control-marker commits. The next agent-executable work would be a new first-hand reproduction with a caller-shaped path (none queued).
+
+## Cycle 639 (2026-12-18 — sanctioned maintainer gate re-run; no new authorization)
+
+Sanctioned gate this session:
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD == origin/main, clean tree). No maintainer commits or authorization signal; H-ID still H201.
+- `git status --porcelain` → empty before the handoff write.
+
+Verification (fresh, first-hand):
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == documented max H201), exit 0.
+- `python scripts/verify_gates_workflow_patch.py` → `PATCH VERIFIED` (7 violations resolved; maintainer must land with `workflows` scope).
+- `python -m pytest -q -W error tests/test_verify_gates_workflow_patch.py` → **360 passed**, including `test_patched_live_workflow_passes_real_contract_test` → 1 passed. That test materializes the patched workflow and runs the real contract test, so the patch is confirmed sufficient; the only remaining blocker is the maintainer's `workflows`-scoped landing.
+- Focused consumer set (11 files) → **1316 passed, 0 failed** (`-W error`, 14.20s).
+- `python -m ruff check src tests run_*.py scripts` → clean; `ruff format --check` → clean (407 files).
+- `git diff 6fd4adb -- src tests` → empty (src/tests unchanged since the Cycle 630 baseline; full-suite baseline **5665 passed / 48 skipped / 0 failed** stands, not re-run per the unchanged-tree rule).
+
+Next task (unchanged, still maintainer-gated): run the sanctioned gate. If `origin/main` moves non-zero → verify which blocked item landed (workflow patch → live `gates.yml` patched + `pytest tests/test_gates_workflow.py` 7 passed; paid source → evaluate H202). If still `0 0`/no authorization → research STOP; do not fabricate H202, re-probe exhausted sites, edit `.github/workflows/**`, or make empty/control-marker commits. The next agent-executable work would be a new first-hand reproduction with a caller-shaped path (none queued).
