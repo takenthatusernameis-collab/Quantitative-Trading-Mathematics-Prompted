@@ -2,7 +2,7 @@
 
 ## Current state (fresh first-hand this session)
 
-- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `HEAD == origin/main == dda15141f7dc2645d0a46ed7eaebfca62bf80b1d`; clean tree (`git status --porcelain` empty).
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `HEAD == origin/main == 4e0e006` (harness docs commit; parent `dda1514`); clean tree (`git status --porcelain` empty).
 - No maintainer commits, no open PRs (`gh pr list` shows only old merged PRs), no paid/consensus authorization. H-ID remains **H201** (high-water mark H201); `scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded H201 == documented max H201).
 - `src`/`tests` byte-identical to `453557f` (Cycle 630 baseline). Authoritative full suite: **5665 passed / 48 skipped / 0 failed** (not re-run; unchanged tree). `git diff 453557f HEAD -- src tests .github/workflows` → empty; the only changes since baseline are the three handoff docs (`HANDOFF_FINAL.md`, `HANDOFF_NEXT_AGENT.md`, `NEXT_TASK.md`).
 - Live `tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions: lint job missing the `scripts/**` ruff targets and editable install; research_gates job missing editable install and the perf-regression step; push/PR path triggers missing `scripts/**`.
@@ -10,7 +10,8 @@
 - `scripts/backtest_perf_regression_gate.py` → PERF GATE PASSED (0.422s vs 5s limit).
 - Focused consumer set (11 files) → **1316 passed / 0 failed** (`-W error`, 14.19s); `ruff check` + `ruff format --check` → clean (407 files).
 - `NEW_FAMILY_RESEARCH_REGISTER.md` remains at Cycle 319/313; **no H202 pre-registration and no authorization signal**.
-- Commits `81341f1`, `28592ae`, `a6409d9`, `9a21954`, `246e85b`, `dda1514` are harness/handoff docs-only commits; they are **not** maintainer landings and not project progress.
+- Commits `81341f1`, `28592ae`, `a6409d9`, `9a21954`, `246e85b`, `dda1514`, `4e0e006` are harness/handoff docs-only commits (author `kilo-autonomous`); they are **not** maintainer landings and not project progress.
+- Cycle 654 re-execution (this session, 2026-12-18T22:5xZ): gate re-run → `0 0`; no maintainer landing, no open PR, no H202 pre-registration; workflow patch re-verified in a clean worktree at `origin/main` → **7 passed**; perf gate PASSED (0.413s). The research program remains CLOSED; the conclusion is unchanged.
 
 ## Task for the next agent (one precise item)
 
