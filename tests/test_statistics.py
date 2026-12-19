@@ -423,6 +423,24 @@ class TestSharpeRatio:
         assert corrected == 0.0
         assert np.isfinite(corrected)
 
+    def test_invalid_scalar_operands_fail_closed(self):
+        """Non-real/bool operands and huge ints fail closed before arithmetic.
+
+        The operand screens reject ``bool`` and non-real/non-scalar values, and
+        a huge ``int`` passes the type screen but overflows ``np.isfinite``;
+        both must return ``0.0`` rather than raise or silently coerce. A 0-d
+        numeric ndarray is a valid shape the arithmetic has always accepted.
+        """
+        rets = np.array([0.01, -0.005, 0.02, 0.015, -0.01])
+        assert st.sharpe_ratio(rets, periods_per_year=True) == 0.0
+        assert st.sharpe_ratio(rets, risk_free=False) == 0.0
+        assert st.sharpe_ratio(rets, periods_per_year=np.array([252])) == 0.0
+        assert st.sharpe_ratio(rets, periods_per_year=10**400) == 0.0
+        assert st.sharpe_ratio(rets, risk_free=10**400) == 0.0
+        assert st.sharpe_ratio(rets, periods_per_year=np.array(252)) == pytest.approx(
+            st.sharpe_ratio(rets, periods_per_year=252)
+        )
+
     def test_ci_is_reproducible(self, returns):
         a = st.sharpe_ratio_ci(returns, n_bootstrap=500, random_state=42)
         b = st.sharpe_ratio_ci(returns, n_bootstrap=500, random_state=42)
@@ -654,6 +672,15 @@ class TestWalkForwardSplits:
             for (train_a, test_a), (train_b, test_b) in zip(splits, base, strict=True):
                 assert np.array_equal(train_a, train_b)
                 assert np.array_equal(test_a, test_b)
+
+    def test_huge_int_operand_fails_closed(self):
+        """A huge int passes the isinstance screen but overflows np.isfinite.
+
+        The finite screens must catch it before the window arithmetic rather
+        than raising; the no-evidence result is an empty split list.
+        """
+        assert st.walk_forward_splits(10**400) == []
+        assert st.walk_forward_splits(100, n_splits=10**400) == []
 
 
 # ===========================================================================
@@ -1728,6 +1755,21 @@ class TestCapacityEstimate:
 
     @pytest.mark.parametrize("bad", [np.inf, -np.inf, np.nan, -1.0])
     def test_degenerate_adv_fail_closed(self, rng, bad):
+        res = st.capacity_estimate(rng.normal(0.001, 0.01, 400), adv=bad)
+        assert res == {
+            "current_sharpe": 0.0,
+            "max_participation_rate": 0.0,
+            "estimated_max_aum": 0.0,
+            "sharpe_at_max_aum": 0.0,
+        }
+
+    @pytest.mark.parametrize("bad", [10**400, -(10**400)])
+    def test_huge_int_adv_fails_closed(self, rng, bad):
+        """A huge int passes the type screen but overflows np.isfinite.
+
+        It must fail closed to the no-capacity tuple rather than raise or
+        fabricate a capacity claim.
+        """
         res = st.capacity_estimate(rng.normal(0.001, 0.01, 400), adv=bad)
         assert res == {
             "current_sharpe": 0.0,
