@@ -250,3 +250,18 @@ Fresh first-hand verification this session:
 - No code/test/runner/workflow change; no fabricated H202; no re-probes; no commits beyond this handoff. Commit `9877ffb` is a harness/handoff docs-only commit, not a maintainer landing.
 
 Next task (unchanged, still maintainer-gated): run the sanctioned gate. If `origin/main` moves non-zero or authorization appears → verify which blocked item landed (workflow patch → live `gates.yml` patched + `pytest tests/test_gates_workflow.py` 7 passed + full suite; paid source → evaluate H202). If still `0 0`/no authorization → research STOP; do not fabricate H202, re-probe exhausted sites, edit `.github/workflows/**`, or make empty/control-marker commits. The only agent-executable work would be a new first-hand reproduction with a caller-shaped path (none queued).
+
+---
+
+# Next Agent Task — 2026-12-19 (Cycle 681 — sanctioned gate re-run; STOP re-confirmed)
+
+Fresh sanctioned gate this session:
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`0 0`** (`HEAD == origin/main == 29fc5f7`, clean tree before this handoff); no maintainer commits on origin/main, no open PRs (`gh pr list --state open` empty), no paid/consensus authorization signal; H-ID H201.
+- `git status --porcelain` → empty; `git diff origin/main HEAD` → empty.
+- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (H201 == documented max H201), exit 0.
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED**; live `gates.yml` still fails exactly the same 7 contract assertions; patch applies clean and resolves all 7 (definitive landing check: temp worktree at `origin/main` + patch → `tests/test_gates_workflow.py` **7 passed**). Agent cannot land it (token lacks `workflows` scope; controller restores `.github/workflows/**`).
+- `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.273s vs 5s limit).
+- `python -m ruff check src tests run_*.py scripts` → clean; `ruff format --check` → clean (407 files).
+- No code/test/runner/workflow change; no fabricated H202; no re-probes; no empty/control-marker commits.
+
+Next task (unchanged, still maintainer-gated): run the sanctioned gate. If `origin/main` moves non-zero or authorization appears → verify which blocked item landed (workflow patch → live `gates.yml` patched + `pytest -q -W error tests/test_gates_workflow.py` 7 passed + full suite ~5687/48/0 at 100.00% coverage; paid source → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together, open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`, execute H202). If still `0 0`/no authorization → research STOP; do not fabricate H202, re-probe exhausted sites, edit `.github/workflows/**`, make empty/control-marker commits, or re-run the full suite as ritual — the authoritative measurement is **5687 passed / 48 skipped / 0 failed at 100.00% coverage** with the patch applied (5680/48/7 without it).
