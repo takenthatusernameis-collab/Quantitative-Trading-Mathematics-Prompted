@@ -49,6 +49,14 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - No `TODO/FIXME/XXX/HACK` markers in `src/qtr scripts tests run_*.py`.
 - `.cache/data/*.parquet` are tracked despite `.cache/` being gitignored — pre-existing, deliberate for reproducibility; left untouched.
 
+## Cycle 661 (2026-12-19T02:58Z) re-check — STOP re-confirmed; no new work
+
+- One bounded `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD `7cbc119` == `origin/main`); `git status --porcelain` → empty. No maintainer commit has ever landed in this clone (shallow boundary `12a47d4`, all 7 commits `kilo-autonomous` docs/cache), so `0 0` will persist without an external push. No authorization signal; gates.yml unchanged; H-ID still H201.
+- Live `python -m pytest -q tests/test_gates_workflow.py` → **7 failed** (exact maintainer-blocked contract assertions: missing `scripts/**` path filters, `scripts` ruff targets, editable install, perf-regression gate) — re-confirmed first-hand at `7cbc119`.
+- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; still needs a `workflows`-scoped landing push).
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded H201 == documented max H201 == README H201), exit 0.
+- No full-suite re-run: the tree is byte-identical to the Cycle 660 baseline (5673 passed / 51 skipped / 0 failed excluding the 7 maintainer-blocked gates tests), so re-running would be ritual, not evidence. No `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change; working tree clean before this handoff commit.
+
 ## Unresolved (maintainer action required — unchanged)
 1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows` token scope; `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main each session). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
 2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed incl. N-CEN false-premise resolution). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
@@ -63,7 +71,7 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 
 ## Next Task (one precise item)
 
-This tree was evaluated first-hand 2026-12-19T02:0xZ (Cycle 660 above): **0 0 at `1437fea` == `origin/main`, clean, no authorization → decision 3 (STOP)**; the re-evaluation changed nothing. The tree below applies only if a maintainer push can land between sessions; still exactly one bounded fetch, no loops.
+This tree was evaluated first-hand 2026-12-19T02:58Z (Cycle 661 above): **0 0 at `7cbc119` == `origin/main`, clean, no authorization → decision 3 (STOP)**; the re-evaluation changed nothing. The tree below applies only if a maintainer push can land between sessions; still exactly one bounded fetch, no loops.
 
 **Single decision, evaluated with ONE bounded `git fetch origin main`** (0 0 = no authorization; the remote has never contained a maintainer commit in this clone, so `0 0` will persist otherwise — do not loop fetches):
 1. **Maintainer pushed the workflow patch** → `python -m pytest -q tests/test_gates_workflow.py` should go 7 failed → 7 passed. Verify and report; nothing else changes. Expected full suite after landing: **5680 passed / 51 skipped / 0 failed** (patch touches only `gates.yml`; verified in a throwaway worktree at `12a47d4`).
@@ -74,6 +82,14 @@ This tree was evaluated first-hand 2026-12-19T02:0xZ (Cycle 660 above): **0 0 at
 
 - What changed: only `HANDOFF_NEXT_SESSION.md` and `NEXT_TASK.md` — added the Cycle 660 first-hand re-check (0 0 at `1437fea` == `origin/main`, clean tree, no open PRs, patch still verified, inventory IN SYNC, focused 51 passed, ruff clean) and recorded two durable corrections: the authoritative full-suite baseline is **5673 passed / 51 skipped / 0 failed** excluding the 7 maintainer-blocked gates tests (415.76s; the 5665/48 figure is stale), and this is a **shallow clone** with boundary `12a47d4` / 7 commits (not 2), so hash lineage from older handoffs is unverifiable. **No** `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change.
 - What was actually verified: `git fetch origin main` → `0 0` at pre-commit HEAD `1437fea`; clean tree; no maintainer commit has ever landed in this clone (shallow, boundary `12a47d4`, all 7 commits `kilo-autonomous` docs/cache); inventory IN SYNC H201; patch applies clean and `PATCH VERIFIED` (resolves all 7); live workflow still has 0 `scripts/**` filters; full suite confirmed **5673 passed / 51 skipped / 0 failed** excluding `tests/test_gates_workflow.py`, and **5673/51/7** with it (the 7); focused 51 passed; ruff clean; 5731 tests collected.
+- What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization). No agent-executable research or src work remains.
+- Approaches already failed: none re-attempted; see list above.
+- Next task: one bounded `git fetch`; if a maintainer push lands, apply decision 1 or 2; otherwise STOP (decision 3).
+
+## Session Summary (this session, Cycle 661, 2026-12-19T02:58Z)
+
+- What changed: only `HANDOFF_NEXT_SESSION.md` — added the Cycle 661 first-hand re-check (`0 0` at `7cbc119` == `origin/main`, clean tree, live gates still 7 failed, patch still VERIFIED, inventory IN SYNC) and re-pointed the next-task header to the current HEAD. **No** `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change.
+- What was actually verified: one bounded `git fetch origin main` → exit 0, `0 0` at `7cbc119`; clean working tree; live `tests/test_gates_workflow.py` → 7 failed (maintainer-blocked); `verify_gates_workflow_patch.py` → PATCH VERIFIED; `verify_hypothesis_inventory.py` → IN SYNC H201. Full suite not re-run (unchanged tree; authoritative baseline 5673/51/0 excluding the 7).
 - What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization). No agent-executable research or src work remains.
 - Approaches already failed: none re-attempted; see list above.
 - Next task: one bounded `git fetch`; if a maintainer push lands, apply decision 1 or 2; otherwise STOP (decision 3).

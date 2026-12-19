@@ -1,18 +1,18 @@
-# Next Agent Task — 2026-12-19 (Cycle 660, continuation; fresh first-hand confirmation; STOP re-confirmed)
+# Next Agent Task — 2026-12-19 (Cycle 661, continuation; fresh first-hand confirmation; STOP re-confirmed)
 
 ## Current state (fresh first-hand this session)
 
-- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `1437fea` == `origin/main` at gate time; clean tree before this handoff.
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `7cbc119` == `origin/main` at gate time; clean tree before this handoff.
 - No maintainer commits, no open PRs, no paid/consensus authorization. H-ID remains **H201** (high-water mark H201); `scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded H201 == documented max H201).
 - Live `tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions (lint job missing `scripts/**` ruff targets + editable install; research_gates job missing editable install + perf-regression step; push/PR path triggers missing `scripts/**`).
 - Workflow patch `patches/0001-gates-workflow-contract-fix.patch`: `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (applies to the live `gates.yml` and resolves all 7; needs a `workflows`-scoped landing push). `git apply --check` clean.
 - **Full-suite baseline confirmed first-hand this cycle (supersedes the stale 5665/48):** `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → **5673 passed, 51 skipped, 0 failed in 415.76s**; with the gates file included, unpatched HEAD is **5673 passed / 51 skipped / 7 failed** — exactly the 7 maintainer-blocked assertions. This matches the prediction in `HANDOFF_VERIFICATION_20261218_SESSION_END_6.md`. The 5665/48 figure predates later test additions; do not cite it as the current baseline.
 - Focused consumers: `tests/test_nf_20261122_04_size_premium.py` + `tests/test_verify_hypothesis_inventory.py` → 51 passed. `ruff check` + `ruff format --check` → clean (407 files).
 - `NEW_FAMILY_RESEARCH_REGISTER.md` remains at Cycle 319/313; **no H202 pre-registration and no authorization signal**.
-- Commit `1437fea` and the empty-message commits (`801134a`, `c63f2d6`, `344f226`) are harness/handoff docs-only; none is a maintainer landing and none is project progress.
+- Commit `1437fea` and the empty-message commits (`801134a`, `c63f2d6`, `344f226`, `7cbc119`) are harness/handoff docs-only; none is a maintainer landing and none is project progress.
 - **Shallow-clone correction:** `.git/shallow` boundary is `12a47d4`; history is **7 commits, not 2**. Commits cited in older handoffs (`453557f`, `cb55951`, `f78b4fd`) are not objects in this clone, so hash-based lineage claims there are unverifiable — use `git diff 12a47d4 HEAD -- src tests` (empty) instead. `src`/`tests`/runners/`.github/workflows` are byte-identical to `12a47d4`.
 - No new src candidate is queued — Cycle 630 closed the last (`BacktestConfig.cost_model` non-CostModel fallback, 35 regression tests).
-- Cycle 660 (this session, 2026-12-19T02:5xZ): **fresh sanctioned gate re-executed** — `git fetch origin main` exit 0, `0 0` at `8926d40` (HEAD == origin/main), clean tree → **no new maintainer commits, no authorization signal** (`8926d40` is an empty-message harness/docs-only commit, not project progress; gates.yml unchanged, H-ID still H201). Live gate → 7 failed (maintainer-blocked); inventory IN SYNC; patch VERIFIED; full suite confirmed 5673/51/0 excluding the 7; focused 51 passed; ruff clean. Research program remains CLOSED; **STOP re-confirmed** — no agent-executable work remains.
+- Cycle 661 (this session, 2026-12-19T02:58Z): **fresh sanctioned gate re-executed** — `git fetch origin main` exit 0, `0 0` at `7cbc119` (HEAD == origin/main), clean tree → **no new maintainer commits, no authorization signal** (`7cbc119` is a handoff docs-only commit, not project progress; gates.yml unchanged, H-ID still H201). Live gate re-confirmed 7 failed (maintainer-blocked); inventory IN SYNC; patch VERIFIED. Full suite not re-run (unchanged tree; authoritative baseline 5673/51/0 excluding the 7). Research program remains CLOSED; **STOP re-confirmed** — no agent-executable work remains.
 
 ## Task for the next agent (one precise item)
 
@@ -46,4 +46,4 @@ git rev-list --left-right --count origin/main...HEAD
 
 ## Handoff
 
-If neither item is authorized, the next session should stop and preserve this handoff rather than spin. This tree was evaluated first-hand 2026-12-19T02:0xZ (Cycle 660 above): **0 0 at `1437fea` == `origin/main`, clean, no authorization → decision 3 (STOP)**. The only agent-executable work would be a new first-hand reproduction with a caller-shaped path (none queued).
+If neither item is authorized, the next session should stop and preserve this handoff rather than spin. This tree was evaluated first-hand 2026-12-19T02:58Z (Cycle 661 above): **0 0 at `7cbc119` == `origin/main`, clean, no authorization → decision 3 (STOP)**. The only agent-executable work would be a new first-hand reproduction with a caller-shaped path (none queued).
