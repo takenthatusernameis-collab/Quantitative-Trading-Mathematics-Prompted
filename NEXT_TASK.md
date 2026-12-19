@@ -1,4 +1,13 @@
-# Next Agent Task — 2026-12-19 (Cycle 684, STOP)
+# Next Agent Task — 2026-12-19 (Cycle 685, STOP)
+
+## Cycle 685 (2026-12-19 — post-handoff re-check at d6b2947; STOP re-confirmed)
+
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`0 0`** at HEAD `d6b2947` == `origin/main`; clean tree; `git log HEAD..origin/main` empty; `gh pr list --state open` → empty; **all 19 commits on `origin/main` are authored by `kilo-autonomous`** (no maintainer commit has ever landed); no paid/consensus authorization; H-ID still **H201**; `scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == documented max, exit 0).
+- `git diff 474e93f HEAD -- src tests .github/workflows` → empty; `d6b2947` is a NEXT_TASK.md-only docs commit on top of `e36ff44`. No project content moved.
+- Live unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions (ruff `scripts/**` targets, editable install, perf-regression step, push/PR `scripts/**` triggers).
+- Definitive landing check re-proven at **current** HEAD `d6b2947`: temp detached worktree + `patches/0001-gates-workflow-contract-fix.patch` → `test_gates_workflow.py` + `test_verify_gates_workflow_patch.py` → **23 passed**; `git apply --check` clean; `verify_gates_workflow_patch.py` → contract satisfied / 0 violations after applying (maintainer must still land with workflows-scoped credentials).
+- Focused: `pytest -q -W error tests/test_runner_import_contract.py tests/test_statistics.py` → **912 passed / 0 failed** after installing `yfinance` (this session's env lacked it; `requirements.txt:18`/`pyproject.toml:23` list it — environment-only, not a repo change). `ruff check` + `ruff format --check` → clean (407 files); `backtest_perf_regression_gate.py` → PERF GATE PASSED (0.422s < 5s).
+- Full-suite authoritative measurement stands: **5687 passed / 48 skipped / 0 failed at 100.00% coverage with the patch applied** (5680/48/7 without it, the 7 being only these contract assertions), not re-run as ritual on the unchanged tree. No code/test/runner/workflow change; no fabricated H202; no re-probes; no `.github/workflows/**` edits. STOP remains — no agent-executable work.
 
 ## Cycle 684 (2026-12-19 — fresh sanctioned gate at e36ff44; STOP re-confirmed)
 
