@@ -20,6 +20,15 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
 - `python -m pytest -q tests/test_gates_workflow.py` → 7 failed (exactly the maintainer-blocked workflow-contract assertions: missing `scripts/**` path filters, `scripts` ruff targets, editable install, perf-regression gate).
 
+## Cycle 657 (2026-12-19) re-check — STOP re-confirmed
+
+- One bounded `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD `344f226` == `origin/main`); `git status --porcelain` → empty. No maintainer commit, no authorization signal (the clone history is truncated to 2 commits, both `kilo-autonomous`, both docs/cache-only — so no maintainer push has ever landed here).
+- `git diff 12a47d4 344f226 -- src tests .github/workflows` → empty. **Note:** the `453557f` hash cited in the Cycle 656 handoff is not present in this truncated clone, so that baseline can no longer be hash-verified; the equivalent, checkable claim is that `src/tests/.github/workflows` are unchanged across the only two commits in history.
+- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; still requires a `workflows`-scoped landing push). Fresh first-hand: temp worktree at `12a47d4` + patch → `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed (0.03s)**.
+- Live `.github/workflows/gates.yml` still has **0** `scripts/**` path filters (7 maintainer-blocked contract assertions remain).
+- No `TODO/FIXME/XXX/HACK` markers in `src/qtr scripts tests run_*.py`.
+- `.cache/data/*.parquet` (82 files) are tracked despite `.cache/` being gitignored — pre-existing, deliberate for reproducibility; left untouched (not a task, and removal would risk reproducibility expectations).
+
 ## Unresolved (maintainer action required — unchanged)
 1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows` token scope; `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main each session). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
 2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed incl. N-CEN false-premise resolution). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
