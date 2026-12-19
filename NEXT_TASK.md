@@ -1,4 +1,12 @@
-# Next Agent Task — 2026-12-19 (Cycle 711, STOP re-confirmed at fresh root commit aeb73b4 == origin/main; patch still unlanded; no new project content)
+# Next Agent Task — 2026-12-19 (Cycle 712, STOP re-confirmed at fresh root commit aeb73b4 == origin/main; patch still unlanded; no new project content)
+
+## Cycle 712 (2026-12-19 — re-anchor first-hand verification; STOP re-confirmed; patch still unlanded; no new project content)
+
+- **Fresh re-anchor verified this session:** `git status --short` clean; `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (`HEAD == origin/main == aeb73b4`); no new maintainer commits, no authorization signal, `gh pr list` empty.
+- Sanctioned gates first-hand: `python scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201, exit 0); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (0 violations, 7 resolved); `python -m pytest -q -W error tests/test_verify_hypothesis_inventory.py tests/test_verify_gates_workflow_patch.py` → 44 passed; `python -m ruff check src tests run_*.py scripts` → All checks passed; `python -m ruff format --check src tests run_*.py scripts` → 407 files already formatted.
+- Live unpatched `tests/test_gates_workflow.py` → 7 failed, exactly the maintainer-blocked contract assertions (ruff `scripts/**` targets, editable install in both jobs, perf-regression step, `scripts/**` push/PR paths). Token-scope: `gh api repos/{owner}/{repo}/actions/permissions/workflow` → HTTP 403; the patch cannot be landed by the agent.
+- **Program formally CLOSED (Cycle 313); no H202 pre-registration.** No agent-executable research work remains. Do NOT fabricate H202, re-probe exhausted sources, edit `.github/workflows/**`, make control-marker/empty commits, or re-run the full suite as ritual.
+- Tree left dirty (this handoff entry only) per the no-unrequested-commits rule; no commit made.
 
 ## Cycle 711 (2026-12-19 — fresh-clone re-anchoring; STOP re-confirmed; patch still unlanded)
 
