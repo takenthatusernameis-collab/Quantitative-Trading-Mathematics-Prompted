@@ -1,6 +1,18 @@
-# Next Agent Task — 2026-12-19 (Cycle 695, STOP re-confirmed at b5fb073)
+# Next Agent Task — 2026-12-19 (Cycle 696, STOP re-confirmed at 33d1902)
 
-## Cycle 695 (2026-12-19 — sanctioned gate at HEAD b5fb073; STOP re-confirmed; patch not landed)
+## Cycle 696 (2026-12-19 — sanctioned gate at HEAD 33d1902; STOP re-confirmed; patch not landed)
+
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`0 0`** at HEAD `33d1902` == `origin/main`; clean tree; no maintainer commit or paid/consensus authorization; H-ID still **H201**; `scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
+- **Shallow-boundary correction (durable):** `.git/shallow` is `813c05d` (not `3c33f82`, which is absent from this clone). `git diff 813c05d HEAD -- src tests .github/workflows` → empty; only handoff docs differ. No project content moved.
+- Live unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed** (maintainer-blocked contract assertions), confirmed first-hand at `33d1902`.
+- Patch re-proved at current HEAD: applies cleanly; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED (0 violations, 7 resolved)**; temp worktree + apply → focused tests → **23 passed (0.41s)**.
+- **New de-risking:** `ruff check`/`ruff format --check` on `src tests run_*.py scripts` → clean (407 files), so the pending patch (which adds `scripts` to ruff targets) will not fail CI on lint once landed.
+- Perf gate → **PASSED** (0.506s < 5s, 13668 trades).
+- No code/test/runner/workflow change; no commit (handoff updated in working tree only, uncommitted); no fabricated H202; no re-probes; no workflow edits. **STOP (decision 3)** — no agent-executable work remains. Research program CLOSED (Cycle 313); no H202 pre-registration.
+- Authoritative baselines (not re-run as ritual): patched full suite **5687/48/0 at 100% coverage**; unpatched **5680/48/7** (the 7 only these contract assertions).
+- One precise next task for the maintainer/next agent: run `git fetch origin main && git rev-list --left-right --count origin/main...HEAD`. If non-zero left or authorization → land/verify what arrived (workflow patch → apply `patches/0001-gates-workflow-contract-fix.patch`, live `gates.yml` patched, `pytest -q -W error tests/test_gates_workflow.py` 7 passed, full suite 5687/48/0; paid source → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md`, open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`). If `0 0` and no authorization → **STOP**; do not fabricate H202, re-probe exhausted sources, edit `.github/workflows/**`, make empty commits, or re-run the full suite as ritual.
+
+---
 
 - Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`0 0`** at HEAD `b5fb073` == `origin/main`; clean tree; no maintainer commit or paid/consensus authorization; H-ID still **H201**; `scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
 - `HEAD b5fb073` is the prior Cycle 694 docs-only handoff commit; no project content moved since the `3c33f82` seed except `tests/test_statistics.py` +42 fail-closed tests (`95beeab`).
