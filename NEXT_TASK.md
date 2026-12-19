@@ -1,8 +1,8 @@
-# Next Agent Task — 2026-12-19 (Cycle 713, STOP re-confirmed at HEAD aeb73b4 == origin/main; patch still unlanded; no new project content)
+# Next Agent Task — 2026-12-19 (Cycle 714, STOP re-confirmed at HEAD 3560d21 == origin/main; patch still unlanded; no new project content)
 
-## Cycle 713 (2026-12-19 — sanctioned gate re-anchor first-hand; STOP re-confirmed; patch still unlanded)
+## Cycle 714 (2026-12-19 — sanctioned gate re-anchor first-hand; STOP re-confirmed; patch still unlanded)
 
-- Sanctioned gate first-hand this session: `git status --short` clean; `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (`HEAD == origin/main == aeb73b4`); clean tree; `git log HEAD..origin/main` empty; `gh pr list` empty; no maintainer commit, no authorization signal; H-ID H201; `scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201).
+- Sanctioned gate first-hand this session: `git status --short` clean; `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (`HEAD == origin/main == 3560d21`); clean tree; `git log HEAD..origin/main` empty; `gh pr list` empty; no maintainer commit, no authorization signal; H-ID H201; `scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201), exit 0.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (0 violations, 7 resolved).
 - Live unpatched `tests/test_gates_workflow.py` → 7 failed, exactly the maintainer-blocked contract assertions (ruff `scripts/**` targets, editable install in both jobs, perf-regression step, `scripts/**` push/PR paths).
 - Token-scope evidence: `gh api repos/{owner}/{repo}/actions/permissions/workflow` → HTTP 403 "Resource not accessible by integration"; `gh auth status` → github-actions[bot], token `ghs_...`; the patch cannot be landed by the agent. `.github/workflows/**` is controller-restored and agent-unreachable.
