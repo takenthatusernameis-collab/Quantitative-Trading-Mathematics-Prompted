@@ -1,6 +1,15 @@
-# Next Agent Task — 2026-12-19 (Cycle 694, STOP re-confirmed at dfcc2b5)
+# Next Agent Task — 2026-12-19 (Cycle 695, STOP re-confirmed at b5fb073)
 
-## Cycle 694 (2026-12-19 — sanctioned gate at HEAD dfcc2b5; STOP re-confirmed; no maintainer action)
+## Cycle 695 (2026-12-19 — sanctioned gate at HEAD b5fb073; STOP re-confirmed; patch not landed)
+
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`0 0`** at HEAD `b5fb073` == `origin/main`; clean tree; no maintainer commit or paid/consensus authorization; H-ID still **H201**; `scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
+- `HEAD b5fb073` is the prior Cycle 694 docs-only handoff commit; no project content moved since the `3c33f82` seed except `tests/test_statistics.py` +42 fail-closed tests (`95beeab`).
+- Workflow patch NOT landed: live `.github/workflows/gates.yml` has only `pip install -r requirements.txt` (no editable install, no `scripts/**` targets, no perf-regression step); `patches/0001-gates-workflow-contract-fix.patch` present but unapplied; agent token lacks `workflows` scope, controller restores `.github/workflows/**`.
+- Fresh first-hand hygiene (deps installed locally — environment-only): `ruff check` + `ruff format --check` → clean (407 files); `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.471s < 5s, 13668 trades); inventory IN SYNC.
+- No code/test/runner/workflow change; no fabricated H202; no re-probes; no `.github/workflows/**` edits. Docs-only handoff commit, not project progress. **STOP (decision 3)** — no agent-executable work remains. Research program formally CLOSED (Cycle 313); no H202 pre-registration.
+- One precise next task for the maintainer/next agent: run `git fetch origin main && git rev-list --left-right --count origin/main...HEAD`. If non-zero left or authorization → verify what landed (workflow patch → live `gates.yml` patched + `pytest -q -W error tests/test_gates_workflow.py` 7 passed; paid source → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md`, open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`). If `0 0` and no authorization → **STOP**; do not fabricate H202, re-probe exhausted sources, edit `.github/workflows/**`, make empty commits, or re-run the full suite as ritual.
+
+---
 
 - Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`4 0`** pre-fast-forward (4 kilo-autonomous docs-only handoff commits Cycles 690–693 ahead on origin/main: `06f1ba5`, `600bbe3`, `83509e3`, `dfcc2b5` — no maintainer commit, no workflow patch landing, no paid/consensus authorization); `git merge --ff-only origin/main` succeeded, updating `813c05d..dfcc2b5`; post-fast-forward gate → **`0 0`** at HEAD `dfcc2b5` == `origin/main`; clean tree; no maintainer commit; no paid/consensus authorization; H-ID still **H201**; `scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
 - `HEAD dfcc2b5` is a kilo-autonomous docs-only handoff commit; no project content moved since the `3c33f82` seed except the committed `tests/test_statistics.py` +42 fail-closed tests (`95beeab`).
