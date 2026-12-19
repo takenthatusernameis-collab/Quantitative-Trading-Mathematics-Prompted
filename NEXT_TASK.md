@@ -2,7 +2,7 @@
 
 ## Current state (fresh first-hand this session)
 
-- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `043b363` == `origin/main` at gate time; clean tree before this handoff. `043b363` is the docs-only Cycle 669 handoff commit (one line added to NEXT_TASK.md), not a maintainer landing and not project progress.
+- Sanctioned gate: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`0 0`** at HEAD `773c65f` == `origin/main` after pushing the Cycle 671 handoff commit; clean tree before this handoff. `773c65f` is the docs-only Cycle 671 handoff commit, not a maintainer landing and not project progress.
 - No maintainer commits, no open PRs, no paid/consensus authorization. H-ID remains **H201** (high-water mark H201); `scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded H201 == documented max H201).
 - Live `tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions (re-confirmed first-hand at `f77fc4b`: lint job missing `scripts/**` ruff targets + editable install; research gates job missing editable install + perf-regression step; push/PR path triggers missing `scripts/**`).
 - Workflow patch `patches/0001-gates-workflow-contract-fix.patch`: `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (applies to the live `gates.yml` and resolves all 7; needs a `workflows`-scoped landing push). `git apply --check` clean.
