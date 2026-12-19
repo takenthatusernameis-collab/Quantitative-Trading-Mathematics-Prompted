@@ -29,6 +29,14 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - No `TODO/FIXME/XXX/HACK` markers in `src/qtr scripts tests run_*.py`.
 - `.cache/data/*.parquet` (82 files) are tracked despite `.cache/` being gitignored — pre-existing, deliberate for reproducibility; left untouched (not a task, and removal would risk reproducibility expectations).
 
+## Cycle 658 (2026-12-19T01:55Z) re-check — STOP re-confirmed
+
+- One bounded `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (HEAD `c63f2d6` == `origin/main`); `git status --porcelain` → empty; `git diff origin/main HEAD` → empty. No maintainer commit, no authorization signal. The two commits on top of `12a47d4` are doc-only handoffs (`344f226` NEXT_TASK.md, `c63f2d6` HANDOFF_NEXT_SESSION.md); neither is project progress.
+- `gh pr list --state open` → empty (no maintainer PR/authorization channel open). Live `.github/workflows/gates.yml` still has **0** `scripts/**` path filters; `verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7; still needs a `workflows`-scoped landing push). Controller confirms `.github/workflows/**` is restored from origin/main each session and the repo token cannot grant `workflows` permission.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded H201 == documented max H201 == README H201), exit 0.
+- `git status --porcelain` → empty at gate time; no new src/tests/runner/frozen-artifact work since the Cycle 630 baseline (5665 passed / 48 skipped stands without re-running on the unchanged tree).
+- No `TODO/FIXME/XXX/HACK` markers in `src/qtr scripts tests run_*.py`.
+
 ## Unresolved (maintainer action required — unchanged)
 1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows` token scope; `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main each session). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
 2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed incl. N-CEN false-premise resolution). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
@@ -42,12 +50,23 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - Re-attempting the N-CEN "heavier multi-exhibit parser" (Cycle 319: false premise).
 
 ## Next Task (one precise item)
+
+This tree was evaluated first-hand 2026-12-19T01:55Z (Cycle 658 above): **0 0, clean, no authorization → decision 3 (STOP)**. The tree below applies only if a maintainer push can land between sessions; still exactly one bounded fetch, no loops.
+
 **Single decision, evaluated with ONE bounded `git fetch origin main`** (0 0 = no authorization; the remote has never contained a maintainer commit in this clone, so `0 0` will persist otherwise — do not loop fetches):
 1. **Maintainer pushed the workflow patch** → `python -m pytest -q tests/test_gates_workflow.py` should go 7 failed → 7 passed. Verify and report; nothing else changes.
 2. **Maintainer authorized a paid/consensus source** → bump H-ID H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together (per contract), open the new family per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319, execute H202 on the paid source.
 3. **Neither (the normal case)** → free-data frontier exhausted; program remains closed — **research STOP**: no guards, no re-probe of exhausted sites, no H202 fabrication, no full-suite re-run on the unchanged tree (src/tests are byte-identical to the Cycle 630 commit, so 5665/48 stands), no empty/control-marker commit. No src candidate is queued — Cycle 630 closed the last one (`BacktestConfig.cost_model`); the remaining `Experiment.record_artifact` / private `_calculate_metrics` items are hardened/unreachable per Cycles 607/629. A new executable task requires a new first-hand reproduction with a caller-shaped path.
 
-## Session Summary (this session, 2026-12-17)
+## Session Summary (this session, 2026-12-19)
+
+- What changed: only `HANDOFF_NEXT_SESSION.md` — added the Cycle 658 first-hand re-check (0 0 at `c63f2d6` == `origin/main`, clean tree, no open PRs, patch still verified, inventory IN SYNC) and marked the next-task tree as already evaluated → STOP. **No** `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change.
+- What was actually verified: `git fetch origin main` → `0 0` (HEAD `c63f2d6` == `origin/main`); clean tree; no maintainer commit has ever landed in this clone (history truncated to 2 commits, both `kilo-autonomous`, docs-only); inventory IN SYNC H201; patch applies clean and `PATCH VERIFIED` (resolves all 7); live workflow still has 0 `scripts/**` filters; `src/`/`tests/` byte-identical to the Cycle 630 commit so the 5665/48 full-suite baseline stands without re-running.
+- What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization). No agent-executable research or src work remains.
+- Approaches already failed: none re-attempted; see list above.
+- Next task: one bounded `git fetch`; if a maintainer push lands, apply decision 1 or 2; otherwise STOP (decision 3).
+
+## Session Summary (2026-12-17)
 - What changed: `HANDOFF_NEXT_SESSION.md` gained a "Repository ownership / loop prevention" section and a sharpened one-decision next-task tree. **No** `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change; working tree otherwise clean and local HEAD == origin/main before this doc edit.
 - What was actually verified: `git fetch origin main` → `0 0` (no authorization signal); full history is 2 commits, both `kilo-autonomous`, latest doc-only → no maintainer push has ever landed in this clone; inventory IN SYNC H201; patch applies clean and `PATCH VERIFIED` (resolves all 7); live workflow still has 0 `scripts/**` filters; `src/`/`tests/` byte-identical to the Cycle 630 commit so the 5665/48 full-suite baseline stands without re-running; Cycle 630 `BacktestConfig.cost_model` fallback present at `engine.py:557-558`.
 - What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization). No agent-executable research or src work remains.
