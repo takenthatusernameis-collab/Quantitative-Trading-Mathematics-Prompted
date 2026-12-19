@@ -85,6 +85,16 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - `git diff 12a47d4 HEAD -- src tests` → empty; src/tests/runners/.github/workflows byte-identical to the Cycle 630 baseline, so the authoritative full-suite baseline **5673 passed / 51 skipped / 0 failed** excluding `tests/test_gates_workflow.py` stands — no re-run is ritual, not evidence.
 - No `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change; working tree clean before this handoff commit.
 
+## Cycle 665 (2026-12-19T03:5xZ) re-check — STOP re-confirmed; patch completeness now first-hand verified
+
+- One bounded `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` at HEAD `5481b81` == `origin/main`; `git status --porcelain` → empty. HEAD advanced only by the Cycle 664 docs-only handoff commit (`5481b81`, empty message), not a maintainer landing. No maintainer commit has ever landed in this shallow clone (boundary `12a47d4`, all commits `kilo-autonomous` docs/cache); `0 0` will persist without an external push.
+- No authorization signal: gates.yml unchanged (`git diff 12a47d4 HEAD -- .github/workflows patches` → empty), H-ID still H201, `gh pr list --state open` → empty.
+- Live `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions (missing `scripts/**` push/PR path filters, `scripts` ruff targets, editable install in both jobs, perf-regression step) — re-confirmed first-hand at `5481b81`.
+- **New this cycle — patch completeness first-hand verified (not string-matched):** `python -m pip install -e . --no-deps` succeeds and imports `qtr` from `src/` (the patch's new editable-install step); `python scripts/backtest_perf_regression_gate.py` → `PERF GATE PASSED`, 0.280s vs the 5.0s limit (the patch's new perf gate); `python -m pytest -q -W error tests/test_verify_gates_workflow_patch.py` → 16 passed (the patched workflow passes the real contract test); `ruff check`/`ruff format --check` with `scripts` → clean (407 files). So the patch should flip 7 failed → 7 passed with no new CI failure once maintainer-landed; the only remaining action is the workflows-scoped landing push.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC H201 == H201 == README H201, exit 0.
+- `git diff 12a47d4 HEAD -- src tests` → empty; src/tests/runners/.github/workflows byte-identical to the Cycle 630 baseline, so the authoritative full-suite baseline **5673 passed / 51 skipped / 0 failed** excluding the 7 maintainer-blocked gates tests stands — no re-run is ritual, not evidence.
+- No `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change; working tree clean before this handoff. The only edits are handoff documentation (NEXT_TASK.md + this file), which are not project progress.
+
 ## Unresolved (maintainer action required — unchanged)
 1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows` token scope; `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main each session). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
 2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed incl. N-CEN false-premise resolution). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
@@ -99,7 +109,7 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 
 ## Next Task (one precise item)
 
-This tree was evaluated first-hand 2026-12-19T03:1xZ (Cycle 664 above): **0 0 at `3984e62` == `origin/main`, clean, no authorization → decision 3 (STOP)**; the re-evaluation changed nothing. The tree below applies only if a maintainer push can land between sessions; still exactly one bounded fetch, no loops.
+This tree was evaluated first-hand 2026-12-19T03:5xZ (Cycle 665 above): **0 0 at `5481b81` == `origin/main`, clean, no authorization → decision 3 (STOP)**; the re-evaluation changed nothing, and the patch is now first-hand verified complete (editable install + import OK, perf gate 0.280s, patched-workflow verifier 16/16), so a maintainer landing should flip the 7 assertions green with no new CI failure. The tree below applies only if a maintainer push can land between sessions; still exactly one bounded fetch, no loops.
 
 **Single decision, evaluated with ONE bounded `git fetch origin main`** (0 0 = no authorization; the remote has never contained a maintainer commit in this clone, so `0 0` will persist otherwise — do not loop fetches):
 1. **Maintainer pushed the workflow patch** → `python -m pytest -q tests/test_gates_workflow.py` should go 7 failed → 7 passed. Verify and report; nothing else changes. Expected full suite after landing: **5680 passed / 51 skipped / 0 failed** (patch touches only `gates.yml`; verified in a throwaway worktree at `12a47d4`).
