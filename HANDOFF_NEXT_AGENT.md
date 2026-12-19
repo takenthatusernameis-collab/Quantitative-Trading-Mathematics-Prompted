@@ -1,7 +1,20 @@
-# Next Agent Task — 2026-12-19 (Cycle 687)
+# Next Agent Task — 2026-12-19 (Cycle 688)
 
 ## Canonical task
-See `NEXT_TASK.md` (canonical, rewritten this cycle). Fresh sanctioned gate `0 0` at `HEAD == origin/main == 9d6aaf3`; clean tree; no maintainer commits (all `origin/main` commits are `kilo-autonomous`), no open PRs, no paid-source authorization; H-ID H201, inventory IN SYNC. Live `gates.yml` still 7 failed (maintainer-blocked); patch landing check 23 passed at current HEAD `9d6aaf3`; focused set 1320 passed; test_statistics 596 passed; ruff clean (407 files); perf gate passed. No agent-executable work remains: STOP unless `origin/main` moves or authorization appears.
+See `NEXT_TASK.md` (canonical, rewritten this cycle). Fresh sanctioned gate `0 0` at `HEAD == origin/main == d00bc4a`; clean tree; no maintainer commits (all `origin/main` commits are `kilo-autonomous`), no open PRs, no paid-source authorization; H-ID H201, inventory IN SYNC. Live `gates.yml` still 7 failed (maintainer-blocked); patch landing check 23 passed at current HEAD `d00bc4a`; perf gate passed (0.417s); ruff clean (407 files). No agent-executable work remains: STOP unless `origin/main` moves or authorization appears. Research program formally CLOSED (Cycle 313); no H202 pre-registration.
+
+## Cycle 688 (2026-12-19 — sanctioned gate re-run at HEAD d00bc4a; STOP re-confirmed)
+
+Fresh verification this session:
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` (`HEAD == origin/main == d00bc4a`); clean tree; `git log HEAD..origin/main` empty; `gh pr list --state open` empty; every commit on `origin/main` authored by `kilo-autonomous` (no maintainer commit has ever landed); no paid/consensus authorization; H-ID H201; `scripts/verify_hypothesis_inventory.py` → IN SYNC (exit 0).
+- `git diff 3c33f82 HEAD -- src tests .github/workflows` → only the committed `tests/test_statistics.py` +42 fail-closed tests (`95beeab`); HEAD `d00bc4a` is docs-only on top of docs-only `9d6aaf3`; no project code moved.
+- Live `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed** (same maintainer-blocked contract assertions).
+- Definitive landing check re-proven at current HEAD: temp detached worktree + `git apply patches/0001-gates-workflow-contract-fix.patch` → `tests/test_gates_workflow.py` + `tests/test_verify_gates_workflow_patch.py` → **23 passed**; `git apply --check` clean; `python scripts/verify_gates_workflow_patch.py` after apply → CONTRACT SATISFIED / 0 violations (maintainer must land with `workflows` scope).
+- `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.417s < 5s, 13668 trades); `ruff check` + `ruff format --check` → clean (407 files).
+- Full-suite authoritative baseline stands (5687/48/0 with patch, 5680/48/7 without), not re-run per the unchanged-tree rule (project content unchanged since `474e93f`; current delta since seed `3c33f82` is only the committed fail-closed test).
+- No fabricated H202; no re-probes; no `.github/workflows/**` edits; no project code/test/runner change. The only commit from this session is handoff metadata (NEXT_TASK.md/HANDOFF_NEXT_AGENT.md), not project progress.
+
+Next task (unchanged, still maintainer-gated): run the sanctioned gate. If `origin/main` moves non-zero (left count > 0) or a paid/consensus authorization appears → identify what landed: workflow patch → live `gates.yml` patched + `pytest tests/test_gates_workflow.py` 7 passed + full suite ~5687/48/0; paid source → pre-register and execute H202 per Cycles 313/319. If still `0 0`/no authorization → research STOP; do not fabricate H202, re-probe exhausted sources, edit `.github/workflows/**`, or make empty/control-marker commits. If no maintainer action is imminent, formally close the research program (decision 3) rather than spin.
 
 ## Cycle 687 (2026-12-19 — sanctioned gate re-run at HEAD 9d6aaf3; STOP re-confirmed)
 
