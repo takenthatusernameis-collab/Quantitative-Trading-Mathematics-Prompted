@@ -1,4 +1,13 @@
-# Next Agent Task — 2026-12-19 (Cycle 717, STOP re-confirmed at HEAD 2a02441 == origin/main; patch still unlanded; no new project content)
+# Next Agent Task — 2026-12-19 (Cycle 718, STOP re-confirmed at HEAD 972c6be == origin/main; patch still unlanded; no new project content)
+
+## Cycle 718 (2026-12-19 — re-anchor first-hand at HEAD 972c6be == origin/main; STOP re-confirmed; patch still unlanded; no new project content)
+
+- **Re-anchor first-hand:** `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`0 0`** (`HEAD == origin/main == 972c6be`, kilo-autonomous docs-only handoff commit, not a maintainer commit); clean tree (`git status --porcelain` empty); `git log HEAD..origin/main` empty; `gh pr list --state open` empty; `gh issue list --state open` empty; no maintainer commit and no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
+- **Token scope (first-hand this session):** `gh api repos/{owner}/{repo}/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"**; `gh auth status` → `github-actions[bot]`. The patch cannot be landed by the agent; `.github/workflows/**` is controller-restored and agent-unreachable.
+- **Patch:** `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (0 violations, 7 resolved). Live `gates.yml` fails exactly the 7 maintainer-blocked contract assertions (ruff `scripts/**` targets, editable install in both jobs, perf-regression step, `scripts/**` push/PR trigger paths).
+- **Content delta:** `git diff 2a02441 HEAD -- src tests .github/workflows` → empty; no new project content since the prior handoff.
+- **STOP (decision 3)** — no agent-executable work remains. Research program formally CLOSED (Cycle 313); no H202 pre-registration. Do NOT fabricate H202, re-probe exhausted sources, edit `.github/workflows/**`, make control-marker commits, or re-run the full suite as ritual.
+- One precise next task: the maintainer/next agent with `workflows`-scoped credentials lands `patches/0001-gates-workflow-contract-fix.patch` (`git apply ... && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`), then runs `python -m pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) and the full suite with CI coverage flags `python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing` (expect **5687 passed / 48 skipped / 0 failed at 100.00% coverage**; unpatched **5680/48/7**, the 7 only these contract assertions). If no authorization appears, **STOP**.
 
 ## Cycle 717 (2026-12-19 — re-anchor first-hand at HEAD 2a02441 == origin/main; STOP re-confirmed; patch still unlanded; no new project content)
 
