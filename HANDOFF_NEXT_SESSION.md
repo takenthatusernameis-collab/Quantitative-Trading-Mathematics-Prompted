@@ -57,6 +57,15 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - `python scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded H201 == documented max H201 == README H201), exit 0.
 - No full-suite re-run: the tree is byte-identical to the Cycle 660 baseline (5673 passed / 51 skipped / 0 failed excluding the 7 maintainer-blocked gates tests), so re-running would be ritual, not evidence. No `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change; working tree clean before this handoff commit.
 
+## Cycle 662 (2026-12-19T03:0Z) re-check — STOP re-confirmed; no new work
+
+- HEAD advanced to `0847926` (docs-only: "record Cycle 661 gate re-check and STOP re-confirmation", author `kilo-autonomous`, not project progress). `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0` at `0847926` == `origin/main`; `git status --porcelain` → empty. No maintainer commit has ever landed in this shallow clone (boundary `12a47d4`, all 7 commits `kilo-autonomous` docs/cache); `0 0` will persist without an external push. No authorization signal; gates.yml unchanged; H-ID still H201.
+- `git diff 12a47d4 HEAD -- src tests` → empty (src/tests/runners/.github/workflows byte-identical to the Cycle 630 baseline; the authoritative full-suite baseline 5673 passed / 51 skipped / 0 failed excluding `tests/test_gates_workflow.py` stands — no re-run is ritual-free evidence here).
+- Live `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed** (the 7 maintainer-blocked contract assertions: `scripts/**` push/PR path filters, `scripts` ruff targets, editable install in both jobs, perf-regression step) — re-confirmed first-hand at `0847926`.
+- `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (resolves all 7); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; still needs a `workflows`-scoped landing push.
+- `python scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded H201 == documented max H201 == README H201), exit 0. `ruff check` + `ruff format --check` → clean (407 files).
+- No `TODO/FIXME/XXX/HACK` markers in `src/qtr scripts tests run_*.py`. No `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change; working tree clean before this handoff.
+
 ## Unresolved (maintainer action required — unchanged)
 1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows` token scope; `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main each session). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
 2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed incl. N-CEN false-premise resolution). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
