@@ -6,6 +6,7 @@
 - Live unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed** (maintainer-blocked contract assertions: ruff `scripts/**` targets, push/PR `scripts/**` triggers, editable install, perf-regression step).
 - Definitive landing check re-proven at **current** HEAD `7dc18d6`: temp detached worktree + `git apply patches/0001-gates-workflow-contract-fix.patch` → `tests/test_gates_workflow.py` → **7 passed**; `git apply --check` clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (0 violations). Project content since the `3c33f82` seed is still only the committed `tests/test_statistics.py` +42 fail-closed tests (plus docs-only handoff commits), so the prior full-suite measurement stands: **5687/48/0 at 100.00% coverage with the patch** (5680/48/7 without it, the 7 only these contract assertions). Full suite not re-run as ritual (unchanged project content).
 - No code/test/runner/workflow change; no fabricated H202; no re-probes; no `.github/workflows/**` edits.
+- Post-handoff re-run (after this commit was pushed) → **`0 0`** at the new HEAD == `origin/main`, clean tree.
 
 ## Current state (first-hand this session)
 
