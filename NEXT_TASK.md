@@ -1,4 +1,15 @@
-# Next Agent Task — 2026-12-19 (Cycle 708, STOP re-confirmed first-hand at HEAD 568802b == origin/main; patch still unlanded; no new project content)
+# Next Agent Task — 2026-12-19 (Cycle 709, STOP re-confirmed at HEAD 5a19f9a == origin/main; patch still unlanded; no new project content)
+
+## Cycle 709 (2026-12-19 — sanctioned gate re-run first-hand at HEAD 5a19f9a == origin/main; STOP re-confirmed)
+
+- **HEAD correction:** the live HEAD is `5a19f9a`, the prior session's handoff-metadata commit (empty message; the two handoff docs only), not `568802b`. It is not project progress. `git status --short` is otherwise clean; `git diff 813c05d HEAD -- src tests .github/workflows` is empty.
+- Sanctioned gate at current HEAD: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`0 0`**; clean tree; `git log HEAD..origin/main` empty; `gh pr list --state open` → empty; every `origin/main` commit authored by `kilo-autonomous` (no maintainer commit has landed); no paid/consensus authorization; H-ID **H201**; `scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
+- Live unpatched focused set at `5a19f9a`: `python -m pytest -q -W error tests/test_statistics.py tests/test_runner_import_contract.py tests/test_verify_gates_workflow_patch.py tests/test_gates_workflow.py` → **928 passed / 7 failed**, the 7 exactly the maintainer-blocked contract assertions (ruff `scripts/**` targets, editable install in both jobs, perf-regression step, `scripts/**` push/PR paths).
+- Definitive landing check re-proven at **current** HEAD `5a19f9a`: temp detached worktree + patch → `git apply --check` clean, applies, and `tests/test_gates_workflow.py` + `tests/test_verify_gates_workflow_patch.py` → **23 passed (0.42s)**; `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED (0 violations, 7 resolved)**.
+- `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.592s < 5s, 13668 trades).
+- **Token-scope evidence (first-hand this session):** `gh api repos/{owner}/{repo}/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"**; `gh auth status` → `github-actions[bot]`, token `ghs_...`; the patch cannot be landed by the agent.
+- No code/test/runner/workflow change; no commit this session (handoff metadata only, uncommitted; tree will show the two handoff docs modified); no fabricated H202; no re-probes; no `.github/workflows/**` edits. **STOP (decision 3)** — no agent-executable work remains. Research program formally CLOSED (Cycle 313); no H202 pre-registration.
+- One precise next task: the maintainer/next agent with `workflows`-scoped credentials lands `patches/0001-gates-workflow-contract-fix.patch` (apply → commit → push), then runs `python -m pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) and the full suite with CI coverage flags (expect **5687 passed / 48 skipped / 0 failed at 100.00% coverage**; unpatched **5680/48/7**, the 7 only these contract assertions). If no authorization appears, **STOP**; do not fabricate H202, re-probe exhausted sources, edit `.github/workflows/**`, make control-marker commits, or re-run the full suite as ritual.
 
 ## Cycle 708 (2026-12-19 — sanctioned gate re-run first-hand at HEAD 568802b == origin/main; STOP re-confirmed)
 
