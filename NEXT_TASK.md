@@ -1,4 +1,12 @@
-# Next Agent Task — 2026-12-19 (Cycle 716, STOP re-confirmed at HEAD d05324c == origin/main; patch still unlanded; no new project content)
+# Next Agent Task — 2026-12-19 (Cycle 717, STOP re-confirmed at HEAD 2a02441 == origin/main; patch still unlanded; no new project content)
+
+## Cycle 717 (2026-12-19 — re-anchor first-hand at HEAD 2a02441 == origin/main; STOP re-confirmed; patch still unlanded; no new project content)
+
+- **Re-anchor first-hand:** `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **`0 0`** (`HEAD == origin/main == 2a02441`, a kilo-autonomous docs/handoff commit, not a maintainer commit); clean tree (`git status --porcelain` empty); `git log HEAD..origin/main` empty; no maintainer commit and no paid/consensus authorization; `gh pr list --state open` → empty. Token lacks `workflows` scope (HTTP 403) — the patch cannot be landed by the agent.
+- **H-ID / inventory:** H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → IN SYNC (recorded high-water mark H201 == documented max), exit 0.
+- **Patch:** `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (0 violations, 7 resolved), exit 0.
+- **STOP (decision 3)** — no agent-executable work remains. Research program formally CLOSED (Cycle 313); no H202 pre-registration. Do NOT fabricate H202, re-probe exhausted sources, edit `.github/workflows/**`, make control-marker commits, or re-run the full suite as ritual.
+- One precise next task: the maintainer/next agent with `workflows`-scoped credentials lands `patches/0001-gates-workflow-contract-fix.patch` (`git apply ... && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`), then runs `python -m pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) and the full suite with CI coverage flags (expect **5687 passed / 48 skipped / 0 failed at 100.00% coverage**; unpatched **5680/48/7**, the 7 only these contract assertions). If no authorization appears, **STOP**.
 
 ## Cycle 716 (2026-12-19 — sanctioned re-anchor first-hand at current HEAD d05324c; STOP re-confirmed; patch still unlanded; no new project content)
 
