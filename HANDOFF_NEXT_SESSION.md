@@ -132,7 +132,7 @@ Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1
 - Inventory IN SYNC H201 == H201 == README H201, exit 0. `ruff check` + `ruff format --check` → clean (407 files).
 - `git diff 12a47d4 HEAD -- src tests` → empty; src/tests/runners/.github/workflows byte-identical to the Cycle 630 baseline, so the authoritative full-suite baseline **5673 passed / 51 skipped / 0 failed** excluding the 7 maintainer-blocked gates tests stands — no re-run is ritual-free evidence.
 - **Cleanup:** removed two stale temp git worktrees (`/tmp/gatecheck.FhbWvj`, `/tmp/gates_check`) left by prior verification; `git worktree list` back to the main worktree only, working tree clean.
-- **Commit-count correction (durable):** this shallow clone exposes **19 commits** (boundary `12a47d4`), all `kilo-autonomous` docs/cache; no maintainer commit has ever landed. Hash lineage from older handoffs remains unverifiable; use `git diff 12a47d4 HEAD -- src tests` (empty) instead.
+- **Commit-count correction (durable):** this shallow clone has a shallow boundary at `12a47d4`; every commit on top is `kilo-autonomous` docs/cache, and no maintainer commit has ever landed (the count advances by one per handoff commit). Hash lineage from older handoffs remains unverifiable; use `git diff 12a47d4 HEAD -- src tests` (empty) instead.
 - No `src/`, `tests/`, runner, frozen artifact, or `.github/workflows/**` change; working tree clean before this handoff commit. The only edits are handoff documentation, which are not project progress.
 - **No new agent-executable work found.** The assigned task ends in decision 3 (STOP): the identical maintainer-gate re-check with no new authorization is not project progress (failures 607–671).
 
