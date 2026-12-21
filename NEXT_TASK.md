@@ -1,27 +1,28 @@
-# Next Agent Task — 2026-12-21 (Cycle 796 at HEAD `99556fd` == `origin/main`)
+# Next Agent Task — 2026-12-21 (Cycle 796 at HEAD `e8bebd5` == `origin/main`)
 
 ## Current state (verified this session, first-hand)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **0 0**; `git status` → clean tree.
-- HEAD `99556fd` (control-marker-only snapshot: advanced from `99556fd`; content-identical for `src`, `tests`, `.github/workflows`, `patches`, `scripts`) and its predecessors are all `kilo-autonomous` harness/handoff snapshots; no maintainer commit; no open PRs/issues (`gh pr list` / `gh issue list` empty).
+- HEAD `e8bebd5` (handoff-only snapshot: changes `NEXT_TASK.md` only; content-identical to `99556fd` for `src`, `tests`, `.github/workflows`, `patches`, `scripts`) and its predecessors are all `kilo-autonomous` harness/handoff snapshots; no maintainer commit; no open PRs/issues (`gh pr list` / `gh issue list` empty).
 - This session re-verified first-hand: `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (7 live violations resolved; maintainer must land); `tests/test_gates_workflow.py` → **7 failed** (red on live tree); `scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
 - H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
-- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **clean** (patch applies to live `gates.yml` blob `a8126b8…` at HEAD `99556fd`; `gates.yml` unchanged since `aef74fc`).
-- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (7 live violations resolved; first-hand re-verified at HEAD `99556fd`; the definitive 372/0 landing check was established at `1e41335`/`373c3f4`; project content is content-identical for `src tests .github/workflows patches scripts`, so it transfers).
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **clean** (patch applies to live `gates.yml` blob `a8126b8…` at HEAD `e8bebd5`; `gates.yml` unchanged since `aef74fc`).
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (7 live violations resolved; first-hand re-verified at HEAD `e8bebd5`; the definitive 372/0 landing check was established at `1e41335`/`373c3f4`; project content is content-identical for `src tests .github/workflows patches scripts`, so it transfers).
 - `gh auth status` → only `github-actions[bot]` (GH_TOKEN), **no maintainer/PAT credential**.
 - `gh api /repos/:owner/:repo/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"**. The patch is **unlandable by the agent**, not merely unlanded.
 - Research program formally **CLOSED** (Cycle 313). No paid/consensus authorization; no H202 pre-registration in `NEW_FAMILY_RESEARCH_REGISTER.md`; no trigger to resume.
+- 2026-12-21 continuation re-verified: patch applies clean, verifier PATCH VERIFIED, inventory IN SYNC, contract test still exactly the 7 known failures; no new open item.
 
 ## Decision
 **STOP / LOOP FORMALLY CLOSED.** No code/test/runner/workflow change. No fabricated H202; no re-probes; no control-marker commits.
 
 ## Next task (one precise item, maintainer-gated; do not re-run the loop absent a trigger)
-The maintainer/next agent with `workflows`-scoped credentials lands `patches/0001-gates-workflow-contract-fix.patch` at current HEAD `99556fd`:
+The maintainer/next agent with `workflows`-scoped credentials lands `patches/0001-gates-workflow-contract-fix.patch` at current HEAD `e8bebd5`:
 ```
 git apply patches/0001-gates-workflow-contract-fix.patch
 git commit -am "fix(ci): satisfy gates workflow contract"
 git push origin main
 ```
-(clean apply + 372/0 verified; content-identical at `99556fd`), then:
+(clean apply + 372/0 verified; content-identical at `e8bebd5`), then:
 - `python -m pytest -q -W error tests/test_gates_workflow.py` → expect **7 passed**
 - `python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing` → expect canonical **5687 passed / 48 skipped / 0 failed at 100.00% coverage** (unpatched **5680/48/7**, the 7 only contract assertions)
 
@@ -31,4 +32,4 @@ If `origin/main` moves non-zero, verify which blocked item landed first. If a pa
 (a) `origin/main` moves with the workflow patch landed → verify which item landed, run contract test + full suite; (b) paid/consensus source authorized → bump H201→H202 and open H202; (c) genuinely distinct, repo-new, free-data-feasible mechanism authorized → open it per the register, not a re-test of H187–H201.
 
 ## Do NOT repeat
-the re-anchor/verify loop absent a trigger; the full suite as ritual on the unchanged tree; re-probing exhausted sources; fabricating H202; editing `.github/workflows/**` or the contract test; retrying the rejected workflow push; control-marker commits. Use `git diff origin/main HEAD` (empty at `99556fd`).
+the re-anchor/verify loop absent a trigger; the full suite as ritual on the unchanged tree; re-probing exhausted sources; fabricating H202; editing `.github/workflows/**` or the contract test; retrying the rejected workflow push; control-marker commits. Use `git diff origin/main HEAD` (empty at `e8bebd5`).
