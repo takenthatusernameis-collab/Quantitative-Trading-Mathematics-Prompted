@@ -2,7 +2,8 @@
 
 ## Current state (verified this session, first-hand)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → **0 0**; `git status` → clean tree.
-- HEAD `e8bebd5` (handoff-only snapshot: changes `NEXT_TASK.md` only; content-identical to `99556fd` for `src`, `tests`, `.github/workflows`, `patches`, `scripts`) and its predecessors are all `kilo-autonomous` harness/handoff snapshots; no maintainer commit; no open PRs/issues (`gh pr list` / `gh issue list` empty).
+- HEAD `2ecaa57` == `origin/main` (content-identical to `e8bebd5`/`99556fd` for `src`, `tests`, `.github/workflows`, `patches`, `scripts`); all are `kilo-autonomous` harness/handoff snapshots; no maintainer commit; no open PRs/issues (`gh pr list` / `gh issue list` empty).
+- **First-hand landing attempt this session:** `git apply patches/0001-gates-workflow-contract-fix.patch` → clean; `git commit -am "fix(ci): satisfy gates workflow contract"` → created local `60160eb`; `git push origin main` → **rejected**: `refusing to allow a GitHub App to create or update workflow .github/workflows/gates.yml without workflows permission`. Local commit `60160eb` reset; tree restored clean at `2ecaa57 == origin/main`. Confirmed the patch is **unlandable by the agent**.
 - This session re-verified first-hand: `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (7 live violations resolved; maintainer must land); `tests/test_gates_workflow.py` → **7 failed** (red on live tree); `scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
 - H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **clean** (patch applies to live `gates.yml` blob `a8126b8…` at HEAD `e8bebd5`; `gates.yml` unchanged since `aef74fc`).
