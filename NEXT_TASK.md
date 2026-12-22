@@ -1,4 +1,4 @@
-## Cycle 899 handoff (2026-12-22, first-hand at HEAD `6d8ecca` == `origin/main`; tree clean; project content identical to `51f8391`, this commit is docs-only)
+## Cycle 899 handoff (2026-12-22, first-hand at HEAD `e72b25f` == `origin/main`; tree clean; project content identical to `51f8391`, this commit is docs-only)
 
 **Status: program CLOSED; no trigger fired.** The prior agent's bounded task (H189 frames re-probe) is complete and committed in `51f8391` (the project-content addition: `scripts/probe_sec_xbrl_frames_coverage.py` + 7 offline tests + the AGENTS.md H189 evidence). It was re-run end-to-end this session: best pairing `RevenueFromContractWithCustomerExcludingAssessedTax x CostOfGoodsAndServicesSold` covers 39 names ever / 32 simultaneous on H189's 100-name universe (40-name minimum not met); PIT-safe paired names 82; the blocker is coverage, not PIT compliance. `.cache/xbrl_frames/h189_frames_coverage.json` written (git-ignored).
 
@@ -8,7 +8,7 @@
 - **Blocker unchanged and non-transient:** token lacks `workflows` scope (HTTP 403); the Cycle 879 push rejection stands — **do not retry**. `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` and excludes it from staging. The patch is **unlandable by this agent**, not merely unlanded; do not edit `.github/workflows/**` in a commit.
 - **H202** remains blocked on maintainer-authorized paid/consensus data; do not fabricate it. H189 is now measured on two free PIT paths (companyfacts 28–29/100; frames 39/32) and is not to be re-probed absent a broad-universe variant authorization.
 
-**Precise next task (trigger-gated):** (a) with `workflows`-scoped credentials at `6d8ecca` (== `origin/main`, tree clean; project content at `51f8391`):
+**Precise next task (trigger-gated):** (a) with `workflows`-scoped credentials at `e72b25f` (== `origin/main`, tree clean; project content at `51f8391`):
 ```bash
 git apply patches/0001-gates-workflow-contract-fix.patch
 python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
