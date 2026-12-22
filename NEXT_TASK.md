@@ -1,9 +1,13 @@
 # NEXT_TASK.md — session handoff (Cycle 862, 2026-12-22)
 
 ## State
-- HEAD `6ac237620f5bd7262639311d1688a53fbe1a540c` (== `origin/main`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`); tree clean. No maintainer commit, no PR/issue, and no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` IN SYNC (exit 0). The earlier `94a8f78`/`0 1` reference in this file was stale; current HEAD is `6ac2376` and is pushed. The Cycle 862 handoff itself is committed as `90e529c` (metadata-only; project content identical to `6ac2376`/`origin/main`).
+- HEAD `842fb8e589294569dbb17ba8a7f20a367273f376` (== `origin/main`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`); tree clean. No maintainer commit, no PR/issue, and no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` IN SYNC (exit 0). `842fb8e` is a metadata-only NEXT_TASK.md docs correction; project content identical to `6ac2376`/`origin/main`. Cycle 862 handoff committed as `90e529c`; Cycle 863 close below.
 - Research program formally CLOSED (Cycle 313): H1–H201 exhausted/rejected (H189 data-blocked); H-ID **H201**; `scripts/verify_hypothesis_inventory.py` → IN SYNC; `config.yaml` → `{}`; H202 count in `HYPOTHESIS_SPEC.md` = **0** (requires maintainer-authorized paid/consensus data).
 - No open PRs (`gh pr list --state open` → 0); no issues (`gh issue list` → empty). `gh auth` → `github-actions[bot]` only; both `GITHUB_TOKEN` and `GH_TOKEN` are the same `ghs_` app token (377 chars) and both return **HTTP 403 "Resource not accessible by integration"** on `.../actions/permissions/workflow`. `.github/scripts/kilo-controller.sh:6` documents that workflows are maintainer-managed and restores/excludes `.github/workflows/**` every session. The patch is **unlandable by this agent**, not merely unlanded.
+
+## Cycle 863 close (2026-12-22)
+
+Blocker confirmed still environmental at HEAD `842fb8e` (== `origin/main`, tree clean): patch applies cleanly + `scripts/verify_gates_workflow_patch.py` PATCH VERIFIED (7 live violations resolved), `tests/test_gates_workflow.py` **7 failed / 0 passed** (exactly the 7 blocked assertions), ruff clean (407 files), perf gate PASSED ~0.8s / 10.7MB / 13668 trades, workflow-permissions API → **HTTP 403** (no `workflows` scope), no paid/consensus authorization. Per the handoff rule this is the terminal STOP/close — no seventh re-verification cycle without a trigger (a)–(c) below. Project content unchanged; only this handoff metadata edited.
 
 ## Cycle 856 fresh re-verification (2026-12-22, first-hand at `69aa2db`)
 
