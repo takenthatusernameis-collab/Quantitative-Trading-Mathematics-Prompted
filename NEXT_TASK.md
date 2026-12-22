@@ -1,3 +1,28 @@
+## Cycle 899 handoff (2026-12-22, first-hand at HEAD `51f8391` == `origin/main`; tree clean)
+
+**Status: program CLOSED; no trigger fired.** The prior agent's bounded task (H189 frames re-probe) is complete and committed in `51f8391` (the project-content addition: `scripts/probe_sec_xbrl_frames_coverage.py` + 7 offline tests + the AGENTS.md H189 evidence). It was re-run end-to-end this session: best pairing `RevenueFromContractWithCustomerExcludingAssessedTax x CostOfGoodsAndServicesSold` covers 39 names ever / 32 simultaneous on H189's 100-name universe (40-name minimum not met); PIT-safe paired names 82; the blocker is coverage, not PIT compliance. `.cache/xbrl_frames/h189_frames_coverage.json` written (git-ignored).
+
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty before this handoff. No maintainer commit, no PR/issue, no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC**; committed gates.yml blob still pre-fix (`a8126b842f3def478b865511d7a9834808a86967`).
+- **Full-suite verification at current HEAD (new this session):** temp worktree at `51f8391` + patch `0001` applied → `python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing` → **5692 passed / 50 skipped / 0 failed in 477.82s, 100.00% branch coverage** (TOTAL 1943, 0 missing). The 50 skips include detached-worktree-environment skips (e.g. no generated manifest); the patched contract test `tests/test_gates_workflow.py` → **7 passed / 0 failed** (0.04s); the 7 new probe tests → **7 passed**. Main tree remains unpatched (the patch cannot be landed without `workflows` scope), so an unpatched in-tree run is the known **7 failed / 5687 passed** baseline — not a regression. Temp worktree removed; main tree clean at `51f8391`.
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (touches only `.github/workflows/gates.yml`, +10/−2); `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.492s < 5s, 10.7MB, 13668 trades); `ruff check`/`format --check` clean on the new files.
+- **Blocker unchanged and non-transient:** token lacks `workflows` scope (HTTP 403); the Cycle 879 push rejection stands — **do not retry**. `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` and excludes it from staging. The patch is **unlandable by this agent**, not merely unlanded; do not edit `.github/workflows/**` in a commit.
+- **H202** remains blocked on maintainer-authorized paid/consensus data; do not fabricate it. H189 is now measured on two free PIT paths (companyfacts 28–29/100; frames 39/32) and is not to be re-probed absent a broad-universe variant authorization.
+
+**Precise next task (trigger-gated):** (a) with `workflows`-scoped credentials at `51f8391` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the patch and live gates.yml before landing. The full-suite proof at this revision with the patch is **5692 passed / 50 skipped / 0 failed @100.00% branch coverage (477.82s)**, so re-run only if `gates.yml`, the contract test, or `src`/`tests` content changes. (b) with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. (c) otherwise STOP/close; do not retry the rejected push, re-run the 7-failure baseline as progress, fabricate H202, re-probe H189, edit `.github/workflows/**` in a commit, or make control-marker commits.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the patch landed → focused 7 passed and full 5692/50/0 @100%; (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
+
+Environment setup: `pip install -r requirements.txt && pip install -e . --no-deps`.
+
+---
+
 # NEXT_TASK.md — session handoff (Cycle 898, 2026-12-22; current status, read first)
 
 ## Cycle 898 (2026-12-22, first-hand at HEAD `373ca8a`, the parent of this docs-only handoff commit; project content identical at current HEAD; tree clean) — current status, read first
@@ -883,9 +908,9 @@ git commit -am "fix(ci): satisfy gates workflow contract" && git push origin mai
 If neither (a) nor (b)/(c) occurs, the program remains CLOSED and the correct action is STOP/close with this handoff.
 
 
--- Session 2026-12-22 (bounded task completed; no trigger fired; tree now has uncommitted changes) ------------------------------------------
+-- Session 2026-12-22 (bounded task completed; no trigger fired; tree committed in 51f8391) ------------------------------------------
 
-What changed (uncommitted — commit only on explicit request):
+What changed (committed in 51f8391):
 - Added `scripts/probe_sec_xbrl_frames_coverage.py` — re-checks H189's "data-blocked" status on the SEC XBRL `frames` API + per-CIK `submissions` accession->filingDate join (a materially different, PIT-compatible source path from `companyfacts`). Writes cache only to `.cache/xbrl_frames/` (git-ignored) and prints/JSONs a summary at `.cache/xbrl_frames/h189_frames_coverage.json`.
 - Added `tests/test_probe_sec_xbrl_frames_coverage.py` — 7 offline tests (no network); all pass.
 - `AGENTS.md` H189 line now notes the frames cross-check evidence.
