@@ -1,3 +1,30 @@
+## Cycle 902 re-anchor / STOP/close (2026-12-22; HEAD `efeabed` == `origin/main`; tree clean before this note) — no trigger fired
+
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `efeabed` == `origin/main`; `git status --porcelain` empty. No maintainer commit, no open PR/issue (`gh pr list --state open` / `gh issue list --state open` empty), no paid/consensus authorization signal (only `github-actions[bot]` authenticated). H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC** (exit 0). Committed gates.yml blob still pre-fix `a8126b842f3def478b865511d7a9834808a86967`.
+- Fresh cheap verification at `efeabed` (bare env; installed pytest/pyyaml only to run the focused test):
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (touches only `.github/workflows/gates.yml`, +10/−2).
+  - Unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed (0.06s)**, exactly the 7 maintainer-blocked assertions (2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step).
+  - Patched temp detached worktree at `efeabed` → **7 passed / 0 failed (0.04s)**.
+- No trigger; no project content change. This is a handoff note, not project progress. No full-suite re-run as ritual: the patched **5692 passed / 50 skipped / 0 failed @100.00%** proof at content-identical `51f8391` (Cycle 899) transfers (`git diff --stat 51f8391 HEAD -- src tests .github/workflows patches scripts run_*.py` empty); unpatched in-tree baseline is the known 7 failed / 5687 passed.
+- Blocker unchanged and non-transient: the App token lacks `workflows` scope (HTTP 403 "Resource not accessible by integration"); `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` and excludes it from staging; the Cycle 879 scratch-branch push rejection stands — **do not retry**. The patch is **unlandable by this agent**, not merely unlanded.
+- **Decision: STOP/close.** Do not retry the rejected push, re-run the 7-failure baseline as progress, fabricate H202, re-probe H189, edit `.github/workflows/**` in a commit, or make control-marker project commits.
+
+**Precise next task (trigger-gated):**
+(a) with `workflows`-scoped credentials at `efeabed` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py  # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the patch and live gates.yml before landing. Full suite with the patch only if `gates.yml`/contract test/`src`/`tests` changed: expect **5692/50/0 @100%** (unpatched baseline **5687/48/7**).
+(b) with paid/consensus authorization: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (do not fabricate).
+(c) otherwise STOP/close; do not re-run the loop or the 7-failure baseline.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the patch landed → focused 7 passed and full 5692/50/0 @100%; (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
+
+---
+
 ## Cycle 901 STOP/close (2026-12-22; HEAD `3852644` == `origin/main`; tree clean) — no trigger fired
 
 **Status: program CLOSED; no trigger fired.** Verified first-hand this session:
