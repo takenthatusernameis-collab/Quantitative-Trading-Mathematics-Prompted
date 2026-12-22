@@ -1,4 +1,26 @@
-# NEXT_TASK.md — session handoff (Cycle 890, 2026-12-22; current status, read first)
+# NEXT_TASK.md — session handoff (Cycle 891, 2026-12-22; current status, read first)
+
+## Cycle 891 (2026-12-22, first-hand at HEAD `b2958f6` == `origin/main`; tree clean) — current status, read first
+- `git rev-list --left-right --count origin/main...HEAD` → `0 0`; tree clean before this handoff edit. `b2958f6` is the Cycle 890 handoff commit (`docs: record cycle 890 STOP/close handoff (no trigger)`); project content identical to Cycle 890 (only NEXT_TASK.md touched).
+- **No trigger fired:** `gh pr list --state open` and `gh issue list --state open` both empty; no maintainer commit, no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0); committed gates.yml blob still `a8126b842f3def478b865511d7a9834808a86967` = **pre-fix**.
+- **Cheap re-verification at `b2958f6`:** `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0 live violations** (touches only `.github/workflows/gates.yml`, +10/−2); focused patched `python -m pytest -q -W error tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py` → **23 passed**; reverted, `git status --short` empty. Unpatched tree still yields the 7 maintainer-blocked contract failures (unchanged baseline).
+- **Blocker unchanged:** `gh api .../actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"** (`github-actions[bot]`, token lacks `workflows` scope); no push attempted (Cycle 879 rejection conclusive; rule #2 — do not retry a sixth time).
+- **Decision: STOP/close.** Same environmental blocker as Cycles 854–890. Patch verified end-to-end and ready; only remaining action is a maintainer/next agent with `workflows`-scoped credentials landing it at `b2958f6`, or paid/consensus authorization for H202. No full-suite re-run as ritual (5687/48/0 @100% at content-identical `177a504` transfers; `gates.yml`, contract test, `src`/`tests` unchanged).
+
+**Precise next task (trigger-gated):** unchanged from Cycle 887–890 — with `workflows`-scoped credentials at `b2958f6` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml` (the patch touches only that file). Full suite **already verified with the patch: 5687 passed / 48 skipped / 0 failed in 477.14s, 100.00% coverage**; re-run only if `gates.yml`, the contract test, or `src`/`tests` content changed. If `origin/main` has moved, re-check the patch and live gates.yml before landing.
+
+**(b)** with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. **(c)** otherwise STOP/close; do not re-run the 7-failure baseline as progress.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the workflow patch landed → focused 7 passed and full 5687/48/0 @100% (proven at content-identical `177a504`); (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
+
+---
 
 ## Cycle 890 (2026-12-22, first-hand at HEAD `b2958f6` == `origin/main`; tree clean) — current status, read first
 - HEAD `b2958f6` == `origin/main`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; tree clean before this handoff edit. `b2958f6` is the Cycle 889 handoff commit (`docs: record cycle 889 STOP/close handoff (no trigger)`) on `b7b9db1`; it touches only `NEXT_TASK.md`, so all project content is identical to Cycle 889 (`git diff --stat b7b9db1..b2958f6` = `NEXT_TASK.md` only).
