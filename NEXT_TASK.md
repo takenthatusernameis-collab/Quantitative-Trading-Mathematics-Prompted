@@ -1,4 +1,28 @@
-# NEXT_TASK.md — session handoff (Cycle 894, 2026-12-22; current status, read first)
+# NEXT_TASK.md — session handoff (Cycle 895, 2026-12-22; current status, read first)
+
+## Cycle 895 (2026-12-22, first-hand at HEAD `e016ddb` == `origin/main`; tree clean) — current status, read first
+
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty before this handoff edit. No maintainer commit, no open PR/issue, no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0); committed gates.yml blob `a8126b842f3def478b865511d7a9834808a86967` = **pre-fix**.
+- **Fresh first-hand at `e016ddb` (cheap; no full-suite re-run):**
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean.
+  - `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: the patch applies to the live gates.yml and resolves all 7 violation(s)**; it touches only `.github/workflows/gates.yml` (+10/−2).
+  - Patched tree in a temp detached worktree at `e016ddb` + the real contract/verifier tests → **23 passed / 0 failed** (7 contract + 16 verifier, 0.32s).
+  - Unpatched tree → `tests/test_gates_workflow.py` alone **7 failed / 0 passed**, exactly the 7 maintainer-blocked contract assertions (2 ruff `scripts/**` targets, 2 push/PR `scripts/**` triggers, 2 editable installs, 1 perf-regression step); the combined focused set is **7 failed / 16 passed** (the 16 verifier-mechanics tests pass; only the live-workflow contract assertions fail). This clarifies the earlier "7 failed / 0 passed" phrasing, which applied to the single contract file.
+  - `git diff --stat 177a504 HEAD -- src tests .github/workflows patches scripts run_*.py` → empty, so the full-suite proof with the patch at content-identical `177a504` (**5687 passed / 48 skipped / 0 failed in 477.14s, 100.00% coverage**, pytest 9.2.0, editable install) transfers; no full re-run as ritual.
+  - `python -m ruff check`/`format --check` → clean (407 files); `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.424s < 5s, 10.7MB peak, 13668 trades).
+- **Blocker unchanged and non-transient:** `gh api repos/{owner}/{repo}/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"** (`github-actions[bot]`); no maintainer/PAT credential. The Cycle 879 scratch-branch push rejection is conclusive — **do not retry** (rule #2 / handoff instruction). `.github/scripts/kilo-controller.sh` restores `.github/workflows` from `origin/main` and excludes it from staging, so a working-tree apply is transient. The patch is **unlandable by this agent**, not merely unlanded.
+- **Decision: STOP/close.** No trigger fired; no new project content (tree restored clean; only these handoff documents change). This session is documentation-only, not project progress. No full-suite re-run as ritual.
+
+**Precise next task (trigger-gated):** unchanged — (a) with `workflows`-scoped credentials at `e016ddb` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py            # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py  # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml` (the patch touches only that file). The full suite is **already verified with the patch: 5687 passed / 48 skipped / 0 failed in 477.14s at 100.00% coverage** (pytest 9.2.0, editable install) at content-identical `177a504`; re-run only if `gates.yml`, the contract test, or `src`/`tests` content changed. If `origin/main` has moved, re-check the patch and live gates.yml before landing. (b) with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. (c) otherwise STOP/close; do not retry the rejected push, re-run the 7-failure baseline as progress, fabricate H202, re-probe exhausted sources, edit `.github/workflows/**` in a commit, or make control-marker commits.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the workflow patch landed → focused 7 passed and full 5687/48/0 @100%; (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
 
 ## Cycle 894 (2026-12-22, first-hand at HEAD `e016ddb` == `origin/main`; tree clean) — current status, read first
 
