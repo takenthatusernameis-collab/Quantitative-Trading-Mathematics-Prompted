@@ -1,5 +1,20 @@
-# NEXT_TASK.md — session handoff (Cycle 887, 2026-12-22; current status, read first)
+# NEXT_TASK.md — session handoff (Cycle 888, 2026-12-22; current status, read first)
 
+## Cycle 888 (2026-12-22, first-hand at HEAD `fd9377c` == `origin/main`; tree clean) — current status, read first
+- `git rev-list --left-right --count origin/main...HEAD` → `0 0`; tree clean before this handoff edit. No maintainer commit, no PR/issue, no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` → IN SYNC; workflow-permissions API → **HTTP 403** (token lacks `workflows` scope; logged in as `github-actions[bot]`). Patch remains unlandable by this agent; no push attempted (Cycle 879 rejection conclusive).
+- Fresh ground-truth verification this session: `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (7 live violations resolved; touches only `.github/workflows/gates.yml`); unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (exactly the 7 blocked contract assertions: 2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-gate step); `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted; `python scripts/backtest_perf_regression_gate.py` → **PASSED** 0.424s / 10.7MB / 13668 trades (limit 5s). pytest 9.2.0 and ruff 0.17.8 are installed; `qtr` imports OK.
+- **Decision: STOP/close.** Same environmental blocker as Cycles 854–887 (no `workflows` scope, no paid/consensus authorization). Per rule #2 do not repeat the rejected push a sixth time. No seventh re-verification cycle without a trigger (a)–(c). The only remaining work is a maintainer/next agent with `workflows`-scoped credentials landing the patch at `fd9377c`, or paid/consensus authorization for H202.
+
+**Precise next task (trigger-gated):** unchanged from Cycle 887 — with `workflows`-scoped credentials at `fd9377c` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+then run the full suite only if `gates.yml`, the contract test, or `src`/`tests` content changed (prior proof: 5687/48/0 @100%). Scope the commit to `.github/workflows/gates.yml`. If `origin/main` has moved, re-check the patch and live gates.yml before landing.
+
+---
 ## Cycle 887 (2026-12-22, first-hand at HEAD `177a504` == `origin/main`) — current status, read first
 
 - HEAD `177a504` == `origin/main`; tree clean before this handoff edit; `177a504` is a metadata-only harness snapshot on `cc86d8b` (NEXT_TASK.md +27 lines). Project content for `src tests .github/workflows patches scripts run_*.py` is identical to the Cycle 886 content baseline; the committed gates.yml blob is still `a8126b842f3def478b865511d7a9834808a86967` = **pre-fix**.
