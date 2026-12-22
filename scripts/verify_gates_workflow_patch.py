@@ -14,6 +14,9 @@ design.  This script makes the pending action self-checking and deterministic:
   copy of ``.github/workflows/gates.yml``;
 * it mirrors every assertion pinned by ``tests/test_gates_workflow.py`` and
   reports the precise violations;
+* it enforces that the pending patch touches only ``.github/workflows/gates.yml``,
+  so a patch that also edits tests, packaging, or other CI definitions cannot
+  be reported as a safe landing;
 * it treats the already-fixed state as success, so it stays green after the
   maintainer applies the patch and the patch stops applying to a fixed file.
 
@@ -135,6 +138,54 @@ def patched_workflow_text(workflow_path: Path | str, patch_path: Path | str) -> 
         return target.read_text()
 
 
+def patch_touched_paths(patch_path: Path | str) -> list[str]:
+    """Return the repository paths a patch touches, using git's own parser.
+
+    ``git apply --numstat`` is used instead of regexing the diff because it
+    handles deletions, new files, and quoted paths the same way ``git apply``
+    does.  A patch that touches anything outside the workflow is out of scope
+    for this verifier: it must not be able to alter tests, packaging, or other
+    CI definitions while landing the workflow fix.
+    """
+    patch_path = Path(patch_path)
+    try:
+        result = subprocess.run(
+            ["git", "apply", "--numstat", str(patch_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise PatchApplicationError(f"git is required but was not found: {exc}") from exc
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip() or "no diagnostics"
+        raise PatchApplicationError(f"git apply --numstat rejected {patch_path.name}: {detail}")
+    paths: list[str] = []
+    for line in result.stdout.splitlines():
+        parts = line.split("\t")
+        if len(parts) == 3:
+            paths.append(parts[2])
+    return list(dict.fromkeys(paths))
+
+
+def patch_scope_violation(patch_path: Path | str) -> str | None:
+    """Return a message if the patch touches any path outside the workflow.
+
+    The pending fix is a workflow-only change.  A patch that also edits
+    ``tests/``, ``pyproject.toml``, or another workflow could weaken the
+    contract while the verifier still reported PATCH VERIFIED, so scope is
+    enforced before the patch is applied.
+    """
+    touched = set(patch_touched_paths(patch_path))
+    allowed = {WORKFLOW_RELPATH.as_posix()}
+    unexpected = sorted(touched - allowed)
+    if unexpected:
+        return f"patch scope violation: touches non-workflow path(s) {unexpected}"
+    if WORKFLOW_RELPATH.as_posix() not in touched:
+        return f"patch scope violation: does not touch {WORKFLOW_RELPATH.as_posix()}"
+    return None
+
+
 def verify(repo_root: Path | str) -> tuple[int, list[str]]:
     """Return ``(exit_code, report_lines)`` for the tree rooted at ``repo_root``."""
     repo_root = Path(repo_root).resolve()
@@ -157,6 +208,14 @@ def verify(repo_root: Path | str) -> tuple[int, list[str]]:
         f"live gates.yml fails {len(live_violations)} contract assertion(s):",
         *(f"  - {violation}" for violation in live_violations),
     ]
+    try:
+        scope_violation = patch_scope_violation(patch_path)
+    except (OSError, PatchApplicationError) as exc:
+        report.append(f"PATCH VERIFICATION FAILED: {exc}")
+        return 1, report
+    if scope_violation is not None:
+        report.append(f"PATCH VERIFICATION FAILED: {scope_violation}")
+        return 1, report
     try:
         patched_text = patched_workflow_text(workflow_path, patch_path)
     except FileNotFoundError as exc:

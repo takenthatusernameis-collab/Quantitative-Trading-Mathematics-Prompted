@@ -16,6 +16,9 @@ report PATCH VERIFIED for a workflow the real contract test still rejects.
 That test materialises the patched (or already-fixed) workflow in a throwaway
 tree together with a copy of the real contract test and runs it there, so
 mirror and real assertions are continuously proven equivalent on this repo.
+The scope tests guard the separate invariant that the pending patch may touch
+only the workflow: a patch that also edits tests, packaging, or another
+workflow must fail closed before it can be reported as safe.
 """
 
 from __future__ import annotations
@@ -133,13 +136,18 @@ def _load_script():
     return module
 
 
-def _unified_patch(old: str, new: str) -> str:
+def _unified_patch(
+    old: str,
+    new: str,
+    old_path: str = ".github/workflows/gates.yml",
+    new_path: str = ".github/workflows/gates.yml",
+) -> str:
     return "".join(
         difflib.unified_diff(
             old.splitlines(keepends=True),
             new.splitlines(keepends=True),
-            fromfile="a/.github/workflows/gates.yml",
-            tofile="b/.github/workflows/gates.yml",
+            fromfile=f"a/{old_path}",
+            tofile=f"b/{new_path}",
         )
     )
 
@@ -233,6 +241,29 @@ def test_main_fails_on_incomplete_patch(tmp_path, capsys):
     assert module.main(["--repo-root", str(tmp_path)]) == 1
     out = capsys.readouterr().out
     assert "still fails 5 contract assertion(s)" in out
+
+
+def test_pending_patch_scope_is_workflow_only():
+    module = _load_script()
+
+    assert module.patch_touched_paths(ROOT / PATCH_RELPATH) == [WORKFLOW_RELPATH.as_posix()]
+    assert module.patch_scope_violation(ROOT / PATCH_RELPATH) is None
+
+
+def test_main_fails_on_patch_touching_out_of_scope_paths(tmp_path, capsys):
+    module = _load_script()
+    patch = _unified_patch(PRE_FIX_YAML, FIXED_YAML) + _unified_patch(
+        "old\n",
+        "new\n",
+        old_path="tests/test_gates_workflow.py",
+        new_path="tests/test_gates_workflow.py",
+    )
+    _write_repo(tmp_path, PRE_FIX_YAML, patch)
+
+    assert module.main(["--repo-root", str(tmp_path)]) == 1
+    out = capsys.readouterr().out
+    assert "scope violation" in out
+    assert "tests/test_gates_workflow.py" in out
 
 
 def test_main_reports_missing_inputs(tmp_path, capsys):

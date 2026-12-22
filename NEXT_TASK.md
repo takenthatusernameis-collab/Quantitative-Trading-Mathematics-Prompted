@@ -1,3 +1,62 @@
+## Final handoff — 2026-12-22 (post-Cycle 904; verifier patch-scope guard)
+
+**Status: program CLOSED; no trigger fired; H-ID H201.** The only red in the repo is the
+7 maintainer-blocked workflow-contract assertions in `tests/test_gates_workflow.py`
+(2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression
+step). All 7 are fixed by `patches/0001-gates-workflow-contract-fix.patch`, which the bot
+cannot land (GitHub App token lacks the `workflows` scope; HTTP 403 "Resource not
+accessible by integration"). Do not retry the rejected push.
+
+**This session (real, non-control-marker change):** added a patch-scope invariant to
+`scripts/verify_gates_workflow_patch.py` — the verifier now uses `git apply --numstat` and
+rejects any patch that touches a path other than `.github/workflows/gates.yml` (including
+`tests/test_gates_workflow.py`, `pyproject.toml`, or another workflow), so a malformed or
+test-weakening patch cannot be reported as a safe landing. Added 2 tests
+(`test_pending_patch_scope_is_workflow_only`,
+`test_main_fails_on_patch_touching_out_of_scope_paths`) and generalized the patch helper.
+The working tree contains these two-file changes (uncommitted; agent policy: no commit
+without explicit request). They do not touch `src/qtr`, `gates.yml`, or the patch.
+
+**Verified first-hand this session:**
+- `python -m pytest -q -W error tests/test_verify_gates_workflow_patch.py` → **18 passed**
+  (2 new scope tests; includes the patched live workflow running the real contract test).
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (7 live violations
+  resolved; real patch in scope).
+- Focused contract/inventory set (`test_verify_gates_workflow_patch`,
+  `test_verify_hypothesis_inventory`, `test_generated_manifest_contract`,
+  `test_public_api_contract`) → **90 passed / 0 failed**.
+- `python -m ruff check` + `ruff format --check` on both changed files → clean.
+- `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.438s < 5s, 13668 trades).
+- Unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (the known
+  maintainer-blocked baseline; no regressions). Patched → **7 passed / 0 passed**
+  (proven in the verifier's throwaway-tree real-contract test).
+- HEAD `92263dc` == `origin/main`; tree clean before this handoff edit; inventory
+  `verify_hypothesis_inventory.py` → IN SYNC (H201 == max H201). The code diff is only
+  the two files above (`git diff --stat -- scripts tests` → 93 insertions/3 deletions);
+  the only other working-tree change is this handoff note in `NEXT_TASK.md`.
+
+**What remains (maintainer-gated):**
+1. Land the workflow patch with `workflows`-scoped credentials (or a maintainer/PAT):
+   `git apply patches/0001-gates-workflow-contract-fix.patch` then
+   `python -m pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**),
+   commit scoped to `.github/workflows/gates.yml`, push. Then the full suite with CI
+   coverage flags: expect **5692/50/0 @100%** without the new scope tests (content-identical
+   proof at `51f8391`) or **5694/50/0** with them; re-run only if `gates.yml`, the contract
+   test, `src`/`tests`, or the patch changed.
+2. With paid/consensus authorization: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md`
+   together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (do not fabricate).
+3. If neither: program remains CLOSED; STOP/close. Do not re-run the 7-failure baseline as
+   progress, re-probe exhausted sources, fabricate H202, edit `.github/workflows/**` in a
+   commit, retry the rejected push, or make control-marker commits.
+
+**Next task (one precise item):** with `workflows`-scoped credentials at HEAD `92263dc`
+(verify HEAD == `origin/main`, tree clean), land the patch and run the focused contract
+test (expect **7 passed**) plus the full suite with CI coverage flags. If a paid/consensus
+source is authorized instead, open H202 per the register. If neither, STOP/close with this
+handoff.
+
+---
+
 ## Cycle 904 re-anchor / STOP/close (2026-12-22; HEAD `fc0bb03` == `origin/main`; tree clean) — no trigger fired
 
 - Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `fc0bb03` == `origin/main`; `git status --porcelain` empty. `fc0bb03` is a docs-only NEXT_TASK.md note. Project content for `src tests patches scripts run_*.py` is identical to `51f8391` (the Cycle 899 full-suite proof revision) — `git diff --stat 51f8391 HEAD -- src tests patches scripts run_*.py` empty; committed gates.yml blob still pre-fix `a8126b842f3def478b865511d7a9834808a86967`. No maintainer commit, no open PR/issue, no paid/consensus authorization (only `github-actions[bot]`); H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC**.
