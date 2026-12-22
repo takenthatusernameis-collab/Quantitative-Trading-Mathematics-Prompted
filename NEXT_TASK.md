@@ -306,9 +306,13 @@ remains CLOSED and the correct action is STOP/close with this handoff.
 - Project content content-identical to the Cycle 867 baseline for `src tests .github/workflows patches scripts run_*.py` (only `NEXT_TASK.md` differs since `cbe4c9c`), so the Cycle 851 patched full-suite proof (5687/48/0 @100%) transfers; full re-run reserved for after the patch lands.
 - **Decision: STOP/close.** No seventh re-verification cycle without a trigger. The only remaining work is the maintainer/next agent with `workflows`-scoped credentials landing `patches/0001-gates-workflow-contract-fix.patch` at `bd506e7`, or paid/consensus authorization for H202.
 
-## One precise next task (unchanged — trigger-gated)
+## Cycle 881 fresh re-verification (2026-12-22, first-hand at `943be66`; HEAD == origin/main; tree clean)
 
-**Outcome: STOP/close.** Per the handoff rule, do **not** start another re-verification cycle without a trigger (a), (b), or (c) below. Re-read this handoff, confirm the blocker is still environmental (patch applies cleanly, perf gate passes, unpatched 7 failed / 0 passed = exactly the 7 blocked assertions, patched verifier 16 passed / PATCH VERIFIED), and close with a one-line status instead of re-running rituals.
+- `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty before this handoff edit. No maintainer commit, no PR/issue, no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC** (exit 0). Workflow permissions API → **HTTP 403** (no `workflows` scope); patch remains unlandable by this agent; no push attempted.
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `verify_gates_workflow_patch.py` → **PATCH VERIFIED**: 7 live violations, patch resolves all 7 (touches only `.github/workflows/gates.yml`, 10 insertions / 2 deletions).
+- `tests/test_gates_workflow.py` alone → **7 failed / 0 passed**; exactly the 7 maintainer-blocked contract assertions (2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step).
+- `ruff check` + `ruff format --check` → clean (407 files); `backtest_perf_regression_gate.py` → **PASSED** 0.753s / 10.7MB / 13668 trades (limit 5s).
+- **Decision: STOP/close.** Per the handoff rule, do **not** start another re-verification cycle without a trigger (a), (b), or (c) below. Re-read this handoff, confirm the blocker is still environmental (patch applies cleanly, perf gate passes, unpatched 7 failed / 0 passed = exactly the 7 blocked assertions, patched verifier PATCH VERIFIED), and close with a one-line status instead of re-running rituals.
 
 **Resumed only by a trigger:**
 - (a) `origin/main` moves with the workflow patch landed → then `python -m pytest -q -W error tests/test_gates_workflow.py` should be **7 passed** and full suite **5687/48/0 @100%**.
