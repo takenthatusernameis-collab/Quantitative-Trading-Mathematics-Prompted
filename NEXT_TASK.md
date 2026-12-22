@@ -1,4 +1,26 @@
-# NEXT_TASK.md — session handoff (Cycle 886, 2026-12-22; current status, read first)
+# NEXT_TASK.md — session handoff (Cycle 887, 2026-12-22; current status, read first)
+
+## Cycle 887 (2026-12-22, first-hand at HEAD `177a504` == `origin/main`) — current status, read first
+
+- HEAD `177a504` == `origin/main`; tree clean before this handoff edit; `177a504` is a metadata-only harness snapshot on `cc86d8b` (NEXT_TASK.md +27 lines). Project content for `src tests .github/workflows patches scripts run_*.py` is identical to the Cycle 886 content baseline; the committed gates.yml blob is still `a8126b842f3def478b865511d7a9834808a86967` = **pre-fix**.
+- **Fresh end-to-end verification of the patch at this HEAD (new this session):** applied `patches/0001-gates-workflow-contract-fix.patch` to the working tree, installed the project (`pip install -r requirements.txt`, `pip install -e . --no-deps`) with current resolution (`pytest 9.2.0`, `ruff 0.17.8`), and ran `python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing` → **5687 passed, 48 skipped, 0 failed in 477.14s; coverage 1943 statements / 768 branches, 0 missed / 0 partial (100%)**. Focused patched checks: `tests/test_gates_workflow.py` + `tests/test_verify_gates_workflow_patch.py` → **23 passed** (7 contract + 16 verifier). The patch was then reverted (`git apply -R`) and the tree restored to the pre-fix clean state; `git apply --check` → clean; verifier → **7 live violations, patch resolves all 7**. This is the first full-suite proof with the patch at `177a504` and current pytest; it supersedes the older content-identical proof and confirms the patch is fully green. Full command transcript: `HANDOFF_VERIFICATION_20261222_CYCLE887.md`.
+- Blocker unchanged and re-confirmed this session: `gh api .../actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"** (`github-actions[bot]`, `GH_TOKEN` == `GITHUB_TOKEN`, App token without `workflows`); no push attempted (prerequisite known missing). H-ID still **H201**; inventory IN SYNC; no paid/consensus authorization; no open PR/issue; no trigger fired (committed gates.yml still pre-fix blob `a8126b8…`).
+- **Decision: STOP/close for this agent.** No workflows-scoped credential and no trigger/authorization. The patch is verified end-to-end and ready; the only remaining action is a maintainer/next agent with `workflows` scope landing it at `177a504`. Do not retry the rejected push, do not re-run the full suite on the unchanged tree (the 5687/48/0 @100% result above is fresh and current), and do not fabricate H202 or re-probe exhausted sources.
+
+**Precise next task (trigger-gated):**
+(a) with `workflows`-scoped credentials at `177a504` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+The full suite is **already verified at this HEAD with the patch: 5687/48/0 @100% in 477.14s** (pytest 9.2.0, editable install); re-run it only if `gates.yml`, the contract test, or `src`/`tests` content changed. Scope the commit to `.github/workflows/gates.yml` (the patch touches only that file). If `origin/main` has moved, re-check the patch and live gates.yml before landing.
+(b) with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. (c) otherwise STOP/close; do not re-run the 7-failure baseline as progress.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the workflow patch landed → focused 7 passed and full 5687/48/0 @100% (proven at `177a504` this session); (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
+
+---
 
 ## Cycle 886 (2026-12-22, first-hand at HEAD `cc86d8b` == `origin/main`) — current status, read first
 
