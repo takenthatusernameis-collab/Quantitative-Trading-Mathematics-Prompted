@@ -1,13 +1,17 @@
-# NEXT_TASK.md — session handoff (Cycle 862, 2026-12-22)
+# NEXT_TASK.md — session handoff (Cycle 864, 2026-12-22)
 
 ## State
-- HEAD `842fb8e589294569dbb17ba8a7f20a367273f376` (== `origin/main`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`); tree clean. No maintainer commit, no PR/issue, and no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` IN SYNC (exit 0). `842fb8e` is a metadata-only NEXT_TASK.md docs correction; project content identical to `6ac2376`/`origin/main`. Cycle 862 handoff committed as `90e529c`; Cycle 863 close below.
+- HEAD at session start `ab380a33dd026a655673a834229ea4f774d7ce9a` (== `origin/main`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`); tree clean before this handoff metadata edit. This edit is metadata-only (NEXT_TASK.md), not project progress. No maintainer commit, no PR/issue, and no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` IN SYNC (exit 0). Last project-content commit is `6ac2376`; `e24eb53` and `ab380a3` are metadata-only (NEXT_TASK.md), not project progress. Cycle 863 close below; Cycle 864 close below.
 - Research program formally CLOSED (Cycle 313): H1–H201 exhausted/rejected (H189 data-blocked); H-ID **H201**; `scripts/verify_hypothesis_inventory.py` → IN SYNC; `config.yaml` → `{}`; H202 count in `HYPOTHESIS_SPEC.md` = **0** (requires maintainer-authorized paid/consensus data).
 - No open PRs (`gh pr list --state open` → 0); no issues (`gh issue list` → empty). `gh auth` → `github-actions[bot]` only; both `GITHUB_TOKEN` and `GH_TOKEN` are the same `ghs_` app token (377 chars) and both return **HTTP 403 "Resource not accessible by integration"** on `.../actions/permissions/workflow`. `.github/scripts/kilo-controller.sh:6` documents that workflows are maintainer-managed and restores/excludes `.github/workflows/**` every session. The patch is **unlandable by this agent**, not merely unlanded.
 
 ## Cycle 863 close (2026-12-22)
 
 Blocker confirmed still environmental at HEAD `842fb8e` (== `origin/main`, tree clean): patch applies cleanly (`git apply --check` → clean), `tests/test_gates_workflow.py` **7 failed / 0 passed** (exactly the 7 blocked contract assertions), ruff clean (407 files), perf gate PASSED ~0.8s / 10.7MB / 13668 trades, workflow-permissions API → **HTTP 403** (no `workflows` scope), no paid/consensus authorization. Per the handoff rule this is the terminal STOP/close — no seventh re-verification cycle without a trigger (a)–(c) below. Project content unchanged; only this handoff metadata edited.
+
+## Cycle 864 close (2026-12-22)
+
+No trigger at HEAD `ab380a3` (== `origin/main`, tree clean at session start; the subsequent metadata commit for this section touches only NEXT_TASK.md): `git fetch` → `0 0`; `git diff 6ac2376 HEAD -- .github/workflows patches src tests run_*.py scripts` empty (content-identical to the last project-content commit); patch applies cleanly (`git apply --check` → clean); `scripts/verify_hypothesis_inventory.py` → IN SYNC (exit 0); workflow-permissions API → **HTTP 403** (no `workflows` scope); no paid/consensus authorization. Project content is unchanged from the Cycle 863 verification, whose focused result (`tests/test_gates_workflow.py` 7 failed / 0 passed = exactly the 7 blocked assertions) and ruff/perf results transfer. Per the handoff rule this is a terminal STOP/close; no seventh re-verification cycle and no metadata-only progress claim. `e24eb53`/`ab380a3` are metadata-only (NEXT_TASK.md), not project progress.
 
 ## Cycle 856 fresh re-verification (2026-12-22, first-hand at `69aa2db`)
 
@@ -109,8 +113,8 @@ Blocker confirmed still environmental at HEAD `842fb8e` (== `origin/main`, tree 
 
 ## What remains unresolved
 - The only open item: maintainer/next agent **with `workflows`-scoped credentials** lands
-  `patches/0001-gates-workflow-contract-fix.patch` at current HEAD `90e529c`
-  (content-identical to `6ac2376`; re-verified Cycle 862: applies cleanly, resolves all 7, perf gate passes; patched
+  `patches/0001-gates-workflow-contract-fix.patch` at current HEAD `ab380a3`
+  (content-identical to `6ac2376`; Cycle 863 verified at content-identical `842fb8e`: applies cleanly, resolves all 7, perf gate passes; patched
   focused 963/0 and full suite 5687/48/0 @100% proven at content-identical `95131f8`):
   `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`
   (clean apply, scope-limited to `gates.yml`). This agent cannot land it (token returns HTTP 403; no `workflows` scope).
@@ -127,7 +131,7 @@ Blocker confirmed still environmental at HEAD `842fb8e` (== `origin/main`, tree 
 - If `origin/main` moves non-zero, re-check the patch and the live gates.yml before landing. If a paid/consensus source is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. If neither → program remains CLOSED and STOP/close (this session: STOP/closed, no seventh re-verification cycle).
 
 ## Approaches already failed / do NOT repeat
-- Re-anchor/verify loop absent a trigger: no maintainer commit or authorization signal (HEAD == origin/main `90e529c`; content commit `6ac2376`; gates.yml still pre-fix blob `a8126b8…`). Do not re-run the full suite or treat handoff-metadata commits as project progress.
+- Re-anchor/verify loop absent a trigger: no maintainer commit or authorization signal (HEAD == origin/main `ab380a3`; last project-content commit `6ac2376`; `e24eb53`/`ab380a3` are metadata-only; gates.yml still pre-fix blob `a8126b8…`). Do not re-run the full suite or treat handoff-metadata commits as project progress.
 - Sixth consecutive re-verification cycle (Cycles 855–860) with a stable HEAD and no new evidence: the loop itself is the failure. Cycle 861/862 confirmed the blocker persists unchanged (no `workflows` scope, HTTP 403, no paid/consensus authorization) — **this is the terminal STOP/close, not a seventh re-verification cycle.** Do not re-run rituals without a trigger (maintainer landing the patch, new HEAD with project change, or new authorization).
 - Re-running the patched full suite at current HEAD as ritual — already proven 5687/48/0 @100% at content-identical `95131f8`; only re-run if `gates.yml`, the contract test, or src/tests content changes.
 - Trusting the prior "excluding blocked file 5678/50/0" — stale; direct measurement at `deecca404`/content-identical `95131f8` gives 5680/48/0 (`tests/test_gates_workflow.py` is 7 tests, all failing, 0 passed/skips).
@@ -138,14 +142,14 @@ Blocker confirmed still environmental at HEAD `842fb8e` (== `origin/main`, tree 
 
 ## One precise next task
 
-**Outcome: STOP/close.** This session (Cycle 862) found no trigger: HEAD unchanged at `6ac2376` (== `origin/main`, project content unchanged), no `workflows`-scoped credentials (HTTP 403), no paid/consensus authorization. Per the handoff rule, do **not** start a seventh re-verification cycle. Re-read this handoff, confirm the blocker is still environmental (patch applies cleanly + PATCH VERIFIED, perf gate passes, `tests/test_gates_workflow.py` 7 failed / 0 passed = exactly the 7 blocked assertions), and close with a one-line status instead of re-running rituals.
+**Outcome: STOP/close.** This session (Cycle 864) found no trigger: HEAD `ab380a3` (== `origin/main`, tree clean, content-identical to last project-content commit `6ac2376`), no `workflows`-scoped credentials (HTTP 403), no paid/consensus authorization. Per the handoff rule, do **not** start a seventh re-verification cycle. Re-read this handoff, confirm the blocker is still environmental (patch applies cleanly, perf gate passes, `tests/test_gates_workflow.py` 7 failed / 0 passed = exactly the 7 blocked assertions from the content-identical Cycle 863 check), and close with a one-line status instead of re-running rituals.
 
 **Resumed only by a trigger:**
 - (a) `origin/main` moves with the workflow patch landed → then `python -m pytest -q -W error tests/test_gates_workflow.py` should be **7 passed** and full suite **5687/48/0 @100%**.
 - (b) a paid/consensus source is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`.
 - (c) a genuinely distinct, repo-new, free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201.
 
-If the next agent/maintainer has `workflows`-scoped credentials and wants to land (trigger a), at HEAD `90e529c` (content-identical to `6ac2376`) run:
+If the next agent/maintainer has `workflows`-scoped credentials and wants to land (trigger a), at HEAD `ab380a3` (content-identical to `6ac2376`) run:
 ```bash
 git apply patches/0001-gates-workflow-contract-fix.patch
 python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
