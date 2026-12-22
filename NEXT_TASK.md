@@ -1,11 +1,19 @@
-# NEXT_TASK.md — session handoff (Cycle 881, 2026-12-22; current status, read first)
+# NEXT_TASK.md — session handoff (Cycle 884, 2026-12-22; current status, read first)
+
+## Cycle 884 fresh confirmation (2026-12-22, first-hand at HEAD `fa4d891` == `origin/main`; tree clean before this handoff edit; STOP/close re-confirmed)
+
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `fa4d891` == `origin/main`; `git status --porcelain` empty before this handoff edit. No maintainer commit, no PR/issue, no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC** (exit 0). Workflow permissions API → **HTTP 403** (token lacks `workflows` scope); patch remains unlandable by this agent; no push attempted.
+- **Full suite, new this session, excluding the 7 maintainer-blocked gate tests:** `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → **5680 passed, 48 skipped, 0 failed in 743.74s**. The only red in the repository is the 7 maintainer-blocked contract assertions in `tests/test_gates_workflow.py` (**7 failed / 0 passed**, 0.08s). With the patch the canonical result is 5687/48/0 @100% (proven at content-identical revisions); content for `src tests .github/workflows patches scripts run_*.py` is identical to `cbe4c9c` (`git diff cbe4c9c HEAD --stat` empty).
+- Clean-room at current HEAD: applied `patches/0001-gates-workflow-contract-fix.patch` in a temp detached worktree at `fa4d891`, ran the real contract test → **7 passed / 0 failed in 0.05s** (first-hand). `git apply --check` clean; `verify_gates_workflow_patch.py` → PATCH VERIFIED (7 live violations, resolves all 7, touches only `.github/workflows/gates.yml`).
+- `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted; `backtest_perf_regression_gate.py` → PASSED 0.738s / 10.7MB / 13668 trades (limit 5s); inventory IN SYNC.
+- **Decision: STOP/close.** No seventh re-verification cycle without a trigger (a)–(c). The only remaining work is the maintainer/next agent with `workflows`-scoped credentials landing the patch at `fa4d891`, or paid/consensus authorization for H202.
 
 ## CURRENT STATUS — Cycle 881 (2026-12-22, first-hand; read this before the historical entries)
 
 - HEAD `943be66` == `origin/main` (`git rev-list --left-right --count origin/main...HEAD` → `0 0`); tree clean before this handoff edit. `943be66` is metadata-only (NEXT_TASK.md +6 lines) on `0a09be8`; project content for `src tests .github/workflows patches scripts run_*.py` is identical to `0a09be8`. This handoff edit is the only working-tree change (NEXT_TASK.md); HEAD/origin remain `943be66`. It is not a maintainer landing and not project progress.
 - No trigger: no maintainer commit, no open PR/issue, no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` → IN SYNC. Workflow permissions API → HTTP 403 "Resource not accessible by integration" (token lacks `workflows` scope); the Cycle 879 feature-branch push was rejected for the same reason and must not be retried.
 - Patch state: `patches/0001-gates-workflow-contract-fix.patch` applies cleanly and resolves all 7 live contract violations (verified this session with `scripts/verify_gates_workflow_patch.py`). Live unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (first-hand this session at `943be66`); patched → **7 passed / 0 failed** (proven in a clean worktree by the prior agent). A maintainer with `workflows`-scoped credentials must land it; this agent cannot.
-- Quick checks this session: `ruff check` + `ruff format --check` clean (407 files), `backtest_perf_regression_gate.py` PASSED 0.756s / 10.7MB / 13668 trades (limit 5s), inventory IN SYNC. No full-suite re-run as ritual.
+- Quick checks: `ruff check` + `ruff format --check` clean (407 files), `backtest_perf_regression_gate.py` PASSED (0.738–0.756s / 10.7MB / 13668 trades; limit 5s), inventory IN SYNC. A full-suite run was done in Cycle 884 (see top): 5680 passed / 48 skipped / 0 failed excluding the 7 blocked gate tests; no further re-run as ritual.
 - **Decision: STOP/close.** No re-verification cycle without a trigger (a)–(c) below. The precise next task is the maintainer landing (or H202 if paid/consensus is authorized).
 
 **Resumed only by a trigger:** (a) `origin/main` moves with the patch landed → expect focused 7 passed and full 5687/48/0 @100%; (b) paid/consensus authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`; (c) a genuinely distinct free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
@@ -510,7 +518,7 @@ then run the full suite only if `gates.yml`, the contract test, or `src`/`tests`
 - (b) a paid/consensus source is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`.
 - (c) a genuinely distinct, repo-new, free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201.
 
-If the next agent/maintainer has `workflows`-scoped credentials and wants to land (trigger a), at snapshot revision `7e4a20d` (HEAD == origin/main; tree clean) run:
+If the next agent/maintainer has `workflows`-scoped credentials and wants to land (trigger a), at snapshot revision `fa4d891` (HEAD == origin/main; tree clean) run:
 ```bash
 git apply patches/0001-gates-workflow-contract-fix.patch
 python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
