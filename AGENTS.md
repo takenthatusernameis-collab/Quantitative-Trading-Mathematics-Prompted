@@ -5,7 +5,7 @@
 `scripts/verify_hypothesis_inventory.py` — which since Cycle 282 also guards the `README.md`
 `H1–H<N>` range against the documented maximum — tested by
 `tests/test_verify_hypothesis_inventory.py`):**
-H1–H201 exhausted/rejected; H189 data-blocked. **Free-data equity/fund cross-section program CLOSED (Cycle 313).** Latest executed: H201 short-interest /
+H1–H201 exhausted/rejected; H189 data-blocked (confirmed on SEC XBRL companyfacts at 28–29/100 cost-tag names; re-checked on SEC XBRL frames + submissions PIT join in scripts/probe_sec_xbrl_frames_coverage.py: best pairing covers 39 names ever / 32 simultaneous, below the 40-name minimum — no executable cross-section on any free PIT source). **Free-data equity/fund cross-section program CLOSED (Cycle 313).** Latest executed: H201 short-interest /
 days-to-cover (FINRA Reg SHO short-volume ratio) cross-section REJECT 4/8 (Cycle 310
 executed; artifact `.experiments/nf_runs/nf_20261125_02_short_interest_20261125_091617/`)
 — OOS Sharpe +0.813 (train 0.308), passive equal-weight benchmark +0.558, 1499 tradeable

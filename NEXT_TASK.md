@@ -881,3 +881,35 @@ git commit -am "fix(ci): satisfy gates workflow contract" && git push origin mai
 (b) with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. (c) otherwise STOP/close; do not re-run the 7-failure baseline as progress.
 
 If neither (a) nor (b)/(c) occurs, the program remains CLOSED and the correct action is STOP/close with this handoff.
+
+
+-- Session 2026-12-22 (bounded task completed; no trigger fired; tree now has uncommitted changes) ------------------------------------------
+
+What changed (uncommitted — commit only on explicit request):
+- Added `scripts/probe_sec_xbrl_frames_coverage.py` — re-checks H189's "data-blocked" status on the SEC XBRL `frames` API + per-CIK `submissions` accession->filingDate join (a materially different, PIT-compatible source path from `companyfacts`). Writes cache only to `.cache/xbrl_frames/` (git-ignored) and prints/JSONs a summary at `.cache/xbrl_frames/h189_frames_coverage.json`.
+- Added `tests/test_probe_sec_xbrl_frames_coverage.py` — 7 offline tests (no network); all pass.
+- `AGENTS.md` H189 line now notes the frames cross-check evidence.
+
+Result: H189 remains data-blocked even on the frames path — best revenue x cost pairing covers 39 names ever / max 32 simultaneous on H189's pre-registered 100-name universe, below the 40-name minimum; PIT compliance is satisfiable (filing dates join cleanly), coverage is the blocker. No further H189 re-probe is warranted unless a broad-universe variant is separately authorized.
+
+Verified first-hand this session:
+- `tests/test_probe_sec_xbrl_frames_coverage.py` + `tests/test_probe_broad_universe_shares_availability.py` + `tests/test_verify_hypothesis_inventory.py` → **55 passed / 0 failed**.
+- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (H-ID unchanged at H201; H-range upper bound README H201).
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (patch resolves all 7; maintainer must land).
+- `python -m ruff check`/`format --check` on the two new files → clean.
+
+What remains unresolved (unchanged):
+- `patches/0001-gates-workflow-contract-fix.patch` still unlanded: token lacks `workflows` scope (HTTP 403), controller restores `.github/workflows/**`. Do not retry; do not edit workflows in a commit.
+- H202 still blocked on paid/consensus authorization; do not fabricate H202.
+
+Precise next task (trigger-gated, unchanged):
+(a) With `workflows`-scoped credentials at current HEAD:
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the patch and live gates.yml before landing.
+(b) With paid/consensus authorization: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+(c) Otherwise STOP/close; do not re-run the 7-failure baseline as progress and do not re-probe H189 (frames path now measured and confirmed insufficient).
