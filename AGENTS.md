@@ -18,6 +18,7 @@ H-ID: H202 (requires maintainer-authorized paid/consensus data source; see `NEW_
 ## Quick start
 ```bash
 pip install -r requirements.txt
+pip install -e . --no-deps
 ```
 
 ## Testing
@@ -34,9 +35,9 @@ python -m ruff format --check src tests run_*.py scripts
 
 ## Coverage
 ```bash
-python -m pytest -q --cov=qtr --cov-branch --cov-report=term-missing
+python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing
 ```
-Coverage is enforced at 100% for `src/qtr` (see `pyproject.toml`).
+Coverage is enforced at 100% for `src/qtr` (see `pyproject.toml`). The editable install above is required for `tests/test_generated_manifest_contract.py` and `pytest-cov`; without it the manifest contract tests skip and the 100% gate is not measured.
 
 ## Notes
 - Source lives in `src/qtr/`; tests in `tests/`.
