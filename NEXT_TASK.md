@@ -67,13 +67,23 @@ content-identical to the Cycle 841 verified chain (clean status, identical test 
   program remains CLOSED, H202 count 0.
 - Ruff check/format on the two CI-critical scripts → clean.
 
-## Cycle 844 fresh re-verification (2026-12-22, this session; first-hand at `8256c90`)
+## Cycle 844 fresh re-verification (2026-12-22, earlier this session; first-hand at `8256c90`)
 
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (`HEAD == origin/main == 8256c9012f49e7145dc53f2cd04aea6b0021bd4c`); `git status --porcelain` empty; no new maintainer commits, no authorization signal.
 - `gh auth status` → `github-actions[bot]` only (GH_TOKEN); `gh api .../actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"**. Patch remains **unlandable by this agent**; no push attempted.
 - `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED**: 7 live violations, the patch resolves all 7; `git apply --check` clean; patch touches only `.github/workflows/gates.yml` (10 insertions / 2 deletions).
-- `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions (2 path triggers, 2 ruff targets, 2 editable installs, 1 perf-regression step); every failure reads a string out of the restored gates.yml.
+- `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions (2 path triggers, 2 ruff targets, 2 editable installs, 1 perf-regression step); every failure reads a string out of `.github/workflows/gates.yml`.
 - `python scripts/backtest_perf_regression_gate.py` → **PASSED**: 100x252 backtest **0.889s** (limit 5.0s), 10.7MB peak, 13668 trades.
+- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (H201 == H201), exit 0; program CLOSED, H202 count 0.
+- `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted.
+
+## Cycle 845 fresh re-verification (2026-12-22, this session; first-hand at `8256c90`)
+
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0  0` (`HEAD == origin/main == 8256c9012f49e7145dc53f2cd04aea6b0021bd4c`); `git status --porcelain` empty except this handoff edit; no new maintainer commits, no authorization signal.
+- `gh auth status` → `github-actions[bot]` only (GH_TOKEN); `gh api .../actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"**. Patch remains **unlandable by this agent**; no push attempted.
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED**: 7 live violations, the patch resolves all 7; `git apply --check` clean; patch touches only `.github/workflows/gates.yml` (10 insertions / 2 deletions).
+- `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-blocked contract assertions (2 path triggers, 2 ruff targets, 2 editable installs, 1 perf-regression step); every failure reads a string out of the restored pre-fix `gates.yml`.
+- `python scripts/backtest_perf_regression_gate.py` → **PASSED**: 100x252 backtest **0.856s** (limit 5.0s), 10.7MB peak, 13668 trades.
 - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (H201 == H201), exit 0; program CLOSED, H202 count 0.
 - `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted.
 
