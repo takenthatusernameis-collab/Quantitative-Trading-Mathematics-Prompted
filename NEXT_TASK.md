@@ -277,3 +277,38 @@ Commit/push only after the focused contract test is 7/7; scope the commit to `.g
 Environment setup for the canonical counts: `pip install -r requirements.txt && pip install -e . --no-deps` (the editable install generates the in-tree manifest and makes `test_generated_manifest_contract.py` run; bare requirements leaves 3 skips).
 
 Triggers to resume: (a) `origin/main` moves with the workflow patch landed (then the 7 gate tests should pass and the full suite should be 5687/48/0 @100%); (b) a paid/consensus source is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`; (c) a genuinely distinct, repo-new, free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If neither (a) nor (b)/(c) occurs, the program remains CLOSED and the correct action is STOP/close with this handoff.
+
+## Cycle 869 fresh re-verification (2026-12-22, first-hand at HEAD `b2eeeba` == `origin/main`; tree clean; STOP/close re-confirmed)
+
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty before this handoff edit. No maintainer commit, no PR/issue, and no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` → IN SYNC (exit 0). Workflow permissions API → **HTTP 403** (token lacks `workflows` scope, per Cycle 868 confirmation; nothing changed since).
+- HEAD `b2eeeba` is an empty-message harness snapshot; `1ecd664`/`b2eeeba`/`bd506e7` are all metadata-only harness snapshots. Project content is content-identical to `cbe4c9c`/`bd506e7` for `src tests .github/workflows patches scripts run_*.py` (only `NEXT_TASK.md` differs since `cbe4c9c`); not a maintainer landing and not project progress.
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED**: 7 live violations, the patch resolves all 7; patch touches only `.github/workflows/gates.yml` (10 insertions / 2 deletions). Live unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (the 7 maintainer-blocked contract assertions: 2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step).
+- **Decision: STOP/close.** No seventh re-verification cycle without a trigger. The only remaining work is the maintainer/next agent with `workflows`-scoped credentials landing `patches/0001-gates-workflow-contract-fix.patch` at `b2eeeba`, or paid/consensus authorization for H202.
+
+## One precise next task (unchanged — trigger-gated)
+
+**Outcome: STOP/close.** Per the handoff rule, do **not** start another re-verification cycle without a trigger (a), (b), or (c) below. Re-read this handoff, confirm the blocker is still environmental (patch applies cleanly, unpatched 7 failed / 0 passed = exactly the 7 blocked assertions, patched verifier PATCH VERIFIED), and close with a one-line status instead of re-running rituals.
+
+**Resumed only by a trigger:**
+- (a) `origin/main` moves with the workflow patch landed → then `python -m pytest -q -W error tests/test_gates_workflow.py` should be **7 passed** and full suite **5687/48/0 @100%**.
+- (b) a paid/consensus source is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+- (c) a genuinely distinct, repo-new, free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201.
+
+If the next agent/maintainer has `workflows`-scoped credentials and wants to land (trigger a), at snapshot revision `b2eeeba` (HEAD == origin/main; tree clean) run:
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python scripts/backtest_perf_regression_gate.py         # expect PASSED (~0.8s, well under 5s)
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+pip install -r requirements.txt && pip install -e . --no-deps
+# Re-run only if gates.yml, the contract test, or src/tests content changed:
+python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing
+# expect canonical 5687 passed / 48 skipped / 0 failed at 100.00%
+# (unpatched baseline 5680/48/7; excluding the blocked file 5680/48/0 — Cycle 852 direct measurement)
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Commit/push only after the focused contract test is 7/7; scope the commit to `.github/workflows/gates.yml` (the patch touches only that file). If `origin/main` has moved, re-check the patch and the live gates.yml before landing.
+
+Environment setup for the canonical counts: `pip install -r requirements.txt && pip install -e . --no-deps` (the editable install generates the in-tree manifest and makes `test_generated_manifest_contract.py` run; bare requirements leaves 3 skips).
+
+Triggers to resume: (a) `origin/main` moves with the workflow patch landed (then the 7 gate tests should pass and the full suite should be 5687/48/0 @100%); (b) a paid/consensus source is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`; (c) a genuinely distinct, repo-new, free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If neither (a) nor (b)/(c) occurs, the program remains CLOSED and the correct action is STOP/close with this handoff.
