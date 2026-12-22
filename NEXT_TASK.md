@@ -1,4 +1,30 @@
-# NEXT_TASK.md — session handoff (Cycle 885, 2026-12-22; current status, read first)
+# NEXT_TASK.md — session handoff (Cycle 886, 2026-12-22; current status, read first)
+
+## Cycle 886 (2026-12-22, first-hand at HEAD `cc86d8b` == `origin/main`) — current status, read first
+
+- HEAD `cc86d8b` == `origin/main` (`git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`); single-commit snapshot; tree clean before this handoff edit. `5905eb5` (the prior NEXT_TASK.md anchor) is ABSENT from this snapshot, so it is a metadata-only harness snapshot, not a project-content change. Content paths `src tests .github/workflows patches scripts run_*.py` are unchanged (gates.yml live blob still `a8126b842f3def478b865511d7a9834808a86967` = pre-fix).
+- Patch state (first-hand at `cc86d8b`): `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (7 live violations, patch resolves all 7, touches only `.github/workflows/gates.yml`); live gates.yml blob `a8126b8…` = **pre-fix** (patch NOT landed). `gh api .../actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"** (token lacks `workflows` scope) — patch remains unlandable by this agent.
+- H-ID still **H201**; inventory IN SYNC (not re-run as ritual, but unchanged content). No paid/consensus authorization; no open PR/issue; no trigger fired.
+- Trigger check: (a) origin/main moved to `cc86d8b` but the patch is NOT landed (gates.yml still pre-fix blob `a8126b8…`) — so trigger (a) has NOT fired; it is another metadata snapshot, not a maintainer landing. (b) no paid/consensus authorization. (c) no newly authorized mechanism.
+- **Decision: STOP/close.** No re-verification cycle without a trigger. The only remaining work is the maintainer/next agent with `workflows`-scoped credentials landing the patch at `cc86d8b`, or paid/consensus authorization for H202. pytest is not installed in this environment (`python -m pytest` → No module named pytest), but that is moot since the patch cannot be landed without `workflows` scope.
+
+**Precise next task (trigger-gated):**
+(a) with `workflows`-scoped credentials at `cc86d8b` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python scripts/backtest_perf_regression_gate.py        # expect PASSED (~0.8s, well under 5s)
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+then run the full suite only if `gates.yml`, the contract test, or `src`/`tests` content changed (prior proof: 5687/48/0 @100%). Scope the commit to `.github/workflows/gates.yml` (the patch touches only that file). If `origin/main` has moved, re-check the patch and live gates.yml before landing.
+(b) with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. (c) otherwise STOP/close; do not re-run the 7-failure baseline as progress.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the workflow patch landed → focused 7 passed and full 5687/48/0 @100%; (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
+
+---
+
+"
 
 ## Cycle 885 (2026-12-22, first-hand at HEAD `5905eb5`) — current status, read first
 
