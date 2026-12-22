@@ -1,6 +1,43 @@
 # NEXT_TASK.md — session handoff (Cycle 866, 2026-12-22; snapshot verification)
 
-## Cycle 866 / snapshot verification (2026-12-22, first-hand at `cbe4c9c`)
+## Cycle 879 action (2026-12-22) — landing attempted, push rejected (first-hand)
+
+- Attempted the only actionable remaining item: applied `patches/0001-gates-workflow-contract-fix.patch`
+  and pushed a feature branch `ci/workflow-contract-fix` (commit `8fb73a3`) so the fix could be
+  reviewed/merged without touching `origin/main` directly.
+- `git apply --check` → clean. Patched focused `python -m pytest -q -W error tests/test_gates_workflow.py`
+  → **7 passed / 0 failed** (0.06s).
+- `git push -u origin ci/workflow-contract-fix` → **REJECTED**:
+  `refusing to allow a GitHub App to create or update workflow .github/workflows/gates.yml without workflows permission`.
+- This is conclusive: the blocker is the App token's missing `workflows` permission, not the patch,
+  the branch name, or the remote. A direct `git push origin main` would fail the same way, and the
+  controller restores `.github/workflows` from `origin/main` each session and excludes those paths
+  from checkpoint staging. The fix cannot be landed by this agent under any current credential.
+- Current `main` tree (unpatched, `fe65e57`): focused `tests/test_gates_workflow.py` → **7 failed /
+  0 passed** (the same 7 maintainer-blocked assertions); `tests/test_verify_gates_workflow_patch.py`
+  → **16 passed**; `ruff check` / `ruff format --check` clean (407 files); perf gate **PASSED**
+  0.766s / 10.7MB / 13668 trades; `verify_hypothesis_inventory.py` → **IN SYNC** (H201).
+- Local branch `ci/workflow-contract-fix` (`8fb73a3`) holds the patch but is not pushable and is not
+  checkpointed (workflow paths excluded). The durable artifact remains
+  `patches/0001-gates-workflow-contract-fix.patch` on `origin/main` (blob `a8126b8` → `1b72c9b`).
+- No project code/test/runner change was made in this cycle. This is a confirmed environmental
+  blocker, not a partial fix.
+
+**Next task (maintainer/next agent with `workflows`-scoped credentials):** land the patch at
+`fe65e57` (== `origin/main`; content baseline `6d2d171`/`9d9f1b6`):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+# then, if desired, the full suite: 5687 passed / 48 skipped / 0 failed, 100% coverage
+# (proof already first-hand at content-identical 95131f8; 749.37s).
+```
+If no `workflows`-scoped credential is available, the program remains CLOSED (H1–H201; H202 requires
+paid/consensus authorization) and the correct action is STOP/close — do not re-run the 7-failure
+baseline as progress.
+
+## Cycle 866 / snapshot verification (2026-12-22, first-hand at `cbe4c9c`) — historical snapshot block
 
 - **The snapshot is a single commit.** `git log --all` shows exactly one commit,
   `cbe4c9c` (== `origin/main`; `git rev-list --left-right --count origin/main...HEAD` →
