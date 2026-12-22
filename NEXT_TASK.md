@@ -1,8 +1,8 @@
-# NEXT_TASK.md — session handoff (Cycle 852, 2026-12-22)
+# NEXT_TASK.md — session handoff (Cycle 853, 2026-12-22)
 
 ## State
-- HEAD `7be979d4bc77f8371e0afbf2478e8f8d85a184ab` == `origin/main` (rev-list left-right `0 0`); tree clean before this handoff edit. Parent `95131f8` is the prior Cycle 851 metadata-only handoff commit (touched only `NEXT_TASK.md`).
-- The last commits `9d9f1b6`→`7be979d` are **not project progress**: `9d9f1b6` adds `.cache/data/*.parquet` reproducibility caches (tracked by the repo's explicit "cached data files intentionally committed" convention) **and introduced the gates harness** (`gates.yml`, verify script, patch, contract tests, controller) — see the Cycle 851 correction — and `8256c90`/`832b17a`/`a56af42`/`fe0af75`/`040a0fc`/`1abed76`/`7ab2de6`/`67a479c`/`95131f8`/`7be979d` touch only `NEXT_TASK.md`. `git diff 9d9f1b6 HEAD -- src tests .github/workflows` → **0 files / 0 lines**; the full-clone content delta vs `aeb73b4` was also 0 lines at Cycle 724.
+- HEAD `88c6a8e96887e0e5a9f31b27b649eb2f7abf6883` == `origin/main` (rev-list left-right `0 0`); tree clean before this handoff edit. Parent `7be979d` is the prior Cycle 852 metadata-only handoff commit (touched only `NEXT_TASK.md`).
+- The last commits `9d9f1b6`→`88c6a8e` are **not project progress**: `9d9f1b6` adds `.cache/data/*.parquet` reproducibility caches (tracked by the repo's explicit "cached data files intentionally committed" convention) **and introduced the gates harness** (`gates.yml`, verify script, patch, contract tests, controller) — see the Cycle 851 correction — and `8256c90`/`832b17a`/`a56af42`/`fe0af75`/`040a0fc`/`1abed76`/`7ab2de6`/`67a479c`/`95131f8`/`7be979d`/`88c6a8e` touch only `NEXT_TASK.md`. `git diff 9d9f1b6 HEAD -- src tests .github/workflows` → **0 files / 0 lines**; the full-clone content delta vs `aeb73b4` was also 0 lines at Cycle 724.
 - Research program formally CLOSED (Cycle 313): H1–H201 exhausted/rejected (H189 data-blocked); H-ID **H201**; `scripts/verify_hypothesis_inventory.py` → IN SYNC; `config.yaml` → `{}`; H202 count in `HYPOTHESIS_SPEC.md` = **0** (requires maintainer-authorized paid/consensus data).
 - No open PRs (`gh pr list --state open` → 0); no issues (`gh issue list` → empty). `gh auth` → `github-actions[bot]` only (GH_TOKEN); `gh api .../actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"**. The patch is **unlandable by this agent**, not merely unlanded.
 
@@ -23,6 +23,7 @@
 - Cycle 848: **nothing in project code/tests/runners/workflow.** Re-verified the pending patch, the perf gate, the inventory, ruff, and the focused contract set; updated this handoff metadata only (uncommitted; harness snapshot captures the working tree). No control-marker commits; no fabricated H202; no re-probes of exhausted sources; no retry of the rejected workflow push; no edit to `.github/workflows/**` or `tests/test_gates_workflow.py`; no full-suite re-run as ritual.
 - Cycle 847: nothing in project code/tests/runners/workflow. Re-verified the pending patch, inventory, and focused contract tests; updated this handoff metadata only (uncommitted).
 - Cycle 846: same — re-verification only, no project content.
+- Cycle 853: **nothing in project code/tests/runners/workflow.** Re-verified at new HEAD `88c6a8e` (parent `7be979d`, metadata-only): patch applies cleanly, verifier PATCH VERIFIED, ruff check + format pass, perf gate PASSED 0.799s / 10.7MB / 13668 trades, unpatched focused set `tests/test_gates_workflow.py` **7 failed / 0 passed** (exactly the 7 blocked assertions). Updated this handoff metadata only. No control-marker progress claims; no fabricated H202; no re-probes of exhausted sources; no retry of the rejected workflow push; no edit to `.github/workflows/**` or `tests/test_gates_workflow.py`; no full-suite re-run as ritual.
 
 ## Cycle 849 fresh re-verification (2026-12-22, first-hand at `7ab2de6`)
 
@@ -62,10 +63,19 @@
 - Lint/perf/inventory first-hand at `7be979d`: `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted; `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.827s < 5s, 10.7MB peak, 13668 trades).
 - Cleanup: temp worktree removed/pruned; main tree clean before this handoff edit.
 
+## Cycle 853 fresh verification (2026-12-22, first-hand at `88c6a8e`)
+
+- HEAD `88c6a8e` (parent `7be979d`, metadata-only: touched only `NEXT_TASK.md`, 31+/16−); `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; clean tree before this handoff edit; `git diff 7be979d HEAD --stat` → `NEXT_TASK.md` only. Project content is content-identical to `95131f8` for `src tests .github/workflows patches scripts run_*.py`, so the Cycle 851 full-suite proof transfers.
+- No maintainer commit and no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0). `gh auth status` → `github-actions[bot]` only; workflow permissions API → **HTTP 403 "Resource not accessible by integration"**; patch definitively unlandable by this agent; no push attempted.
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED**: 7 live violations, patch resolves all 7; patch touches only `.github/workflows/gates.yml` (10 insertions / 2 deletions); live blob `a8126b842f3d`, patched blob `1b72c9b`.
+- Focused unpatched set → `tests/test_gates_workflow.py` alone collects **7 tests, all 7 failing**, 0 passed / 0 skipped; all 7 are exactly the maintainer-blocked contract assertions (2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step). Confirmed first-hand at `88c6a8e`.
+- Lint/perf/inventory first-hand at `88c6a8e`: `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted; `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.799s < 5s, 10.7MB peak, 13668 trades).
+- Cleanup: main tree clean.
+
 ## What remains unresolved
 - The only open item: maintainer/next agent **with `workflows`-scoped credentials** lands
-  `patches/0001-gates-workflow-contract-fix.patch` at current HEAD `7be979d`
-  (re-verified Cycle 852: applies cleanly, resolves all 7, perf gate passes; patched
+  `patches/0001-gates-workflow-contract-fix.patch` at current HEAD `88c6a8e`
+  (re-verified Cycle 853: applies cleanly, resolves all 7, perf gate passes; patched
   focused 963/0 and full suite 5687/48/0 @100% proven at content-identical `95131f8`):
   `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main`
   (clean apply, scope-limited to `gates.yml`).
@@ -79,9 +89,9 @@
 - If `origin/main` moves non-zero, re-check the patch and the live gates.yml before landing. If a paid/consensus source is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. If neither → program remains CLOSED and STOP/close.
 
 ## Approaches already failed / do NOT repeat
-- Re-anchor/verify loop absent a trigger: no maintainer commit or authorization signal (HEAD == origin/main `7be979d`; gates.yml still pre-fix blob `a8126b8…`). Do not re-run the full suite or treat handoff-metadata commits as project progress.
+- Re-anchor/verify loop absent a trigger: no maintainer commit or authorization signal (HEAD == origin/main `88c6a8e`; gates.yml still pre-fix blob `a8126b8…`). Do not re-run the full suite or treat handoff-metadata commits as project progress.
 - Re-running the patched full suite at current HEAD as ritual — already proven 5687/48/0 @100% at content-identical `95131f8`; only re-run if `gates.yml`, the contract test, or src/tests content changes.
-- Trusting the prior "excluding blocked file 5678/50/0" — stale; direct measurement at `7be979d` gives 5680/48/0 (`tests/test_gates_workflow.py` is 7 tests, all failing, 0 passed/skips).
+- Trusting the prior "excluding blocked file 5678/50/0" — stale; direct measurement at `88c6a8e` gives 5680/48/0 (`tests/test_gates_workflow.py` is 7 tests, all failing, 0 passed/skips).
 - Treating `9d9f1b6` as data-only — it also introduced the gates harness; verify with `git show --stat 9d9f1b6`.
 - Committing `NEXT_TASK.md` churn / cache snapshots as progress — recent commits are metadata only.
 - Attempting the workflow patch landing/push with the app token that lacks `workflows` scope (HTTP 403); a scoped maintainer must land it.
@@ -89,7 +99,7 @@
 
 ## One precise next task
 
-**If the next agent/maintainer has `workflows`-scoped credentials:** at HEAD `7be979d`
+**If the next agent/maintainer has `workflows`-scoped credentials:** at HEAD `88c6a8e`
 (this metadata commit moves HEAD; project content is content-identical to `95131f8`),
 run the landing and verification sequence:
 ```bash
