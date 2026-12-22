@@ -340,3 +340,39 @@ Triggers to resume: (a) `origin/main` moves with the workflow patch landed (then
 - `git fetch origin main` → `0 0`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty. No maintainer commit, no PR/issue, no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC** (exit 0). Workflow permissions API → **HTTP 403** (token lacks `workflows` scope); logged in as `github-actions[bot]`. HEAD `4fb2ca3` is a NEXT_TASK.md metadata-only edit on `d29fb98`; project content unchanged for `src tests .github/workflows patches scripts run_*.py`.
 - Blocker re-confirmed environmental: `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (7 live violations resolved, touches only `gates.yml`); `tests/test_gates_workflow.py` → **7 failed / 0 passed** (exactly the 7 blocked contract assertions); `python -m ruff check ...` → All checks passed; `ruff format --check` → 407 files formatted; `python scripts/backtest_perf_regression_gate.py` → **PASSED** 0.744s / 10.7MB / 13668 trades (limit 5s).
 - **Decision: STOP/close.** No seventh re-verification cycle without a trigger (a)–(c). The only remaining work is the maintainer/next agent with `workflows`-scoped credentials landing `patches/0001-gates-workflow-contract-fix.patch` at `4fb2ca3`, or paid/consensus authorization for H202.
+
+## Cycle 874 clean-room quickstart verification (2026-12-22, first-hand at `920b702` == `origin/main`; tree clean before this handoff edit)
+
+- **Why this cycle:** the last real change was the Cycle 871 quickstart/docs fix (editable install, `-W error`, `scripts` lint), committed at `d29fb98` and present in the current snapshot. No prior agent ran that documented path from a clean clone, so this was a one-time reproducible verification of the fix, not a re-verification ritual.
+- **Method:** fresh `git clone` of `920b702` to `/tmp/quickstart-check`, fresh venv, then the exact documented quickstart: `pip install -r requirements.txt && pip install -e . --no-deps`.
+- **Verified first-hand:**
+  - Focused contract set (`test_generated_manifest_contract`, `test_verify_hypothesis_inventory`, `test_verify_gates_workflow_patch`, `test_public_api_contract`) → **88 passed / 0 failed** (1.67s).
+  - `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted.
+  - `python scripts/backtest_perf_regression_gate.py` → **PASSED** 0.755s / 10.7MB / 13668 trades (limit 5s).
+  - Applied `patches/0001-gates-workflow-contract-fix.patch` in the clean clone → `tests/test_gates_workflow.py` → **7 passed / 0 failed** (0.06s); `verify_gates_workflow_patch.py` → CONTRACT SATISFIED (patch not required once applied).
+  - Full coverage-gated suite with the patch applied → **5687 passed / 48 skipped / 0 failed in 749.37s**, coverage **100.00%** (1943 stmts, 0 missed; 768 branches, 0 missed). This is the canonical patched result first-hand at the actual snapshot revision `920b702` (previously the proof was at content-identical but ABSENT hashes).
+- **No project code/tests/runner/workflow change this cycle.** The Cycle 871 docs fix remains committed at `d29fb98`; this handoff metadata append is uncommitted (agent policy: commit only on explicit request). `git status` shows only `NEXT_TASK.md` modified after this append.
+- **Decision: STOP/close unless a trigger fires.** The only remaining work is the maintainer/next agent with `workflows`-scoped credentials landing `patches/0001-gates-workflow-contract-fix.patch` at `920b702`, or paid/consensus authorization for H202.
+
+## One precise next task (unchanged — trigger-gated, now with clean-room evidence)
+
+**Outcome: STOP/close.** Re-read this handoff; the blocker is still environmental (no `workflows` scope; no paid/consensus authorization). The clean-room run above proves the patch and the documented quickstart are correct and reproducible, so a maintainer landing is the only remaining engineering action.
+
+**Resumed only by a trigger:**
+- (a) `origin/main` moves with the workflow patch landed → then `python -m pytest -q -W error tests/test_gates_workflow.py` should be **7 passed** and the full suite **5687/48/0 @100%** (both now first-hand verified in a clean clone at `920b702`).
+- (b) a paid/consensus source is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+- (c) a genuinely distinct, repo-new, free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201.
+
+If the next agent/maintainer has `workflows`-scoped credentials and wants to land (trigger a), at snapshot revision `920b702` (HEAD == origin/main; tree clean) run:
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect CONTRACT SATISFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+# Full suite already confirmed in a clean clone with the patch: 5687 passed / 48 skipped / 0 failed, 100.00% coverage (749.37s).
+```
+Commit/push only after the focused contract test is 7/7; scope the commit to `.github/workflows/gates.yml` (the patch touches only that file). If `origin/main` has moved, re-check the patch and the live gates.yml before landing.
+
+Environment setup for the canonical counts: `pip install -r requirements.txt && pip install -e . --no-deps` (the editable install generates the in-tree manifest and makes `test_generated_manifest_contract.py` run; bare requirements leaves 3 skips).
+
+Triggers to resume: (a) `origin/main` moves with the workflow patch landed (then the 7 gate tests pass and the full suite is 5687/48/0 @100%); (b) a paid/consensus source is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per the register; (c) a genuinely distinct, repo-new, free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If neither (a) nor (b)/(c) occurs, the program remains CLOSED and the correct action is STOP/close with this handoff.
