@@ -266,6 +266,23 @@ def test_main_fails_on_patch_touching_out_of_scope_paths(tmp_path, capsys):
     assert "tests/test_gates_workflow.py" in out
 
 
+def test_main_fails_on_patch_not_touching_workflow(tmp_path, capsys):
+    module = _load_script()
+    patch = _unified_patch(
+        "old\n",
+        "new\n",
+        old_path="tests/test_gates_workflow.py",
+        new_path="tests/test_gates_workflow.py",
+    )
+    _write_repo(tmp_path, PRE_FIX_YAML, patch)
+
+    assert module.main(["--repo-root", str(tmp_path)]) == 1
+    out = capsys.readouterr().out
+    assert "scope violation" in out
+    assert "touches non-workflow path(s)" in out
+    assert "tests/test_gates_workflow.py" in out
+
+
 def test_main_reports_missing_inputs(tmp_path, capsys):
     module = _load_script()
     assert module.main(["--repo-root", str(tmp_path)]) == 2
