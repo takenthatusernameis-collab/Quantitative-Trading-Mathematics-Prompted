@@ -1,3 +1,30 @@
+## Cycle 904 re-anchor / STOP/close (2026-12-22; HEAD `fc0bb03` == `origin/main`; tree clean) — no trigger fired
+
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `fc0bb03` == `origin/main`; `git status --porcelain` empty. `fc0bb03` is a docs-only NEXT_TASK.md note. Project content for `src tests patches scripts run_*.py` is identical to `51f8391` (the Cycle 899 full-suite proof revision) — `git diff --stat 51f8391 HEAD -- src tests patches scripts run_*.py` empty; committed gates.yml blob still pre-fix `a8126b842f3def478b865511d7a9834808a86967`. No maintainer commit, no open PR/issue, no paid/consensus authorization (only `github-actions[bot]`); H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC**.
+- Fresh cheap verification at `fc0bb03`:
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (touches only `.github/workflows/gates.yml`, +10/−2).
+  - Unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed (0.06s)**, exactly the 7 maintainer-blocked contract assertions (2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step).
+  - Patched temp detached worktree + patch + real focused test → **7 passed / 0 failed (0.04s)**.
+  - `gh api repos/$GITHUB_REPOSITORY/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"** (token `ghs_*` / `github-actions[bot]` lacks `workflows`); `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes it from staging. The Cycle 879 scratch-branch push rejection stands — **do not retry**.
+- No trigger; no project content change. This is a handoff note, not project progress. No full-suite re-run as ritual: the patched **5692 passed / 50 skipped / 0 failed @100.00%** proof at content-identical `51f8391` (Cycle 899) transfers; unpatched in-tree baseline is the known 7 failed / 5687 passed, not a regression.
+- **Decision: STOP/close.** Do not retry the rejected push, re-run the 7-failure baseline as progress, fabricate H202, re-probe H189, edit `.github/workflows/**` in a commit, or make control-marker project commits.
+
+**Precise next task (trigger-gated):** unchanged —
+(a) with `workflows`-scoped credentials at `fc0bb03` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py  # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the patch and live gates.yml before landing. Full suite with the patch only if `gates.yml`/contract test/`src`/`tests` changed: expect **5692/50/0 @100%** (unpatched baseline **5687/48/7**).
+(b) with paid/consensus authorization: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (do not fabricate).
+(c) otherwise STOP/close; do not retry the rejected push, re-run the 7-failure baseline, fabricate H202, re-probe H189, edit `.github/workflows/**` in a commit, or make control-marker commits.
+
+**Resumed only by a trigger:** (a) patch landed on `origin/main`; (b) paid/consensus authorized; (c) a genuinely distinct free-data-feasible mechanism authorized. Otherwise the program remains CLOSED and STOP/close is correct.
+
+---
+
 ## Cycle 903 re-anchor / STOP/close (2026-12-22; HEAD `f9f0e72` == `origin/main`; tree clean) — no trigger fired
 
 - Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `f9f0e72` == `origin/main`; `git status --porcelain` empty. The two commits ahead of `efeabed` (`97d0b07`, `f9f0e72`) are docs-only; `git diff --stat efeabed HEAD -- src tests .github/workflows patches scripts run_*.py` → empty (no project-content change). No maintainer commit, no open PR/issue, no paid/consensus authorization (only `github-actions[bot]`). H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC**. Committed gates.yml blob still pre-fix `a8126b842f3def478b865511d7a9834808a86967`.
