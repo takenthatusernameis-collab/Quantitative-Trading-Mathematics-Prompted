@@ -1,4 +1,26 @@
-# NEXT_TASK.md — session handoff (Cycle 884, 2026-12-22; current status, read first)
+# NEXT_TASK.md — session handoff (Cycle 885, 2026-12-22; current status, read first)
+
+## Cycle 885 (2026-12-22, first-hand at HEAD `5905eb5`) — current status, read first
+
+- HEAD `5905eb5` == `origin/main` (`git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`); `5905eb5` is a metadata-only handoff commit on `5a17cd8` (NEXT_TASK.md +18 lines); `git diff 5a17cd8 HEAD --stat -- src tests .github/workflows patches scripts run_*.py` is empty, so all project content is identical to `5a17cd8` and to the prior content baseline. Tree clean before this handoff edit.
+- No trigger: no maintainer commit, no open PR/issue, no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC** (H201). Workflow permissions API → **HTTP 403** (token lacks `workflows` scope, logged in as `github-actions[bot]`); the Cycle 879 feature-branch push was rejected for the same reason and must not be retried.
+- Patch state (verified first-hand this session at `5905eb5`): `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (7 live violations resolved; touches only `.github/workflows/gates.yml`). Live unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (the 7 maintainer-blocked contract assertions: 2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step). Clean-room patched worktree at `5905eb5` → **7 passed / 0 failed in 0.05s**; `tests/test_verify_gates_workflow_patch.py` → **16 passed**.
+- Quick checks this session: `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted; `python scripts/backtest_perf_regression_gate.py` → **PASSED** 0.742s / 10.7MB / 13668 trades (limit 5s); focused set (inventory/gates-patch/runner-import/statistics/manifest) → **967 passed / 0 failed**.
+- Full suite: Cycle 884 measured **5680 passed / 48 skipped / 0 failed** excluding `tests/test_gates_workflow.py` (`--ignore=tests/test_gates_workflow.py`, 743.74s); with the patch the canonical result is 5687/48/0 @100%, proven at content-identical revisions. Project content here is content-identical to that revision for the relevant paths, so the result transfers; no full-suite re-run as ritual.
+- **Decision: STOP/close.** No re-verification cycle without a trigger (a)–(c). The only remaining work is the maintainer/next agent with `workflows`-scoped credentials landing the patch at `5905eb5`, or paid/consensus authorization for H202.
+
+**Precise next task (trigger-gated):**
+(a) with `workflows`-scoped credentials at `5905eb5` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+then run the full suite only if `gates.yml`, the contract test, or `src`/`tests` content changed (prior proof: 5687/48/0 @100%). Scope the commit to `.github/workflows/gates.yml` (the patch touches only that file). If `origin/main` has moved, re-check the patch and live gates.yml before landing.
+(b) with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. (c) otherwise STOP/close; do not re-run the 7-failure baseline as progress.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the patch landed → focused 7 passed and full 5687/48/0 @100%; (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
 
 ## Cycle 884 fresh confirmation (2026-12-22, first-hand at HEAD `fa4d891` == `origin/main`; tree clean before this handoff edit; STOP/close re-confirmed)
 
