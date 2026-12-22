@@ -1,4 +1,26 @@
-# NEXT_TASK.md — session handoff (Cycle 889, 2026-12-22; current status, read first)
+# NEXT_TASK.md — session handoff (Cycle 890, 2026-12-22; current status, read first)
+
+## Cycle 890 (2026-12-22, first-hand at HEAD `b2958f6` == `origin/main`; tree clean) — current status, read first
+- HEAD `b2958f6` == `origin/main`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; tree clean before this handoff edit. `b2958f6` is the Cycle 889 handoff commit (`docs: record cycle 889 STOP/close handoff (no trigger)`) on `b7b9db1`; it touches only `NEXT_TASK.md`, so all project content is identical to Cycle 889 (`git diff --stat b7b9db1..b2958f6` = `NEXT_TASK.md` only).
+- **No trigger fired:** no maintainer commit, no open PR/issue (`gh pr list --state open`, `gh issue list --state open` both empty), no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (recorded high-water mark 201 == README maximum H201, exit 0); committed gates.yml blob still `a8126b842f3def478b865511d7a9834808a86967` = **pre-fix**.
+- **Handoff precondition re-verified first-hand at `b2958f6` (cheap; no full-suite re-run):** `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0 live violations** (patch touches only `.github/workflows/gates.yml`, +10/−2); focused patched `python -m pytest -q -W error tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py` → **23 passed in 0.32s** (7 contract + 16 verifier); then reverted the patch and confirmed `git status --short` empty. The unpatched tree still yields the same 7 maintainer-blocked contract failures (unchanged baseline).
+- **Blocker unchanged and re-confirmed:** `gh api .../actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"** (`github-actions[bot]`, token lacks `workflows` scope); no push attempted (Cycle 879 rejection conclusive; do not retry a sixth time). No paid/consensus authorization.
+- **Decision: STOP/close.** Same environmental blocker as Cycles 854–889. The patch is verified end-to-end at the current HEAD and ready; the only remaining action is a maintainer/next agent with `workflows`-scoped credentials landing it at `b2958f6`, or paid/consensus authorization for H202. No full-suite re-run as ritual (the **5687 passed / 48 skipped / 0 failed in 477.14s, 100.00% coverage** proof with the patch at content-identical `177a504` transfers; `gates.yml`, the contract test, and `src`/`tests` content are unchanged).
+
+**Precise next task (trigger-gated):** unchanged from Cycle 887/888/889 — with `workflows`-scoped credentials at `b2958f6` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml` (the patch touches only that file). The full suite is **already verified with the patch: 5687 passed / 48 skipped / 0 failed in 477.14s, 100.00% coverage** (pytest 9.2.0, editable install) at content-identical `177a504`; re-run it only if `gates.yml`, the contract test, or `src`/`tests` content changed. If `origin/main` has moved, re-check the patch and live gates.yml before landing.
+
+**(b)** with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. **(c)** otherwise STOP/close; do not re-run the 7-failure baseline as progress.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the workflow patch landed → focused 7 passed and full 5687/48/0 @100% (proven at content-identical `177a504` this cycle's predecessor); (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism is authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
+
+---
 
 ## Cycle 889 (2026-12-22, first-hand at HEAD `b7b9db1` == `origin/main`; tree clean) — current status, read first
 - HEAD `b7b9db1` == `origin/main`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; tree clean before this handoff edit. `b7b9db1` is a metadata-only harness snapshot on `fd9377c` (NEXT_TASK.md header/block, +16/−1); project content for `src tests .github/workflows patches scripts run_*.py` is identical to `fd9377c`/Cycle 888.
