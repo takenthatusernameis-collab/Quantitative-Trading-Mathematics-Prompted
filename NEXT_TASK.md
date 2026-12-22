@@ -538,3 +538,21 @@ If neither (a) nor (b)/(c) occurs, the program remains CLOSED and the correct ac
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (7 live violations resolved; touches only `.github/workflows/gates.yml`). Live unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (the 7 maintainer-blocked contract assertions: 2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step).
 - `python -m ruff check src tests run_*.py scripts` → All checks passed; `ruff format --check` → 407 files formatted. `python scripts/backtest_perf_regression_gate.py` → **PASSED** 0.739s / 10.7MB / 13668 trades (limit 5s).
 - **Decision: STOP/close.** No re-verification cycle without a trigger (a)–(c). Blocker is environmental and unchanged; the only remaining work is the maintainer/next agent with `workflows`-scoped credentials landing `patches/0001-gates-workflow-contract-fix.patch` at `c54eb33`, or paid/consensus authorization for H202.
+
+## Cycle 884 confirmation (2026-12-22, first-hand at HEAD `5a17cd8` == `origin/main`; tree clean)
+
+- `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty before this handoff edit. No maintainer commit, no PR/issue, and no paid/consensus authorization; H-ID still **H201**; `verify_hypothesis_inventory.py` → **IN SYNC** (exit 0). Workflow permissions API → **HTTP 403** (token lacks `workflows` scope, logged in as `github-actions[bot]`); the Cycle 879 push rejection stands and must not be retried.
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (7 live violations resolved; touches only `.github/workflows/gates.yml`). Live unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (the 7 maintainer-blocked contract assertions: 2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step) — confirmed first-hand this session.
+- `python -m ruff check src tests run_*.py scripts` → **All checks passed**; `ruff format --check` → **407 files formatted**. `python scripts/backtest_perf_regression_gate.py` → **PASSED** 0.756s / 10.7MB / 13668 trades (limit 5s).
+- **Decision: STOP/close.** No re-verification cycle without a trigger (a)–(c). Blocker is environmental and unchanged. No project code/tests/runner/workflow change this session; only this handoff confirmation.
+
+**Precise next task (trigger-gated):** (a) with `workflows`-scoped credentials at `5a17cd8` (== `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py          # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+(b) with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. (c) otherwise STOP/close; do not re-run the 7-failure baseline as progress.
+
+If neither (a) nor (b)/(c) occurs, the program remains CLOSED and the correct action is STOP/close with this handoff.
