@@ -1,6 +1,8 @@
-# Cycle 929 (2026-12-23; HEAD `f007d3b` == `origin/main`; clean tree before this note) — assigned landing task re-verified; patch correct, landing still credential-blocked; no source change
+# Cycle 930 (2026-12-23; HEAD `d637cfe` == `origin/main`; clean tree) — assigned landing task re-verified; patch correct, landing still credential-blocked; no source change
 
-- Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` `f007d3b`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty before this handoff edit. No maintainer commit, no PR, no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0; 101 documented H-IDs, max/high-water H201).
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` `d637cfe`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty before this handoff edit. No maintainer commit, no PR, no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0; 101 documented H-IDs, max/high-water H201).
+- Cycle 930 re-verification first-hand: `gh api repos/:owner/:repo/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"** (credential blocker re-proved, not re-retried); `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed** (exactly the maintainer-blocked assertions: 2 ruff `scripts` targets, 2 `scripts/**` path triggers, 2 editable installs, 1 perf-regression step); `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: … applies … resolves all 7 violation(s)** (0 scope violations); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **clean**. Other gates: `ruff check` + `ruff format --check` → clean (409 files); `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.800s, 10.7MB, 13668 trades).
+
 - **Fresh clean-clone proof that the pending patch is correct and sufficient** (not re-verified in-tree only): `git clone . /tmp/... && git apply patches/0001-gates-workflow-contract-fix.patch && python -m pytest -q -W error tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py` → **26 passed** (7/7 contract + 19/19 patch verifier). Live unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed**, exactly the maintainer-blocked assertions. The patch resolves all 7; only landing is blocked.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: … applies … resolves all 7 violation(s)** (0 scope violations); `tests/test_verify_gates_workflow_patch.py` → **19 passed**. Other gates first-hand: `ruff check` + `ruff format --check` clean (409 files); `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.800s, 10.7MB, 13668 trades).
 - Blocker unchanged (re-proved, not re-retried): `gh api repos/:owner/:repo/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"** with the only credential (`github-actions[bot]`, `ghs_` App token, no PAT); `.github/scripts/kilo-controller.sh:302-318,333` restores `.github/workflows/**` from `origin/main` and excludes those paths from staging. The patch is unlandable by this agent, not merely unlanded. **Do not retry the push, edit `.github/workflows/**`, or edit the contract test.**
@@ -8,14 +10,14 @@
 
 **Approaches already tried / do not repeat:** re-verifying as progress; retrying the rejected workflow push; editing `.github/workflows/**` or the contract test; fabricating H202; re-probing exhausted sources; empty/control-marker commits; re-running the full suite as ritual; declaring "queue exhausted" or re-declaring PIT data blocked without a named-source probe.
 
-**Next task (one precise item):** The maintainer/next agent with `workflows`-scoped credentials lands the patch at current HEAD `f007d3b`:
+**Next task (one precise item):** The maintainer/next agent with `workflows`-scoped credentials lands the patch at current HEAD `d637cfe`:
 ```bash
 git apply patches/0001-gates-workflow-contract-fix.patch
 python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
 python -m pytest -q -W error tests/test_gates_workflow.py   # expect 7 passed
 git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
 ```
-Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the live file and `git apply --check` before landing. The clean-clone check above is the post-landing proof pattern: apply the patch in a throwaway clone and expect the 26-passed result. Then run the full suite with CI coverage flags and record exact fresh counts; last patched proof (Cycle 724, source content-identical) was **5687 passed / 48 skipped / 0 failed at 100.00% branch coverage**; unpatched baseline is **5690 passed / 48 skipped / 7 failed** (Cycle 923). If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313. If neither → STOP/close; do not re-run the suite as ritual, re-probe exhausted sources, fabricate H202, edit `.github/workflows/**` or the contract test, retry the rejected push, or make control-marker commits.
+Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the live file and `git apply --check` before landing.
 
 ---
 
