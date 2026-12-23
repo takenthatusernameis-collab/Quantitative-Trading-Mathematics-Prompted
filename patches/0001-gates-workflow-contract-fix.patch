@@ -35,10 +35,21 @@ throwaway working tree at HEAD a03733e and ran the full suite with the CI flags
 The unpatched baseline at the same HEAD is 5690 passed / 48 skipped / 7 failed
 (Cycle 936), and 5690 + 7 = 5697: the only delta is the 7 contract assertions.
 actionlint v1.7.7 exits 0 with no findings on both the live and patched gates.yml.
-The patched run used the local Python 3.14.4 env; CI uses 3.12, and the last 3.12
-patched proof was 5687/48/0 (Cycle 722, source-identical before +10 later tests).
-Landing the patch therefore cannot introduce a new suite/lint/format/perf failure;
-the only remaining step is a workflows-scoped credential.
+The patched 3.14.4 run is clean (5697/48/0). A fresh full patched run on the exact
+CI runtime, Python 3.12.16, with current source/tests (throwaway worktree at HEAD
+d795abf + this patch) gave 5696 passed / 48 skipped / 1 failed in 820.25s at
+100.00% branch coverage (2001 statements / 768 branches, 0 miss). The sole failure
+is the tracemalloc-timed perf test
+tests/test_performance_regression_gate.py::test_100_symbol_backtest_meets_performance_gate
+(6.197s >= 5.0s), which passes standalone under 3.12 (3.15s) and under the repo's
+untimed gate (0.465s / 10.6MB / 13668 trades); the full 3.12 run was 820s vs 552s
+for the 3.14 run, so this is full-suite load/thermal sensitivity, not the workflow
+patch (which only edits gates.yml). Treat 3.12 as not yet a clean post-landing
+proof; the 3.14 patched proof is clean. The patch cannot introduce a new
+suite/lint/format failure by construction, but the 5.0s tracemalloc-timed test is
+timing-sensitive and should be observed in GitHub Actions 3.12 before merging; do
+not weaken it without evidence. The only remaining step is a workflows-scoped
+credential.
 
 diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
 index a8126b8..1b72c9b 100644
