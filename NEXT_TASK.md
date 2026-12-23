@@ -1,3 +1,24 @@
+# Cycle 937 (2026-12-23; HEAD `076ce7a` == `origin/main`; clean tree before this note) — prior handoff executed and closed; no project change (handoff note only)
+
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` == `076ce7a0c270231e6322c684a9f85ad7938094fb`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` clean before this handoff edit. No maintainer commit, no open PR, no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (101 documented H-IDs; high-water H201 == README upper bound H201).
+- Prior assignment (land `patches/0001-gates-workflow-contract-fix.patch` with workflows-scoped credentials) is **not executable by this agent**: `gh api repos/:owner/:repo/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"**; the only credential is `github-actions[bot]` with the `ghs_` App installation token and no PAT (`gh auth status` confirms). The patch is **unlandable by this agent, not merely unlanded**. Do not retry the push, edit `.github/workflows/**`, or edit the contract test.
+- Fresh verification this session (cheap, non-ritual): `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: … applies … resolves all 7 violation(s)** (0 scope violations); `python -m pytest -q -W error tests/test_verify_gates_workflow_patch.py` → **19 passed**. The focused test materialises the patched workflow in a throwaway tree and runs the real contract test against it, i.e. the post-landing end state. No other content changed, so the Cycle 936 full-suite counts (5690 passed / 48 skipped / 7 failed, all 7 the maintainer-blocked workflow assertions) transfer; do not re-run the full suite as ritual.
+- Decision: **STOP/close.** No `src/qtr`, runner, gate, threshold, test, artifact, or research change this session; only this handoff note (uncommitted, per the no-unrequested-commits rule).
+
+**Approaches already tried / do not repeat:** re-verifying as progress; retrying the rejected workflow push; editing `.github/workflows/**` or the contract test; fabricating H202; re-probing exhausted sources; empty/control-marker commits; re-running the full suite as ritual on an unchanged tree; declaring "queue exhausted" or re-declaring PIT data blocked without a named-source probe.
+
+**Next task (one precise item):** The maintainer/next agent with `workflows`-scoped credentials lands the patch at current tip `076ce7a` (re-anchor with `git rev-parse HEAD`; if `origin/main` moved, re-check the live file and `git apply --check` first):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py   # expect 7 passed (was 7 failed)
+python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing  # record fresh counts; expect ~5690/48/0 at 100% branch coverage
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`. Then record exact fresh counts. If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. If neither → STOP/close; do not re-run the suite as ritual, re-probe exhausted sources, fabricate H202, edit `.github/workflows/**` or the contract test, retry the rejected push, or make control-marker commits.
+
+---
+
 # Cycle 936 (2026-12-23; HEAD `5d4f2b8` == `origin/main`; clean tree before this note) — fresh full suite at current HEAD; only the 7 blocked workflow assertions red; patch proven safe to land; token has zero repo write scopes; no project content change (handoff note only)
 
 - Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` == `5d4f2b8`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` clean before this handoff edit. No maintainer commit, no open PR (`gh pr list --state open` empty), no open issue, no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (101 documented H-IDs; high-water H201 == README upper bound H201).
