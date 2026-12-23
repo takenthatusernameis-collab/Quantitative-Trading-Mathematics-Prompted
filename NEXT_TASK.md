@@ -1,3 +1,25 @@
+## Cycle 913 (2026-12-23; HEAD `0f621b2` == `origin/main`; tree clean) — no trigger fired — STOP/close
+
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `0f621b2` == `origin/main`; `git status --porcelain` empty. No maintainer commit, no open PR/issue (`gh pr list --state open` / `gh issue list --state open` both empty), no paid/consensus authorization (only `github-actions[bot]`); H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0). Committed gates.yml blob still pre-fix.
+- Fresh first-hand verification at `0f621b2`:
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (touches only `.github/workflows/gates.yml`, +10/−2; resolves all 7 violation(s)).
+  - Live unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed**, exactly the 7 maintainer-blocked contract assertions (2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step).
+- Token lacks `workflows` scope (HTTP 403, established Cycle 879+); `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes it from staging; the Cycle 879 scratch-branch push rejection stands — **do not retry**.
+- **Decision: STOP/close.** Trigger (a) (workflows-scoped credentials) not present; trigger (b) (paid/consensus authorization) not present; trigger (c) (genuinely distinct free-data-feasible mechanism) not authorized. No project content changed this session — only this handoff edit (uncommitted per the no-unrequested-commits rule; no control-marker commit). Do not retry the rejected push, re-run the 7-failure baseline as progress, fabricate H202, re-probe H189, edit `.github/workflows/**` in a commit, or make control-marker commits.
+
+**Precise next task (trigger-gated):** unchanged — (a) with `workflows`-scoped credentials at HEAD `0f621b2` (verify HEAD == `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py  # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the patch and live gates.yml before landing. Full suite with the patch only if `gates.yml`, the contract test, or `src`/`tests` content changes: expect **5697/48/0 @100%** (unpatched baseline **5687/48/7**). (b) with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. (c) otherwise STOP/close; do not retry the rejected push, re-run the 7-failure baseline, fabricate H202, re-probe H189, edit `.github/workflows/**` in a commit, or make control-marker commits.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the patch landed → focused 7 passed and full 5697/48/0 @100%; (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
+
+---
+
 ## Cycle 912 (2026-12-23; HEAD `216f8cc` == `origin/main`; tree clean before this handoff edit) — no trigger fired — STOP/close
 
 - Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `216f8cc` == `origin/main`; `git status --porcelain` empty before this edit. `git show --stat 216f8cc` → docs-only `NEXT_TASK.md` (22 insertions) on top of `b15dc0f` → `2d793f4`. No maintainer commit, no open PR/issue (`gh pr list --state open` / `gh issue list --state open` both empty), no paid/consensus authorization (only `github-actions[bot]`); H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
