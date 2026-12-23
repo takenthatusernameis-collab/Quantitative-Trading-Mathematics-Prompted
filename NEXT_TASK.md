@@ -160,3 +160,32 @@ Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-ve
 **(b) With paid/consensus authorization:** bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`.
 
 **(c) Otherwise:** STOP/close — the free-data frontier is evidenced exhausted and the workflow patch is agent-unreachable; do not repeat the blocked re-verification as progress.
+
+---
+
+## Cycle 926 (2026-12-23; HEAD `ebffb5a` == `origin/main`; tree clean before this handoff edit) — blocked, no trigger fired; no project source change
+
+Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` == HEAD `ebffb5a`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty before this edit; `git log --format='%h %an %s' -3` → all `kilo-autonomous` (no maintainer commit); `gh pr list --state all` → 7 PRs, all MERGED, none open (latest #7 touches only `.github/workflows/gates.yml` and is the pre-fix baseline); `gh issue list --state open` → empty; `gh auth status` → `github-actions[bot]` with a `ghs_` GitHub App installation token; `gh api repos/:owner/:repo/actions/permissions/workflow` → **HTTP 403** "Resource not accessible by integration"; `gh api user` → **HTTP 403**; env has only `GH_TOKEN`/`GITHUB_TOKEN` (no PAT/secrets readable; `gh secret list` 403 per prior cycles); H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
+
+**Focused checks first-hand (no full-suite ritual):**
+- Unpatched live: `python -m pytest -q -W error tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py` → **7 failed / 19 passed**, exactly the 7 maintainer-blocked assertions (2 ruff targets missing `scripts`, 2 push/pull path filters missing `scripts/**`, 2 missing editable-install steps, 1 missing perf-regression step). No other failures.
+- Recent-artifact smoke: the 11 H191–H201 artifact test files plus the two contract files → **235 passed / 7 failed** in 16.71s; the 7 are exactly the workflow contract assertions. H191–H201 artifacts green.
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0001… applies to the live gates.yml and resolves all 7**; `git apply --check` clean; patch touches only `.github/workflows/gates.yml` (+10/−2); live blob `a8126b842f3def478b865511d7a9834808a86967` matches the patch's pre-image.
+- Patched temp worktree at HEAD + patch → `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed / 0 failed**; the verifier in that tree reports CONTRACT SATISFIED. This is the post-landing end state.
+- `python -m ruff check` / `ruff format --check` → clean (409 files); `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.778s, 10.7MB, 13668 trades).
+- Cycle 923 full suite (unpatched) at `1896bc5`: **5690 passed / 48 skipped / 7 failed in 776.89s, TOTAL coverage 100.00%**; the only 7 are the contract assertions. HEAD since then is docs-only (`6f1ce49` and `ebffb5a` both touch only NEXT_TASK.md), so the result transfers; not re-run as ritual.
+
+**Blocker re-proved (unchanged, not re-retried).** The token is a GitHub App installation token (`ghs_`, account `github-actions[bot]`) with no `workflows` scope: `gh api .../actions/permissions/workflow` → 403; `gh api user` → 403. `.github/scripts/kilo-controller.sh:302-318,333` restores `.github/workflows/**` from `origin/main` at checkpoint and excludes those paths from staging, so an in-tree commit would be reverted. Cycle 879 scratch-branch push rejection stands — **do not retry** (the dry-run transport acceptance is not evidence the server permits a workflow-path write). The patch is unlandable by this agent, not merely unlanded. PR #7's gates.yml is the pre-fix baseline (Cycle 898).
+
+**Decision: STOP/close.** No trigger: (a) `workflows`-scoped credentials absent; (b) paid/consensus authorization absent (H202 requires it per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319; free-data equity/fund program CLOSED); (c) no genuinely distinct free-data-feasible mechanism authorized (do not run another cross-section/discovery scan). No project source, test, runner, gate, threshold, artifact, or research change this session. The only edit is this handoff note (uncommitted, per the no-unrequested-commits rule); it is handoff metadata, not project progress.
+
+**Approaches already tried / do not repeat:** re-verify as progress, retrying the rejected workflow push, re-running the 7-failure baseline or full suite as ritual, fabricating H202, re-probing exhausted sources, editing `.github/workflows/**` in a commit, weakening the contract test, control-marker commits.
+
+**Next task (one precise item):** The maintainer/next agent with `workflows`-scoped credentials lands the patch at current HEAD `ebffb5a`:
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py   # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the live blob `a8126b842f3def478b865511d7a9834808a86967` and `git apply --check` before landing. Then run the full suite with CI coverage flags and expect **0 failed at 100.00% branch coverage**; authoritative patched counts are **5687 passed / 48 skipped / 0 failed** (Cycle 923, content-identical `177a504`) with an earlier **5695/50/0** (Cycle 922) — the small pass/skip delta is the editable-install/generated-manifest skip set, not a behavioral difference; record the exact counts from the fresh run. Unpatched is **5690/48/7**, the 7 only contract assertions. If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per the register. If neither → STOP/close; do not re-run the suite as ritual, re-probe exhausted sources, fabricate H202, edit `.github/workflows/**` or the contract test, retry the rejected push, or make control-marker commits.
