@@ -2487,13 +2487,12 @@ N-CEN reachable but flow not bounded; N-PORT holdings-only); `src/qtr` unchanged
 
 **Verdict: PROGRAM CLOSED.** The free-data equity/fund cross-section mechanism space is **evidenced near-exhausted**. No remaining free, point-in-time source yields a bounded, genuinely-distinct flow or characteristic signal that survives the standard 8 gates on a feasible universe. The passive equal-weight long book of the broad universe (OOS Sharpe +0.462, H199) dominates every tested mechanism.
 
-**Required for re-opening.** A **maintainer-authorized paid/consensus data source** is necessary to open a genuinely-distinct mechanism family. Candidate sources (not free-reachable from this host):
+**Required for re-opening.** A **maintainer-authorized paid/consensus data source** is necessary to open a genuinely-distinct mechanism family. The only remaining free candidate (N-CEN) was resolved as a false premise in Cycle 319; do not re-attempt it. Candidate paid sources (not free-reachable from this host):
 - Options chains (CBOE 403; paid vendors: ORATS, IvyDB, Quantcha).
 - Analyst revisions / earnings estimates (IBES, FactSet, Refinitiv — consensus not free).
 - Macro consensus / surprise data (Bloomberg ECOS, Blue Chip, Survey of Professional Forecasters — not free).
-- Heavier N-CEN multi-exhibit parser for Item C flow (free but non-trivial; must demonstrate ≥60% broad-universe coverage before H202 pre-registration per directive §6).
 
-**No H202 fabricated.** High-water mark remains **H201**. The `AGENTS.md` inventory marker and `HYPOTHESIS_SPEC.md` are updated to reflect closure. `src/qtr`, runners, gates, thresholds, frozen numbers, and all prior artifacts unchanged.
+**Cycle 319 correction (N-CEN):** the multi-exhibit parser is a **false premise** — do not re-attempt it. An N-CEN filing carries no additional data exhibit beyond `primary_doc.xml` and no shareholder sales/redemptions flow field in any exhibit (Cycle 319 scanned all `.xml` documents; `n_xml_documents = 1`, `flow_present = False` for both probed filers). The fund-flow family is therefore not free-sourceable from N-CEN; re-opening requires only a maintainer-authorized paid/consensus source. **No H202 fabricated.** High-water mark remains **H201**. The `AGENTS.md` inventory marker and `HYPOTHESIS_SPEC.md` are updated to reflect closure. `src/qtr`, runners, gates, thresholds, frozen numbers, and all prior artifacts unchanged.
 
 **Verification this session.**
 - `scripts/verify_hypothesis_inventory.py` → IN SYNC (H201 == H201).
