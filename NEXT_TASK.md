@@ -1,4 +1,25 @@
-## Cycle 915 (2026-12-23; HEAD `9dc20f1` == `origin/main`; tree clean) — no trigger fired — STOP/close
+## Cycle 916 (2026-12-23; HEAD `9dc20f1` == `origin/main`; tree clean) — no trigger fired — STOP/close
+
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `9dc20f1` == `origin/main`; `git status --porcelain` empty. Content diff vs Cycle 909 full-suite proof commit `3b55833` over `src tests .github/workflows patches scripts run_*.py AGENTS.md HYPOTHESIS_SPEC.md` → empty; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0). H-ID still **H201**; no open PR/issue (`gh pr list --state open` / `gh issue list --state open` both empty); no paid/consensus authorization (only `github-actions[bot]`).
+- Fresh first-hand verification at `9dc20f1`:
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (touches only `.github/workflows/gates.yml`, +10/−2; resolves all 7 live violation(s)).
+  - `python -m pytest -q tests/test_verify_gates_workflow_patch.py` → **19 passed / 0 failed** (patched live workflow passes the real contract test).
+  - Live unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed**, exactly the 7 maintainer-blocked contract assertions (2 ruff `scripts/**` targets, 2 path triggers, 2 editable installs, 1 perf-regression step) — known baseline, not re-run as progress.
+- Token still lacks `workflows` scope (HTTP 403 "Resource not accessible by integration", `github-actions[bot]`); `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes it from staging; Cycle 879 scratch-branch push rejection stands — **do not retry**.
+- **Decision: STOP/close.** Trigger (a) (workflows-scoped credentials) not present; trigger (b) (paid/consensus authorization) not present; trigger (c) (genuinely distinct free-data-feasible mechanism) not authorized. No project content changed this session — only this handoff edit (uncommitted per the no-unrequested-commits rule; no control-marker commit). Do not retry the rejected push, re-run the 7-failure baseline as progress, fabricate H202, re-probe H189, edit `.github/workflows/**` in a commit, or make control-marker commits.
+
+**Precise next task (trigger-gated):** unchanged — (a) with `workflows`-scoped credentials at HEAD `9dc20f1` (verify HEAD == `origin/main`, tree clean):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py  # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the patch and live gates.yml before landing. Full suite with the patch only if `gates.yml`, the contract test, or `src`/`tests` content changes: expect **5695/50/0 in a clean worktree** (or **5697/48/0 in-tree with editable install + manifest**; unpatched baseline **5687/48/7**). (b) with paid/consensus authorization, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. (c) otherwise STOP/close; do not retry the rejected push, re-run the 7-failure baseline, fabricate H202, re-probe H189, edit `.github/workflows/**` in a commit, or make control-marker commits.
+
+**Resumed only by a trigger:** (a) `origin/main` moves with the patch landed → focused 7 passed and full patched 5695/50/0 (clean worktree) @100%; (b) paid/consensus authorized → H202; (c) a genuinely distinct free-data-feasible mechanism authorized → open per the register, not a re-test of H187–H201. If none, the program remains CLOSED and STOP/close is correct.
+
+---
 
 - Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD `9dc20f1` == `origin/main` == `origin/main`; `git status --porcelain` empty. HEAD advanced one docs-only commit (`2efa5b3` → `9dc20f1`, NEXT_TASK.md note) over the Cycle 914 anchor; `git diff --stat 3b55833 HEAD -- src tests .github/workflows patches scripts run_*.py AGENTS.md HYPOTHESIS_SPEC.md` → empty, so the Cycle 909 full-suite proof transfers unchanged. No maintainer commit, no open PR/issue (`gh pr list --state open` / `gh issue list --state open` both empty), no paid/consensus authorization (only `github-actions[bot]`); H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
 - Fresh first-hand verification at `9dc20f1`:
