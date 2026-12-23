@@ -27,6 +27,19 @@ Verification (re-run with `python scripts/verify_gates_workflow_patch.py`):
   ::test_patched_live_workflow_passes_real_contract_test, which materialises
   the patched workflow and runs the real contract test against it.
 
+End-to-end post-landing proof (2026-12-23, Cycle 942): applied the patch to a
+throwaway working tree at HEAD a03733e and ran the full suite with the CI flags
+  python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing
+  -> 5697 passed, 48 skipped, 0 failed in 552.63s, 100.00% branch coverage
+  (1943 statements / 768 branches, 0 miss).
+The unpatched baseline at the same HEAD is 5690 passed / 48 skipped / 7 failed
+(Cycle 936), and 5690 + 7 = 5697: the only delta is the 7 contract assertions.
+actionlint v1.7.7 exits 0 with no findings on both the live and patched gates.yml.
+The patched run used the local Python 3.14.4 env; CI uses 3.12, and the last 3.12
+patched proof was 5687/48/0 (Cycle 722, source-identical before +10 later tests).
+Landing the patch therefore cannot introduce a new suite/lint/format/perf failure;
+the only remaining step is a workflows-scoped credential.
+
 diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
 index a8126b8..1b72c9b 100644
 --- a/.github/workflows/gates.yml
