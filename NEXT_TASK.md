@@ -1,4 +1,26 @@
-## Cycle 927 (2026-12-23; HEAD `81b18cd` == `origin/main`; tree clean before this handoff edit) — blocked, no trigger fired; no project source change
+### Cycle 928 (2026-12-23; HEAD `f007d3b` == `origin/main`; tree clean) — blocker re-confirmed; no project source change
+
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` `f007d3b`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty. Commits since Cycle 923 are docs-only `NEXT_TASK.md` edits (`git show --stat` confirms each touches only `NEXT_TASK.md`). No maintainer commit, no PR, no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0; 101 documented H-IDs, max/high-water H201).
+- Blocker re-proved (not re-retried): `gh api repos/:owner/:repo/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"** with the only credential (`github-actions[bot]`, `ghs_` App token, no PAT). `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main and excludes those paths from staging. The patch is unlandable by this agent, not merely unlanded. **Do not retry the push.**
+- Patch/live state: `git apply --check patches/0001-gates-workflow-contract-fix.patch` clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0001… applies and resolves all 7 violation(s)**. Live unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed**, exactly the maintainer-blocked assertions (ruff `scripts` targets x2, editable install in both jobs x2, perf-regression step, `scripts/**` path triggers x2). No other failures in that focused file.
+- Other gates first-hand: `ruff check` + `ruff format --check` → clean (409 files); `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.775s, 10.7MB, 13668 trades).
+- Hygiene finding (not a blocker): commits `6f1ce49`, `ebffb5a`, `60ec818`, `81b18cd`, `f007d3b` have **empty commit subjects** (docs-only `NEXT_TASK.md` edits). Use real subjects for future handoffs; do not rewrite already-pushed history.
+- Decision: **STOP/close.** No trigger fired. No project source, runner, gate, threshold, test, or research change this session; only this handoff note.
+
+**Approaches already tried / do not repeat:** re-verifying as progress; retrying the rejected workflow push; editing `.github/workflows/**` or the contract test; fabricating H202; re-probing exhausted sources; empty/control-marker commits; re-running the full suite as ritual; declaring "queue exhausted" or re-declaring PIT data blocked without a named-source probe.
+
+**Next task (one precise item):** The maintainer/next agent with `workflows`-scoped credentials lands the patch at current HEAD `f007d3b`:
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py   # expect 7 passed
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`; if `origin/main` moved, re-check the live file and `git apply --check` before landing. Then run the full suite with CI coverage flags and record exact fresh counts; last patched proof (Cycle 724, source content-identical) was **5687 passed / 48 skipped / 0 failed at 100.00% branch coverage**; unpatched baseline is **5680/48/7** (Cycle 923). If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. If neither → STOP/close; do not re-run the suite as ritual, re-probe exhausted sources, fabricate H202, edit `.github/workflows/**` or the contract test, retry the rejected push, or make control-marker commits.
+
+---
+
+# Cycle 927 (2026-12-23; HEAD `81b18cd` == `origin/main`; tree clean before this handoff edit) — blocked, no trigger fired; no project source change
 
 Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` `81b18cd`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty. All commits since Cycle 923 (`9d63d8b`, `6f1ce49`, `ebffb5a`, `60ec818`, `81b18cd`) are **docs-only `NEXT_TASK.md` edits**; no `src/qtr`, runner, gate, threshold, or artifact content changed, so the Cycle 923 full-suite counts transfer. Live gates.yml blob `a8126b842f3def478b865511d7a9834808a86967` is still the pre-fix baseline; patch stat `.github/workflows/gates.yml | 12 ++++++++++--`, 1 file, +10/−2. H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
 
