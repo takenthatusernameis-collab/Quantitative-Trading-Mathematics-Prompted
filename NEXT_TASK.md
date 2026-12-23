@@ -1,3 +1,21 @@
+## Cycle 924 (2026-12-23; HEAD `9d63d8b`, one docs-only handoff commit ahead of `origin/main` `1896bc5`; tree clean before handoff edit) — blocked, no trigger fired
+
+Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` `1896bc5`; `git rev-list --left-right --count origin/main...HEAD` → `0 1` (HEAD is one docs-only handoff commit); `git status --porcelain` empty before this handoff edit; `git diff --stat 1896bc5 9d63d8b` → NEXT_TASK.md only. gates.yml blob `a8126b842f3def478b865511d7a9834808a86967` = **pre-fix**, unchanged since Cycle 898. No maintainer commit, no open PR/issue (`gh pr list --state open` / `gh issue list --state open` both empty); workflows API → **HTTP 403** for GH_TOKEN; no paid/consensus provider keys (only GITHUB_ARTIFACTS*); H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
+
+**Cheap verification re-run first-hand (no full-suite ritual):**
+- `python -m pytest -q -W error tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py` → **7 failed / 19 passed**, exactly the 7 maintainer-blocked assertions (2 ruff `scripts/**`, 2 path triggers, 2 editable installs, 1 perf-regression step).
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0001… applies to the live gates.yml and resolves all 7**; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; patch touches only `.github/workflows/gates.yml` (+10/−2).
+- `python -m ruff check` / `ruff format --check` → clean (409 files); `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.775s, 10.7MB, 13668 trades).
+- Cycle 923 full suite (not re-run as ritual): **5690 passed / 48 skipped / 7 failed** in 776.89s, TOTAL coverage **100.00%**; the 7 failures are exactly the maintainer-blocked assertions. Patched proof at content-identical `177a504` (Cycle 922): 5687 passed / 48 skipped / 0 failed / 100.00%.
+
+**Blocker re-proved (unchanged, not re-retried).** `gh api .../actions/permissions/workflow` → **HTTP 403** ("Resource not accessible by integration"; token is a GitHub App installation token with no `workflows` scope). `.github/scripts/kilo-controller.sh:302-318,333` restores `.github/workflows/**` from `origin/main` at checkpoint and excludes those paths from staging, so even an in-tree commit would be reverted. Cycle 879 scratch-branch push rejection stands — **do not retry**. The patch is unlandable by this agent, not merely unlanded. PR #7's gates.yml is the pre-fix baseline (Cycle 898).
+
+**Decision: STOP/close.** No trigger fired: (a) `workflows`-scoped credentials absent, (b) paid/consensus authorization absent (H202 would require it per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313; free-data equity/fund program CLOSED), (c) no genuinely distinct free-data-feasible mechanism authorized (do not run another cross-section/discovery scan). No project source changed this session; only this handoff note. Documentation-only, not project progress.
+
+**Approaches already tried / do not repeat:** re-verify as progress, retrying the rejected workflow push, re-running the 7-failure baseline or full suite as ritual, fabricating H202, re-probing exhausted sources, editing `.github/workflows/**` in a commit, control-marker commits.
+
+---
+
 ## Cycle 923 (2026-12-23; HEAD `1896bc5` == `origin/main`; tree clean before handoff) — blocked, no trigger fired
 
 Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty; HEAD `1896bc5` (docs-only NEXT_TASK.md truncation commit) == `origin/main`. No maintainer commit, no open PR/issue (`gh pr list --state open` / `gh issue list --state open` both empty), no paid/consensus authorization (token is `github-actions[bot]`); H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
@@ -102,7 +120,7 @@ This satisfies all 7 contract assertions (7/0).
 
 ### Precise next task (trigger-gated)
 
-**(a) With `workflows`-scoped credentials** at current HEAD (`6ce3042` == `origin/main`, tree clean):
+**(a) With `workflows`-scoped credentials** at current HEAD (`9d63d8b`; `origin/main` `1896bc5`; project-path content identical, tree clean):
 ```bash
 git apply patches/0001-gates-workflow-contract-fix.patch
 python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
