@@ -1,3 +1,25 @@
+# Cycle 939 (2026-12-23; HEAD `0cbc7c9` == `origin/main`; tree clean) — assigned workflow-patch landing deterministically credential-blocked; first-hand push refusal confirmed; no project change (handoff note only)
+
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` == `0cbc7c9e7362cdb8381ff89bf0f00745c27ce6fe`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` clean. No maintainer commit, no open PR (`gh pr list --state open` empty), no open issue (`gh issue list --state open` empty), no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0; 101 documented H-IDs, max/high-water H201).
+- **First-hand push refusal (new evidence beyond the Cycle 938 API probe):** `git apply patches/0001-gates-workflow-contract-fix.patch` → clean; `git add .github/workflows/gates.yml && git commit -m "fix(ci): satisfy gates workflow contract"` → commit `136aa4a` created locally; `git push origin main` → **rejected: `refusing to allow a GitHub App to create or update workflow .github/workflows/gates.yml without \`workflows\` permission`**. Local commit then reset (`git reset --hard origin/main`) to restore a clean tree; the patch remains in `patches/0001-gates-workflow-contract-fix.patch`. This is a reproducible permission error, not transient — **do not retry the push.**
+- Patch correctness verified (cheap, non-ritual): `git apply --check` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: resolves all 7 violation(s), 0 scope violations**; `python -m pytest -q -W error tests/test_verify_gates_workflow_patch.py` → **19 passed**; live `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed** (the maintainer-blocked assertions). Other gates: `ruff check` + `ruff format --check` clean; `python scripts/backtest_perf_regression_gate.py` → **PASSED**. `python -m pytest -q -W error tests/test_gates_workflow.py` baseline transfers (7 failed, all workflow-contract assertions); do not re-run the full suite as ritual.
+- `.github/scripts/kilo-controller.sh:302-318,333` restores `.github/workflows/**` from `origin/main` and excludes those paths from staging at every checkpoint, so an in-tree commit cannot persist. **Do not retry the push, edit `.github/workflows/**`, or edit `tests/test_gates_workflow.py`.**
+- Decision: **STOP/close.** No `src/qtr`, runner, gate, threshold, test, artifact, or research change this session; only this handoff note.
+
+**Approaches already tried / do not repeat:** re-verifying as progress; retrying the rejected workflow push (now confirmed refused at git level by `workflows` permission); editing `.github/workflows/**` or the contract test; fabricating H202; re-probing exhausted sources; empty/control-marker commits; re-running the full suite as ritual on an unchanged tree; declaring "queue exhausted" or re-declaring PIT data blocked without a named-source probe.
+
+**Next task (one precise item):** The maintainer/next agent with `workflows`-scoped credentials lands the patch at current tip `0cbc7c9` (re-anchor with `git rev-parse HEAD`; if `origin/main` moved, re-check the live file and `git apply --check` first):
+```bash
+git apply patches/0001-gates-workflow-contract-fix.patch
+python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
+python -m pytest -q -W error tests/test_gates_workflow.py   # expect 7 passed (was 7 failed)
+python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing  # record fresh counts; expect ~5690/48/0 at 100% branch coverage
+git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main
+```
+Scope the commit to `.github/workflows/gates.yml`; use a real subject (the controller's empty-message checkpoint is not progress). Then record exact fresh counts. If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313. If neither → STOP/close; do not re-run the suite as ritual, re-probe exhausted sources, fabricate H202, edit `.github/workflows/**` or the contract test, retry the rejected push, or make control-marker commits.
+
+---
+
 # Cycle 938 (2026-12-23; post-937 re-anchor; HEAD `c42893c` == `origin/main`; tree clean before this note) — assigned workflow-patch landing still deterministically credential-blocked; no project change (handoff note only)
 
 - Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` == `c42893c21b9c0f26fbe4ab145bf51645440bf47f`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` clean before this note. No maintainer commit, no open PR (`gh pr list --state open` empty), no open issue (`gh issue list --state open` empty), no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (101 documented H-IDs; high-water H201 == README upper bound H201; H202 absent from `HYPOTHESIS_SPEC.md`).
