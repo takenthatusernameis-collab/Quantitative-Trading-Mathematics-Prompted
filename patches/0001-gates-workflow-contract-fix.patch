@@ -6,7 +6,16 @@ is rejected, and .github/scripts/kilo-controller.sh restores .github/workflows f
 origin/main after every session (and excludes those paths from staging). Committing
 this change in-tree therefore does not persist; origin/main keeps the failing gates.yml.
 
-Apply (maintainer, with workflow scope):
+Landing constraint (observed 2026-12-23): do NOT land this by committing/pushing
+through the agent checkpoint. The checkpoint restores .github/workflows to the
+latest origin/main and excludes those paths from staging, so the change is reverted
+before it persists. Direct evidence: commit 0f5297a patched gates.yml (blob
+1b72c9b) and was pushed, then commit ec4ff6d reverted it to the unpatched blob
+a8126b8 8 seconds later; both are ancestors of origin/main == 63a84ab. Land via
+the GitHub web UI or an external process/credential with `workflows` scope that
+bypasses the agent checkpoint, or change the controller policy; then verify.
+
+Apply (maintainer, with workflow scope, outside the agent checkpoint):
   git apply patches/0001-gates-workflow-contract-fix.patch
   git commit -am "fix(ci): satisfy gates workflow contract"
   git push origin main
