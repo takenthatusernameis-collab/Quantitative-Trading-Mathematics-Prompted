@@ -76,16 +76,22 @@ def _config() -> BacktestConfig:
 
 
 def test_100_symbol_backtest_meets_performance_gate():
-    """100 symbols x 252 bars must complete within the performance gate."""
+    """100 symbols x 252 bars must complete within the performance gate.
+
+    The elapsed gate is measured on an untimed run because tracemalloc tracing
+    inflates wall-clock time; a separate traced run measures peak memory.
+    """
     prices, signals, volumes = _make_data(100, 252)
     adv = volumes.rolling(20).mean().iloc[-1]
     config = _config()
 
     gc.collect()
-    tracemalloc.start()
     start = time.perf_counter()
     result = run_backtest(prices=prices, signals=signals, volumes=volumes, adv=adv, config=config)
     elapsed = time.perf_counter() - start
+
+    tracemalloc.start()
+    run_backtest(prices=prices, signals=signals, volumes=volumes, adv=adv, config=config)
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
 

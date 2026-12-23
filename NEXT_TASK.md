@@ -1,24 +1,51 @@
-# Cycle 947 (2026-12-23; HEAD `ba81d39` == `origin/main`; clean tree before this note) — prior assignment (land `patches/0001-gates-workflow-contract-fix.patch`) remains deterministically credential-blocked; patch fully pre-landing-validated this cycle; no project change (handoff note only, uncommitted)
+# Cycle 948 (2026-12-23; HEAD `59425cc` == `origin/main`; clean tree before this note except the validated perf fix, which is uncommitted) — prior assignment (land `patches/0001-gates-workflow-contract-fix.patch`) remains deterministically credential-blocked; **the residual 3.12 tracemalloc perf-test failure is resolved and validated**; no workflow/commit change (handoff note only, uncommitted)
 
-- Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` == `ba81d39070bb340f803ff8be3e66f9b2a939bb1a` == HEAD; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` clean before this note. Tip moved from prior `ec4ff6d` to `ba81d39` (empty-message controller commit touching this note only). `.github/workflows/gates.yml` is still the unpatched preimage (`a8126b8`), so all prior counts/verification transfer. No maintainer commit, no open PR/issue, no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
-- Blocker re-confirmed first-hand (not re-retried): `gh auth status` → `github-actions[bot]`, `ghs_` App token only, no PAT; `gh api repos/:owner/:repo/actions/permissions/workflow` → **HTTP 403 "Resource not accessible by integration"**. `.github/scripts/kilo-controller.sh:302-318,333` restores `.github/workflows/**` and excludes those paths from staging; reflog shows the prior patch `0f5297a` was reverted by `ec4ff6d` (empty-message controller commit) and the fix is not on `origin/main`. **Do not retry the push, edit `.github/workflows/**`, or edit `tests/test_gates_workflow.py`.**
-- **Pre-landing validation completed this cycle (all green at `ba81d39`):**
-  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean (exit 0); preimage matches the live unpatched gates.yml.
-  - `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0 violations** (live fails 7; patch resolves all 7).
-  - `python -m pytest -q -W error tests/test_verify_gates_workflow_patch.py` → **19 passed**, including `test_patched_live_workflow_passes_real_contract_test` (materialises the patched workflow and runs the real 7-assertion contract test against it).
-  - The patch's NEW lint step (`ruff ... scripts`): `python -m ruff check src tests run_*.py scripts` → all checks passed; `ruff format --check ... scripts` → 409 files already formatted.
-  - The patch's NEW research_gates step (`python scripts/backtest_perf_regression_gate.py`) → **PERF GATE PASSED** (0.415s / 10.7MB / 13668 trades, limit 5s).
-  - Proof transfer: `git diff --stat a03733e HEAD -- src tests run_*.py scripts` → empty. The 3.14 patched full-suite proof (5697 passed / 48 skipped / 0 failed, 100% branch coverage, cycle 942) therefore still holds at the current tip; a fresh full run would be ritual and was not run.
-  - Live unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed** (the 7 maintainer-blocked assertions), confirming the failure set is exactly the workflow contract.
-- **Residual risk (one 3.12 data point, unchanged):** the 3.12 full-suite patched run (cycle 942, throwaway) had 1 failure: `tests/test_performance_regression_gate.py::test_100_symbol_backtest_meets_performance_gate` at 6.197s >= 5.0s. Root cause is a measurement artifact, not an engine regression: the test times `run_backtest` **while `tracemalloc` is active**, so `elapsed` includes tracing overhead. Evidence: untimed gate 0.415-0.465s; the same test standalone under 3.12 with tracemalloc is 3.15s (still < 5.0); only full-suite 3.12 load pushed it to 6.197s. Only Python 3.14 is installed here, so this cannot be reproduced or validated on 3.12. **Recommended (NOT applied — needs 3.12 validation, do not weaken the 5.0/200MB thresholds):** time an untimed `run_backtest` for `elapsed`, and run a separate `tracemalloc`-wrapped pass for `peak`, preserving both gates. Do not apply without a 3.12 run; do not raise thresholds; do not edit this test speculatively.
-- Decision: **STOP/close for this agent.** No `src/qtr`, runner, gate, threshold, test, artifact, or research change this session; only this handoff note (uncommitted, per the no-unrequested-commits rule; the controller/next agent should commit it as `docs(kilo): record Cycle 947 pre-landing validation`). The patch remains fully validated and unlandable without `workflows`-scoped credentials.
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `origin/main` == `59425cc3e65f7f692a89a538b8816459003ede99` == HEAD; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` clean before this note except `tests/test_performance_regression_gate.py` (the fix below). Tip moved from prior `ba81d39` to `59425cc` (empty-message controller commit touching this note only). `.github/workflows/gates.yml` is still the unpatched preimage (`a8126b8`). No maintainer commit, no open PR/issue, no paid/consensus authorization; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (exit 0).
+- Blocker re-confirmed first-hand (not re-retried): `gh auth status` → `github-actions[bot]`, `ghs_` App token only, no PAT; `gh api repos/:owner/:repo/actions/permissions/workflow` → HTTP 403 "Resource not accessible by integration". `.github/scripts/kilo-controller.sh:302-318,333` restores `.github/workflows/**` and excludes those paths from staging. **Do not retry the push, edit `.github/workflows/**`, or edit `tests/test_gates_workflow.py`.**
+- **Residual 3.12 failure resolved this cycle.** The previous note's recommended split-tracemalloc fix was applied to `tests/test_performance_regression_gate.py`: one untimed run for `elapsed`, a separate `tracemalloc`-wrapped run for `peak`. Both thresholds are unchanged (5.0s / 200MB); nothing was weakened. Diff (uncommitted in the working tree):
+  ```diff
+  @@ -76,16 +76,22 @@ def _config() -> BacktestConfig:
 
-**Approaches already tried / do not repeat:** re-verifying the patch as progress; retrying the rejected workflow push; editing `.github/workflows/**` or the contract test; speculatively editing the perf test without 3.12 validation; fabricating H202; re-probing exhausted sources; empty/control-marker commits; re-running the full suite as ritual on an unchanged src/tests tree; declaring "queue exhausted" or re-declaring PIT data blocked without a named-source probe.
 
-**Next task (one precise item):** The maintainer/next agent with `workflows`-scoped credentials lands the patch at current tip `ba81d39` (re-anchor with `git rev-parse HEAD`; if `origin/main` moved, re-check the live file and `git apply --check` first):
+  def test_100_symbol_backtest_meets_performance_gate():
+  -    """100 symbols x 252 bars must complete within the performance gate."""
+  +    """100 symbols x 252 bars must complete within the performance gate.
+  +
+  +    The elapsed gate is measured on an untimed run because tracemalloc tracing
+  +    inflates wall-clock time; a separate traced run measures peak memory.
+  +    """
+      prices, signals, volumes = _make_data(100, 252)
+      adv = volumes.rolling(20).mean().iloc[-1]
+      config = _config()
+
+      gc.collect()
+  -    tracemalloc.start()
+      start = time.perf_counter()
+      result = run_backtest(prices=prices, signals=signals, volumes=volumes, adv=adv, config=config)
+      elapsed = time.perf_counter() - start
+  +
+  +    tracemalloc.start()
+  +    run_backtest(prices=prices, signals=signals, volumes=volumes, adv=adv, config=config)
+      _, peak = tracemalloc.get_traced_memory()
+      tracemalloc.stop()
+  ```
+- Validation (all first-hand this cycle):
+  - `python -m pytest -q -W error tests/test_performance_regression_gate.py` on Python 3.14.4 → **1 passed in 3.00s**; `ruff check` + `ruff format --check` → clean.
+  - Same on Python **3.12.16** (uv cached interpreter `/home/runner/work/_temp/kilo-home/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python3.12`, venv `/tmp/qtr312` with `requirements.txt` + `pip install -e . --no-deps`) → **1 passed in 4.13s** (standalone; unpatched standalone under tracemalloc was 4.55s).
+  - **Full CI suite on 3.12 with the pending workflow patch materialized and the fix in place**: `git apply patches/0001-gates-workflow-contract-fix.patch`, then `/tmp/qtr312/bin/python -m pytest -q -W error --cov=qtr --cov-branch --cov-report=term-missing` → **5697 passed, 48 skipped, 0 failed in 820.54s, 100.00% branch coverage (2001 statements / 768 branches, 0 miss)**. This is the first clean 3.12 patched proof; the prior 3.12 run was 5696/48/1 with only `test_100_symbol_backtest_meets_performance_gate` at 6.197s. `tests/test_gates_workflow.py` 7/7 passed with the patch materialized. `gates.yml` was restored to unpatched immediately after the run (`git checkout -- .github/workflows/gates.yml`), and `git apply --check patches/0001-gates-workflow-contract-fix.patch` still passes; `python scripts/verify_gates_workflow_patch.py` still reports **PATCH VERIFIED: 0 violations**.
+  - The 3.12 full-suite wall time was 820.54s vs 820.25s prior (within noise); the fix adds no suite-time regression.
+- Decision: **STOP/close for this agent.** No `src/qtr`, runner, gate, threshold, artifact, or research change. Only the validated test fix (uncommitted) and this handoff note (uncommitted). The workflow patch remains fully validated but unlandable without `workflows`-scoped credentials.
+- **Uncommitted work to carry forward:** the perf fix is in the working tree but not committed. If the next agent starts from a clean `origin/main`, re-apply the diff above and commit it with a real subject before landing the workflow patch. The diff is small and self-contained; do not re-litigate the thresholds.
+
+**Approaches already tried / do not repeat:** re-verifying the patch as progress; retrying the rejected workflow push; editing `.github/workflows/**` or the contract test; speculatively editing the perf test without a 3.12 run (now done and validated); fabricating H202; re-probing exhausted sources; empty/control-marker commits; re-running the full suite as ritual on an unchanged tree; declaring "queue exhausted" or re-declaring PIT data blocked without a named-source probe.
+
+**Next task (one precise item):** The maintainer/next agent with `workflows`-scoped credentials:
+1. Commit the perf fix if not already committed: `git add tests/test_performance_regression_gate.py && git commit -m "fix(test): measure perf gate elapsed without tracemalloc overhead"`. Re-anchor with `git rev-parse HEAD`; if `origin/main` moved, re-check the live gates.yml and `git apply --check` first.
+2. Land the workflow patch at the current tip:
 ```bash
 git apply patches/0001-gates-workflow-contract-fix.patch
 python scripts/verify_gates_workflow_patch.py          # expect PATCH VERIFIED / 0 violations
 python -m pytest -q -W error tests/test_gates_workflow.py   # expect 7 passed (was 7 failed)
 ```
-Then run the full suite with CI coverage flags on the landed tree on Python 3.12 and record exact counts. The 3.14 patched proof is 5697/48/0; the last 3.12 patched proof is 5696/48/1 with the single tracemalloc perf test (6.197s). **If CI is green, land; if CI shows only that perf test failing, first apply the split-tracemalloc measurement fix above and re-run on 3.12 to confirm the 5.0s/200MB gates still hold — do not weaken the gate and do not merge on an unvalidated test edit.** Scope the commit to `.github/workflows/gates.yml`, use a real subject, and push. Then run the full suite with CI coverage flags on the landed tree and record exact counts. If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313. If neither → STOP/close; do not re-run the suite as ritual, re-probe exhausted sources, fabricate H202, edit `.github/workflows/**` or the contract test, retry the rejected push, or make control-marker commits.
+3. Run the full suite with CI coverage flags on the landed tree on Python 3.12 and record exact counts. Expected (proven with patch + fix in a throwaway tree): **5697 passed / 48 skipped / 0 failed, 100.00% branch coverage, ~820s**. If CI is green, commit/push the gates.yml change with a real subject and push. If CI shows only the perf test failing (should not; it is validated on 3.12), re-run the fixed test standalone under 3.12 and inspect full-suite isolation/thermal effects before any further change; **do not weaken the 5.0s/200MB thresholds and do not edit the test speculatively**.
+4. If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313. If neither → STOP/close; do not re-run the suite as ritual, re-probe exhausted sources, fabricate H202, edit `.github/workflows/**` or the contract test, retry the rejected push, or make control-marker commits.
