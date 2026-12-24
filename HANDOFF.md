@@ -1,6 +1,6 @@
-Session: 2026-12-24 (Kilo). HEAD == origin/main; the working tree has an uncommitted, verified src/test fix (below). No prior agent assignment with an actionable item; NEXT_TASK.md remains maintainer-gated (research closed, workflow landing credential-blocked).
+Session: 2026-12-24 (Kilo). HEAD == origin/main == `910eb67`; the verified src/test fix is committed in `1f23615` (not uncommitted), and `910eb67` is handoff-docs-only on top. No prior agent assignment with an actionable item; NEXT_TASK.md remains maintainer-gated (research closed, workflow landing credential-blocked).
 
-What changed (uncommitted, working tree):
+What changed (committed in `1f23615`; `910eb67` is docs-only on top):
 - src/qtr/backtest/engine.py: added `_validated_vol_series` and routed the `crypto_cost_bps` Series path through it. The old path called `np.isfinite` on the raw Series, so object-dtype volatility Series (numeric object arrays, Decimal/Fraction/string/huge-int/None/bool elements, 0-d/non-0-d arrays) raised TypeError, and nullable Int64/Float64 with NA propagated `<NA>` instead of failing closed. The helper now: numeric dtypes (including nullable/Arrow numeric/bool) check NA + finiteness and pass through; non-numeric dtypes are element-wise validated with the same scalar type screen (accepts real int/float/np.number/0-d numeric arrays, rejects bool/string/Decimal/Fraction/complex/None/non-finite/huge-int/non-0-d arrays, converts accepted values to float64) and fail closed to a zero Series. Negative rows still clip to zero slippage; the scalar path is untouched.
 - tests/test_cost_model.py: added `TestCryptoCostSeriesObjectAndNullable` (object numeric/int/0-d-array parity, non-numeric/non-finite fail-closed, non-0-d array, nullable NA, non-object inf, Arrow string/numeric) plus an `_object_series` helper.
 
@@ -14,13 +14,15 @@ What was verified (first-hand):
 - Sandbox note: `pip install -e . --no-deps` in this environment caused a numpy double-load under pytest-cov ("cannot load module more than once per process"); uninstalled qtr and used `PYTHONPATH=src` + `coverage run` instead. Repo code/tests unaffected.
 
 What remains unresolved (blocked, not to be retried):
+- The crypto-cost Series fix is committed in `1f23615` and verified (209 focused, 539 engine-focused, full 5710/48/0 at 100% coverage with the same content) — do NOT re-implement or re-commit it.
 - .github/workflows/gates.yml contract fix is landing-ready but agent-unreachable: ghs_/App token lacks workflows scope; .github/workflows/** is restored from origin/main after every session and excluded from staging. Maintainer must land the patch with workflows-scoped credentials, then push outside checkpoint and confirm CI green.
 - Research program CLOSED (H1–H201 exhausted/rejected; H199 size premium REJECT 3/8). H202 requires maintainer-authorized paid/consensus data source — do not fabricate H202 or re-probe exhausted/free sources.
 
 Approaches already failed / must not be repeated:
 - 39th+ identical push; committing/pushing through checkpoint; editing .github/workflows/**, tests/test_gates_workflow.py, .github/scripts/kilo-controller.sh.
+- Re-implementing the engine fix (already committed in `1f23615`).
 - Re-probing FRED/Binance/Chinese-futures/SEC XBRL/yfinance (durable free-data corrections already recorded).
 - Declaring any new hypothesis/family or running another cross-section.
 - Re-running pytest-cov in this sandbox (numpy double-load); use `coverage run` + PYTHONPATH=src.
 
-One precise next task (next agent): review the two working-tree files and, if the harness authorizes commits, commit them with a message describing the crypto Series fail-closed fix; if commits are not authorized, leave them uncommitted and ensure the checkpoint preserves the diff. Do not re-run the full suite as ritual — the focused (209) and full-coverage (5710/48/0, 100%) results above are current. The only remaining blocked item is the maintainer-gated workflow patch: with a workflows-scoped credential, apply `patches/0001-gates-workflow-contract-fix.patch`, verify contract, push outside checkpoint, confirm CI green; if neither is possible → STOP/close. Do not select a substitute research task; research is closed.
+One precise next task (next agent): the crypto Series fix is already committed in `1f23615` and verified (209 focused / 539 engine-focused / full 5710/48/0 at 100% coverage with the same content) — do NOT re-implement or re-commit it. The only remaining blocked item is the maintainer-gated workflow patch: with a workflows-scoped credential, apply `patches/0001-gates-workflow-contract-fix.patch`, verify contract, push outside checkpoint, confirm CI green; if neither is possible → STOP/close. Do not select a substitute research task; research is closed.
