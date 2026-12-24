@@ -970,3 +970,100 @@ class TestCostModelDegenerateOperandTypes:
         )
         assert np.isfinite(res.metrics["total_return"])
         assert res.metrics["total_return"] == zero_return
+
+
+def _object_series(values: list) -> pd.Series:
+    vols = pd.Series(index=range(len(values)), dtype=object)
+    for i, value in enumerate(values):
+        vols.iat[i] = value
+    return vols
+
+
+class TestCryptoCostSeriesObjectAndNullable:
+    @staticmethod
+    def _cm() -> CostModel:
+        return CostModel(
+            crypto_fee_bps=5.0,
+            crypto_spread_bps=2.0,
+            crypto_slippage_bps_per_pct_daily_vol=1.0,
+        )
+
+    def test_object_numeric_float_series_matches_float_series(self):
+        cm = self._cm()
+        expected = cm.crypto_cost_bps(pd.Series([0.1, -0.2, 0.3]))
+        out = cm.crypto_cost_bps(_object_series([0.1, -0.2, 0.3]))
+        assert list(out) == list(expected)
+
+    def test_object_integer_series_matches_float_series(self):
+        cm = self._cm()
+        expected = cm.crypto_cost_bps(pd.Series([1.0, 2.0, 3.0]))
+        out = cm.crypto_cost_bps(_object_series([1, 2, 3]))
+        assert list(out) == list(expected)
+
+    def test_object_zero_d_numeric_array_series_matches_float_series(self):
+        cm = self._cm()
+        expected = cm.crypto_cost_bps(pd.Series([0.5, 1.5]))
+        out = cm.crypto_cost_bps(_object_series([np.array(0.5), np.array(1.5)]))
+        assert list(out) == list(expected)
+
+    @pytest.mark.parametrize(
+        "values",
+        [
+            [Decimal("0.1"), Decimal("0.2")],
+            [Fraction(1, 10), Fraction(1, 5)],
+            ["0.1", "0.2"],
+            [10**400],
+            [0.1, None],
+            [True, False],
+            [1 + 2j],
+            [np.array("2.0")],
+        ],
+    )
+    def test_object_non_numeric_series_fails_closed(self, values):
+        out = self._cm().crypto_cost_bps(_object_series(values))
+        assert list(out) == [0.0] * len(values)
+
+    def test_object_non_0d_array_series_fails_closed(self):
+        vols = pd.Series([np.array([0.1])], dtype=object)
+        out = self._cm().crypto_cost_bps(vols)
+        assert list(out) == [0.0]
+
+    @pytest.mark.parametrize(
+        "values",
+        [
+            [np.inf, 0.1],
+            [-np.inf],
+            [np.nan],
+        ],
+    )
+    def test_object_non_finite_series_fails_closed(self, values):
+        out = self._cm().crypto_cost_bps(_object_series(values))
+        assert list(out) == [0.0] * len(values)
+
+    @pytest.mark.parametrize("dtype", ["Int64", "Float64"])
+    def test_nullable_na_series_fails_closed(self, dtype):
+        values = [1, None] if dtype == "Int64" else [1.0, None]
+        vols = pd.Series(pd.array(values, dtype=dtype))
+        out = self._cm().crypto_cost_bps(vols)
+        assert list(out) == [0.0, 0.0]
+
+    def test_non_object_series_with_infinite_vol_fails_closed(self):
+        out = self._cm().crypto_cost_bps(pd.Series([0.1, np.inf]))
+        assert list(out) == [0.0, 0.0]
+
+    def test_arrow_string_series_fails_closed(self):
+        try:
+            vols = pd.Series(["0.1", "0.2"], dtype="str")
+        except TypeError:
+            vols = pd.Series(np.array(["0.1", "0.2"], dtype=object))
+        out = self._cm().crypto_cost_bps(vols)
+        assert list(out) == [0.0, 0.0]
+
+    def test_arrow_numeric_series_matches_float_series(self):
+        try:
+            vols = pd.Series([1.0, 2.0], dtype="float64[pyarrow]")
+        except (TypeError, ValueError):
+            pytest.skip("PyArrow-backed numeric dtype unavailable")
+        expected = self._cm().crypto_cost_bps(pd.Series([1.0, 2.0]))
+        out = self._cm().crypto_cost_bps(vols)
+        assert list(out) == list(expected)

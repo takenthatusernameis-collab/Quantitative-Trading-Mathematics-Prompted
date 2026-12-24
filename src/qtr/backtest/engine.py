@@ -117,6 +117,33 @@ def _allow_short_flag(value: object) -> bool:
     return math.isfinite(converted) and converted != 0.0
 
 
+def _validated_vol_series(vol: pd.Series) -> pd.Series | None:
+    """Return a finite vol series (float64 when conversion was required), or None."""
+    if pd.api.types.is_numeric_dtype(vol.dtype):
+        if vol.isna().any():
+            return None
+        if not np.all(np.isfinite(vol)):
+            return None
+        return vol
+    values = vol.to_numpy(dtype=object)
+    converted = np.empty(len(values), dtype=float)
+    for i, value in enumerate(values):
+        if isinstance(value, (bool, np.bool_)):
+            return None
+        if isinstance(value, np.ndarray):
+            if value.ndim != 0 or value.dtype.kind not in "fiu":
+                return None
+        elif not isinstance(value, (int, float, np.integer, np.floating)):
+            return None
+        try:
+            converted[i] = float(value)
+        except (TypeError, OverflowError, ValueError):
+            return None
+    if not np.all(np.isfinite(converted)):
+        return None
+    return pd.Series(converted, index=vol.index)
+
+
 @dataclass
 class CostModel:
     """Transaction cost parameters.
@@ -320,9 +347,10 @@ class CostModel:
             # charge closed to 0.0, matching the scalar path and the
             # equity/futures cost contracts. This prevents non-finite costs
             # from propagating into the engine's return series.
-            if not np.all(np.isfinite(vol)):
+            validated = _validated_vol_series(vol)
+            if validated is None:
                 return pd.Series(0.0, index=vol.index)
-            out = fee + spread + slippage * vol.clip(lower=0.0)
+            out = fee + spread + slippage * validated.clip(lower=0.0)
             return out
         vol_value = _finite_non_negative_float(vol)
         if vol_value is None:
