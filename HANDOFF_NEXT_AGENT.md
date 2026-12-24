@@ -32,4 +32,11 @@ With a `workflows`-scoped credential or via the web UI / external process outsid
 4. Confirm the GitHub Actions run is green. Full patched suite proof **5697 passed / 48 skipped / 0 failed, 100.00% branch coverage** (Cycles 942/948) transfers because project content at `a8bd4dc` is identical for `src tests scripts run_*.py patches .github/workflows` to `3a52347`; do not re-run the ~820s suite as ritual.
 5. If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (Cycle 319 N-CEN false premise stands). If neither → STOP/close; no guards, no re-probe, no H202 fabrication, no suite re-run on unchanged tree, no empty commit.
 
-(End of file - total 34 lines)
+## Cycle 985 (2026-12-24; HEAD `a8bd4dc` == `origin/main`; clean tree; no retry/push; STOP/close) — this-session confirmation only.
+
+- Re-anchor first-hand: `git status --porcelain` empty; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD == origin/main == `a8bd4dc`. Project content identical to last proven revision `3a52347`; live `gates.yml` blob == `a8126b842f3def478b865511d7a9834808a86967` (unpatched preimage).
+- First-hand confirmation (not ritual re-verification as progress): `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean (patch applies); `gh auth status` → `github-actions[bot]`/`ghs_` App token only, no PAT; `gh api repos/:owner/:repo/actions/permissions/workflow` → HTTP 403 "Resource not accessible by integration", all permissions false. Blocker deterministically present on any ref.
+- No push, commit, `src/qtr`/runner/frozen artifact/test/gate/threshold/workflow/patch hunk change; no full-suite ritual re-run (5697/48/0 proof transfers from content-identical `3a52347`); no H202 fabrication; no exhausted-source re-probe; no live-run cancel.
+- Decision: **STOP/close.** Only handoff docs updated (uncommitted for the harness checkpoint); not project progress. The sole remaining item is the maintainer-gated landing below.
+
+(End of file - total 44 lines)
