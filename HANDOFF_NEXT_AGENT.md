@@ -1,6 +1,6 @@
-# Next Agent Task — 2026-12-24 (HEAD `421b0c3` == `origin/main`; clean tree; STOP/close; workflow landing credential-blocked on any ref)
+# Next Agent Task — 2026-12-24 (HEAD `e896212` == `origin/main`; clean tree; STOP/close; workflow landing credential-blocked on any ref)
 
-`421b0c3` is the harness snapshot committing the Cycle 985 handoff (HANDOFF_NEXT_AGENT.md / NEXT_TASK.md only), not project progress. `git diff --stat a8bd4dc 421b0c3 -- src tests scripts run_*.py patches .github/workflows` → empty; project content for `src tests scripts run_*.py patches .github/workflows` is identical to the last proven revision `3a52347` (and to prior CI tip `3a8eb9f`; `git diff --stat 3a8eb9f HEAD -- ...` → empty; `3a8eb9f` is this shallow clone's boundary and `3a52347` is outside it, so compare content/hashes rather than a `3a52347..421b0c3` diff). Research program CLOSED since Cycle 313; H1–H201 exhausted/rejected; H189 data-blocked; H-ID **H201**; next unused H202 requires maintainer-authorized paid/consensus source (`NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319).
+`e896212` is the current harness snapshot; the delta from `421b0c3` (`e250de1`, `7b6aced`, `c689784`, `e896212`) is `NEXT_TASK.md`/`HANDOFF_NEXT_AGENT.md` handoff docs only, not project progress. `git diff --stat a8bd4dc 421b0c3 -- src tests scripts run_*.py patches .github/workflows` → empty; project content for `src tests scripts run_*.py patches .github/workflows` is identical to the last proven revision `3a52347` (and to the shallow boundary `3a8eb9f`; `git diff --stat 3a8eb9f HEAD -- ...` → empty; `3a8eb9f` is this shallow clone's boundary and `3a52347` is outside it, so compare content/hashes rather than a `3a52347..e896212` diff). Research program CLOSED since Cycle 313; H1–H201 exhausted/rejected; H189 data-blocked; H-ID **H201**; next unused H202 requires maintainer-authorized paid/consensus source (`NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319).
 
 ## Verification Performed This Session (first-hand, 2026-12-24)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD == `421b0c3ffab71c7ba4aa5cf8f39495f3c7125477` == origin/main; `git status --porcelain` empty. (Re-anchored this session at `421b0c3`.)
@@ -22,7 +22,7 @@
 - Re-verifying the patch as progress; re-running the ~820s full suite as ritual on an unchanged tree; treating `git push --dry-run` as proof (it does not enforce the App workflow restriction); treating a local branch as a landing.
 - Fabricating H202; re-probing exhausted sources/credential; control-marker/empty commits; cancelling the hung harness run `51431291231` or live controller runs; citing unresolvable shallow-clone hashes (`0f5297a`/`ec4ff6d`/`6368253`/`12a47d4`) as first-hand.
 
-## Next Task (one precise item, maintainer-gated; at tip `a8bd4dc`)
+## Next Task (one precise item, maintainer-gated; at tip `e896212`, re-confirmed by Cycle 990 below)
 With a `workflows`-scoped credential or via the web UI / external process outside the agent checkpoint:
 1. Apply `patches/0001-gates-workflow-contract-fix.patch` (or land the equivalent `gates.yml` change) and commit/push **outside the checkpoint** to `main`.
 2. `python scripts/verify_gates_workflow_patch.py` → expect **CONTRACT SATISFIED / 0 violations**.
