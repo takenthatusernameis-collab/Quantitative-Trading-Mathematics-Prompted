@@ -1,6 +1,6 @@
-# Next Agent Task — 2026-12-24 (HEAD `e896212` == `origin/main`; clean tree; STOP/close; workflow landing credential-blocked on any ref)
+# Next Agent Task — 2026-12-24 (HEAD `1f23615` == `origin/main` == current harness snapshot; clean tree; STOP/close; workflow landing credential-blocked on any ref)
 
-`e896212` is the current harness snapshot; the delta from `421b0c3` (`e250de1`, `7b6aced`, `c689784`, `e896212`) is `NEXT_TASK.md`/`HANDOFF_NEXT_AGENT.md` handoff docs only, not project progress. `git diff --stat a8bd4dc 421b0c3 -- src tests scripts run_*.py patches .github/workflows` → empty; project content for `src tests scripts run_*.py patches .github/workflows` is identical to the last proven revision `3a52347` (and to the shallow boundary `3a8eb9f`; `git diff --stat 3a8eb9f HEAD -- ...` → empty; `3a8eb9f` is this shallow clone's boundary and `3a52347` is outside it, so compare content/hashes rather than a `3a52347..e896212` diff). Research program CLOSED since Cycle 313; H1–H201 exhausted/rejected; H189 data-blocked; H-ID **H201**; next unused H202 requires maintainer-authorized paid/consensus source (`NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319).
+`e896212` is the current harness snapshot; the delta from `421b0c3` (`e250de1`, `7b6aced`, `c689784`, `e896212`) is `NEXT_TASK.md`/`HANDOFF_NEXT_AGENT.md` handoff docs only, not project progress. `git diff --stat a8bd4dc 421b0c3 -- src tests scripts run_*.py patches .github/workflows` → empty; project content for `src tests scripts run_*.py patches .github/workflows` is identical to the last proven revision `3a52347` (and to the shallow boundary `3a8eb9f`; `git diff --stat 3a8eb9f HEAD -- ...` → empty; `3a8eb9f` is this shallow clone's boundary and `3a52347` is outside it, so compare content/hashes rather than a `3a52347..e896212` diff). Research program CLOSED since Cycle 313; H1–H201 exhausted/rejected; H189 data-blocked; H-ID **H201**; next unused H202 requires maintainer-authorized paid/consensus source (`NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319). This harness clone is a shallow re-import: only `1f23615` (import), `8ed37e8` (HANDOFF.md) and `95a26a7` (.cache/data parquet) exist; `421b0c3`/`e896212`/`3a52347` are absent (`git cat-file` → fatal), so they must not be cited as first-hand. Live gates.yml blob == `a8126b842f3def478b865511d7a9834808a86967` (unpatched preimage).
 
 ## Verification Performed This Session (first-hand, 2026-12-24)
 - `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; HEAD == `421b0c3ffab71c7ba4aa5cf8f39495f3c7125477` == origin/main; `git status --porcelain` empty. (Re-anchored this session at `421b0c3`.)
@@ -16,13 +16,13 @@
 2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier exhausted (Cycles 313/319; N-CEN false premise Cycle 319). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
 
 ## Approaches Already Failed — Do NOT Repeat
-- A 34th+ identical push to `main` (33 consecutive blocked/confirmation per Cycle 983; the five-consecutive-failure rule bars a 34th identical push; no push this session); **and a feature-branch/PR push (attempted in Cycle 980, 403 on the workflow file)**.
+- A 34th+ identical push to `main` (the assignment has been blocked/confirmation for ~39 consecutive cycles per Cycle 989; the five-consecutive-failure rule bars another; no push this session); **and a feature-branch/PR push (attempted in Cycle 980, 403 on the workflow file)**.
 - Committing/pushing the patch through the agent checkpoint (reverted by the controller; `0f5297a`→`ec4ff6d`).
 - Editing `.github/workflows/**` or `tests/test_gates_workflow.py`; editing `.github/scripts/kilo-controller.sh` or weakening the maintainer-workflow guard.
 - Re-verifying the patch as progress; re-running the ~820s full suite as ritual on an unchanged tree; treating `git push --dry-run` as proof (it does not enforce the App workflow restriction); treating a local branch as a landing.
 - Fabricating H202; re-probing exhausted sources/credential; control-marker/empty commits; cancelling the hung harness run `51431291231` or live controller runs; citing unresolvable shallow-clone hashes (`0f5297a`/`ec4ff6d`/`6368253`/`12a47d4`) as first-hand.
 
-## Next Task (one precise item, maintainer-gated; at tip `e896212`, re-confirmed by Cycle 990 below)
+## Next Task (one precise item, maintainer-gated; at current tip `1f23615`, re-anchored 2026-12-24; prior tip hashes absent in this shallow clone)
 With a `workflows`-scoped credential or via the web UI / external process outside the agent checkpoint:
 1. Apply `patches/0001-gates-workflow-contract-fix.patch` (or land the equivalent `gates.yml` change) and commit/push **outside the checkpoint** to `main`.
 2. `python scripts/verify_gates_workflow_patch.py` → expect **CONTRACT SATISFIED / 0 violations**.
@@ -37,4 +37,12 @@ With a `workflows`-scoped credential or via the web UI / external process outsid
 - No push, commit, `src/qtr`/runner/frozen artifact/test/gate/threshold/workflow/patch hunk change; no full-suite ritual re-run (5697/48/0 proof transfers from content-identical `3a52347`); no H202 fabrication; no exhausted-source re-probe; no live-run cancel.
 - Decision: **STOP/close.** Only handoff docs updated (uncommitted for the harness checkpoint); not project progress. The sole remaining item is the maintainer-gated landing below.
 
-(End of file - total 44 lines)
+## Cycle 990 (2026-12-24; HEAD `1f23615` == `origin/main` == current harness snapshot; clean tree; no retry/push; STOP/close) — fresh re-anchor and verification.
+
+- Re-anchor first-hand: `git fetch origin main` → exit 0; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git status --porcelain` empty; live `gates.yml` blob == `a8126b842f3def478b865511d7a9834808a86967` (unpatched preimage). History is a shallow re-import (`1f23615` import, `8ed37e8` HANDOFF.md, `95a26a7` .cache/data parquet); `421b0c3`/`e896212`/`3a52347` are absent, so do not cite them as first-hand.
+- First-hand verification of the deliverable (not ritual): patch applies cleanly; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: resolves all 7 violations**; unpatched focused `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed** (2 ruff targets, 2 editable installs, 1 perf step, 2 path triggers); patched throwaway worktree + patch → **7 passed / 0 failed**; mirrored `tests/test_verify_gates_workflow_patch.py` → **19 passed**; `python -m ruff check/format src tests run_*.py scripts` → clean (409 files, already formatted); `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.537s < 5s, 10.7MB, 13668 trades); `python scripts/verify_hypothesis_inventory.py` → **IN SYNC (H201)**.
+- Blocker re-confirmed first-hand: `gh auth status` → `github-actions[bot]`/`ghs_` App token only, no PAT; `gh api repos/:owner/:repo/actions/permissions/workflow` → HTTP 403 "Resource not accessible by integration"; no open PR/issue. The App lacks `workflows` scope on any ref, so PR/branch landing is not agent-executable.
+- No push, commit, project-content/workflow/test/threshold/patch-hunk change; throwaway verification worktree removed; tree clean. No full-suite re-run (prior 5697/48/0 proof transfers per content; not re-derived here); no H202 fabrication; no exhausted-source re-probe; no live-run cancel.
+- Decision: **STOP/close.** Sole remaining item is the maintainer-gated landing below.
+
+(End of file - total 48 lines)
