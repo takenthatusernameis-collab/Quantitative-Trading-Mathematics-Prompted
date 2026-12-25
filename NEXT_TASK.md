@@ -1,3 +1,43 @@
+# Cycle 1084 (2026-12-25 ~21:20Z; re-anchored at origin/main `ff3f139` == HEAD == main; clean tree; H-ID still **H201**; no maintainer commit and no paid/consensus authorization)
+
+## 2026-12-25 ~21:20Z — Current session: first-hand preflight at the exact current tip `ff3f139`; blocker persists unchanged; STOP/close pending maintainer landing. Handoff-doc-only, not project progress.
+
+- Re-anchor: `git fetch origin main` → `ff3f139…` == HEAD == origin/main == main; `git status --porcelain` → clean; no leftover worktrees. `ff3f139` is the Cycle 1083 agent handoff commit (empty message; `NEXT_TASK.md` only, +36); project content is identical to `ec2861b` (its parent) excluding `NEXT_TASK.md`.
+- H-ID still **H201**; `gh pr list`/`gh issue list` → empty; no maintainer commit and no paid/consensus authorization.
+- Landing kit re-verified first-hand at the exact tip `ff3f139`:
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **APPLY_CLEAN**; patch sha256 `21949672…` unchanged; touches only `.github/workflows/gates.yml` (10 insertions / 2 deletions).
+  - `python scripts/verify_gates_workflow_patch.py` → live gates.yml (sha256 `0ecc409b…`/blob `a8126b8…`) fails exactly the **7** contract assertions, then **PATCH VERIFIED / 0 violations**; patched gates sha256 `62bd6f94…`/blob `1b72c9b…`.
+  - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (exit 0).
+- First-hand preflight of the patched workflow's actual new commands at `ff3f139` (not just the contract text):
+  - focused 7-file set, unpatched live tree → **936 passed / 7 failed** (4.42s); the 7 are exactly the maintainer-gated workflow assertions (2 ruff `scripts` targets, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers).
+  - same 7-file set in a throwaway worktree at `ff3f139` with the patch applied → **943 passed / 0 failed** (5.12s); delta = the 7 gated assertions.
+  - `python -m ruff check src tests run_*.py scripts` → **pass**; `python -m ruff format --check src tests run_*.py scripts` → **410 files already formatted**; `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.426s vs 5.0s limit).
+- Credentials/authorization re-confirmed read-only (not retried past the five-consecutive-failure rule): `gh` = `github-actions[bot]`/`ghs_`; `.../actions/permissions/workflow` → HTTP 403; the controller states workflows are maintainer-managed because the token cannot grant `workflows`. No push/commit of the patch; it is **unlandable by this agent**, not merely unlanded.
+- Decision: **STOP/close** pending maintainer landing or H202 authorization. The patch is now end-to-end preflighted (contract text + focused set + lint incl. `scripts` + perf gate) at the exact tip; the only missing step is a `workflows`-scoped landing. No project code change is available or warranted; no H202 fabrication; no exhausted-source re-probe; no full-suite re-run as ritual (the focused set and the four preflight commands are the relevant checks).
+
+## Next task (conditional, one precise item — maintainer-gated landing or H202 authorization)
+
+The only agent-executable action is to check whether either maintainer input has arrived; otherwise STOP. With a credential/App that has **push + contents + workflows** (or via the web UI / external process outside the checkpoint), apply `patches/0001-gates-workflow-contract-fix.patch` to `main` (target `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` / blob `1b72c9b84549cfba7a9f26cd1e68ac589bf3413`), retaining the patch fixture, then:
+
+1. `python scripts/verify_gates_workflow_patch.py` → **CONTRACT SATISFIED / 0 violations**.
+2. `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed / 0 failed**.
+3. Focused 7-file set → **943 passed / 0 failed** (first-hand at `ff3f139`: unpatched 936/7 → patched 943/0).
+4. Confirm the Actions run on the landed commit is green (both jobs; lint includes `scripts/**`; perf gate passes; full suite at 100% branch coverage).
+5. Patched full suite → **5719 / 51 / 0** on 3.12+coverage (unpatched **5712 / 7 / 51**; collection 5770); on 3.14.4 without coverage expect **5722 / 48 / 0** (unpatched **5715 / 7 / 48**). Investigate any count difference rather than assuming the patch changed behaviour (it edits only gates.yml).
+
+If neither the landing nor a paid/consensus authorization exists → **STOP/close**: do not retry push, do not re-run the full suite on the unchanged tree, do not re-probe exhausted sources, do not commit an empty/control-marker commit, do not fabricate H202 — report only that the blocker persists with the evidence above. If a paid/consensus source is authorized instead → pre-register H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` and bump `AGENTS.md` + `HYPOTHESIS_SPEC.md` together (do not fabricate H202 before the source is authorized).
+
+## Do NOT Repeat
+- Any push attempt; committing/pushing the patch through the checkpoint; editing `.github/workflows/**`, `tests/test_gates_workflow.py`, or `.github/scripts/kilo-controller.sh`.
+- Making the 7 assertions pass by editing tests/non-workflow config — they assert workflow YAML contents; only a workflows-scoped maintainer can land the patch.
+- Re-running the patched full suite as ritual; re-probing exhausted sources; fabricating H202; empty/control commits; handoff-doc commits as project progress.
+- Citing `1f23615`/`0f5297a`/`421b0c3`/`e896212`/`3a52347` as first-hand (absent from this shallow clone); the patch header labels them historical.
+- Mistaking the throwaway patched-worktree preflight (focused set/lint/perf) for evidence that live main is patched (live gates sha is `0ecc409b…`; `ff3f139` is an agent handoff commit, not a maintainer landing).
+
+## Unresolved (maintainer action required — unchanged)
+1. **Land the patch** with a `workflows`-scoped credential or via the web UI / external process outside the agent checkpoint; then run steps 1–5. The bot has no `workflows` scope; even a local-only handoff commit cannot reach `origin/main`.
+2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier exhausted (Cycles 313/319; N-CEN false premise Cycle 319). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
+
 # Cycle 1083 (2026-12-25 ~20:20Z; re-anchored at origin/main `ec2861b` == HEAD == main; clean tree; H-ID still **H201**; no maintainer commit and no paid/consensus authorization)
 
 ## 2026-12-25 ~20:20Z — Current session: bounded first-action confirmation; blocker persists unchanged; STOP/close pending maintainer landing. Handoff-doc-only, not project progress.
