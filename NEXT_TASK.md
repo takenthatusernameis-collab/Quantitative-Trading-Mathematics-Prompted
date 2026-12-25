@@ -1,3 +1,18 @@
+# Cycle 1051 (2026-12-25 ~12:20Z; HEAD `b4c1eff` == `origin/main` `d26fee9`; clean tree before this edit; no project code change; H-ID still **H201**; no maintainer commit and no paid/consensus authorization)
+
+## 2026-12-25 ~12:20Z — First-hand baseline re-verification at tip `b4c1eff`; blocker persists unchanged; no agent-executable task.
+
+- Re-anchor: `git fetch origin main` → exit 0; `git rev-parse HEAD origin/main` → both `b4c1eff...`/`d26fee9...`; `git status --porcelain` empty before this edit.
+- First-hand (venv `/home/runner/work/_temp/kilo-tmp/kilo/qtr-venv/bin/python`; Python 3.14.4):
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **APPLY_CLEAN**.
+  - `python scripts/verify_gates_workflow_patch.py` → live unpatched `gates.yml` fails exactly the **7** contract assertions (2 ruff `scripts/**` targets, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers); patch resolves all 7 → **PATCH VERIFIED / 0 violations**; live blob `a8126b8`/sha `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` unchanged.
+  - Focused set unpatched (`tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py tests/test_runner_import_contract.py tests/test_statistics.py tests/test_performance_regression_gate.py`) → **932 passed / 7 failed (4.90s)**; the 7 are exactly the maintainer-gated workflow assertions.
+  - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**.
+  - `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.428s < 5s, 10.7MB, 13668 trades).
+  - `python -m ruff check src tests run_*.py scripts` → clean; `ruff format --check` → clean (410 files).
+- Blocker re-confirmed read-only, not retried (five-consecutive-failure rule): `gh` credentials `github-actions[bot]`/`ghs_` with no `workflows` scope; `.../actions/permissions/workflow` → HTTP 403; `.github/scripts/kilo-controller.sh` restores/excludes `.github/workflows/**`. No push/commit attempted.
+- Decision: **STOP/close** pending maintainer action. No H202 fabrication; no exhausted-source re-probe; no empty/control-marker commit; no suite re-run as ritual. This entry is handoff-doc-only, not project progress. `NEXT_TASK.md` is modified but **uncommitted** (no commit requested); commit/land via the maintainer path below.
+
 # Cycle 1050 (2026-12-25 ~11:40Z; re-anchored at `origin/main` `d26fee9` == HEAD; clean tree; project content identical to `c2f1076` except the Cycle 1049 prose-header edit to the patch (machine diff byte-identical); H-ID still **H201**; no maintainer commit and no paid/consensus authorization)
 
 ## 2026-12-25 ~11:40Z — Current session: first-hand re-verification at the exact tip `d26fee9`; blocker persists unchanged; no agent-executable task.
