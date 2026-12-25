@@ -1,15 +1,14 @@
-# Cycle 1034 (2026-12-25 ~06:30Z; HEAD `47c3e7f8c45dbeb660e909032143a9ae799b818f` == `origin/main`, working tree clean; project content identical to prior tips — `git diff` over `src tests scripts run_*.py patches .github/workflows` = 0 lines vs `be35687`/origin/main parent; the only delta is this NEXT_TASK.md edit itself, not project progress)
+# Cycle 1035 (2026-12-25 ~06:33Z; HEAD `9a1bf9e` == `origin/main`, working tree clean; `git diff 47c3e7f 9a1bf9e -- src tests scripts run_*.py patches .github/workflows` = 0 lines — `9a1bf9e` is handoff-doc-only, NOT project progress)
 
-## 2026-12-25 ~06:30Z — Current session: re-anchored first-hand at HEAD `47c3e7f` == `origin/main`; blocker unchanged; no project code changes made (blocked task cannot be executed by this agent).
+## 2026-12-25 ~06:33Z — Current session: re-anchored at HEAD `9a1bf9e` == `origin/main`; blocker unchanged; no project code changes made (blocked task cannot be executed by this agent).
 
-- Re-anchor: `git rev-parse HEAD origin/main` → both `47c3e7f8...`; `git status --porcelain` empty; H-ID still **H201**; no maintainer commit and no paid/consensus authorization since `5489d9e`.
+- Re-anchor: `git rev-parse HEAD origin/main` → both `9a1bf9e...`; `git status --porcelain` empty; H-ID still **H201**; no maintainer commit and no paid/consensus authorization.
 - Fresh bounded verification at the current tip:
   - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** H201 (exit 0).
   - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **APPLY_CLEAN**; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (patch resolves all 7); live unpatched `gates.yml` fails exactly the 7 contract assertions (lint ruff steps x2, editable install x2, perf-regression step, `push`/`pull_request` `scripts/**` path triggers x2).
   - `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.431s < 5s, 10.7MB, 13668 trades).
   - `python -m ruff check src tests run_*.py scripts` → all passed; `ruff format --check` → clean (410 files).
-  - Prior throwaway-worktree proof (content-identical tip): patched → **939 passed / 0 failed**; unpatched → **932 passed / 7 failed** (exactly the 7 maintainer-gated workflow assertions).
-- Secondary observation from the prior handoff is RESOLVED as a false positive: `python generate_experiment_lineage.py --check` → **OK: report matches the regenerated report**; `tests/test_experiment_lineage_report.py` + `tests/test_generate_experiment_lineage_root.py` → **10 passed**. The committed `EXPERIMENT_LINEAGE_REPORT.md` is NOT stale relative to `.experiments/experiments.jsonl` (174 records); do not re-litigate or regenerate it. (The prior 5637-insertion diff came from writing the generator's default output, not from real drift.)
+- Prior throwaway-worktree proof (content-identical tip): patched → **939 passed / 0 failed**; unpatched → **932 passed / 7 failed** (exactly the 7 maintainer-gated workflow assertions).
 - Python env: numpy 2.5.5, pandas 3.1.2, pytest 9.2.0, ruff 0.17.8, yfinance 1.9.0 (Python 3.14.4).
 
 ## Blocker unchanged (read-only; not re-probed per five-consecutive-failure rule)
@@ -18,7 +17,7 @@
 - No push/commit attempted; do not attempt to land the patch through the checkpoint; do not push; do not fabricate H202; no re-probe; no empty commit; no suite re-run as ritual.
 
 ## Approaches already failed and why (do not repeat)
-(a) agent `git push` of the workflow — rejected/403 (`push:false`, no `workflows` scope, 5+ cycles); (b) committing/patching `.github/workflows/**` through the checkpoint — reverted/excluded by `kilo-controller.sh` (`0f5297a` → `ec4ff6d`); (c) re-running identical verification/probes — does not change the credential blocker; (d) fixing the 7 assertions in non-workflow files — impossible, they parse `.github/workflows/gates.yml` contents; (e) fabricating H202 / re-probing exhausted free sources — prohibited and would not satisfy the pre-registered gates; (f) treating the committed lineage report as stale — false, it is in sync (verified above).
+(a) agent `git push` of the workflow — rejected/403 (`push:false`, no `workflows` scope, 5+ cycles); (b) committing/patching `.github/workflows/**` through the checkpoint — reverted/excluded by `kilo-controller.sh` (`0f5297a` → `ec4ff6d`); (c) re-running identical verification/probes — does not change the credential blocker; (d) fixing the 7 assertions in non-workflow files — impossible, they parse `.github/workflows/gates.yml` contents; (e) fabricating H202 / re-probing exhausted free sources — prohibited and would not satisfy the pre-registered gates.
 
 ## Next task (maintainer-gated, unchanged — one precise item)
 With a credential/App that has **push + contents + workflows** (or via the GitHub web UI on `main`, or an external process outside the agent checkpoint), apply `patches/0001-gates-workflow-contract-fix.patch` to `main` — or copy only `.github/workflows/gates.yml`, sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`, blob `1b72c9b` — do NOT merge/fast-forward `0f5297a` (off-main, no merge base, predates the engine fix) — then:
@@ -42,3 +41,7 @@ If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS
 - Cancelling harness runs without maintainer direction; re-scanning for a landing branch (none exists).
 - Regenerating `EXPERIMENT_LINEAGE_REPORT.md` (it is in sync; the prior staleness claim was a false positive).
 - Trying to make the 7 workflow assertions pass by editing `tests/test_gates_workflow.py` or non-workflow config — they assert workflow YAML contents; only a maintainer with workflow scope can land the patch.
+
+## Unresolved (maintainer action required — unchanged)
+1. **Land the patch** with a `workflows`-scoped credential or via the web UI / external process outside the agent checkpoint. The checkpoint restores/excludes `.github/workflows/**`, so any agent commit+push (main or branch) is reverted or 403-rejected. Land via web UI / external credential, then verifier → CONTRACT SATISFIED and focused gates test → 7 passed.
+2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier exhausted (Cycles 313/319; N-CEN false premise Cycle 319). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
