@@ -1,4 +1,4 @@
-# Cycle 1036 (2026-12-25 ~07:27Z; HEAD `6a644a5` == `origin/main`, working tree clean; `git diff e619c1b 6a644a5 -- src tests scripts run_*.py patches .github/workflows` = 0 lines — the only change is a NEXT_TASK.md handoff-doc edit, NOT project progress)
+# Cycle 1036 (2026-12-25 ~07:45Z; HEAD `9a4d4af` == `origin/main`, working tree clean before this handoff-doc edit; `git diff e619c1b HEAD -- src tests scripts run_*.py patches .github/workflows` = 0 lines — `9a4d4af` is a handoff-doc-only checkpoint, NOT project progress; the last real project commit is `8ac7894`)
 
 ## 2026-12-25 ~07:27Z — Current session: re-anchored at HEAD `6a644a5` == `origin/main`; blocker unchanged; no project code changes made (blocked task cannot be executed by this agent).
 
@@ -9,6 +9,16 @@
   - `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.431s < 5s, 10.7MB, 13668 trades).
   - `python -m ruff check src tests run_*.py scripts` → all passed; `ruff format --check` → clean (410 files).
   - `gh auth status` → `github-actions[bot]` / `ghs_*` App token; `.permissions` all false; push:false; no SSH key, no alternate credential, no open PR/issue, no remote branch carries the patched gates.yml.
+
+## 2026-12-25 ~07:45Z — Exact-tip re-verification (first-hand at 9a4d4af; not ritual)
+
+- `git rev-parse HEAD origin/main` → both `9a4d4af...`; working tree clean before this edit; `git diff e619c1b HEAD -- src tests scripts run_*.py patches .github/workflows` → 0 lines (project content identical to the last real commit `8ac7894`; `9a4d4af` is handoff-doc-only).
+- `python generate_experiment_lineage.py --check` → **OK**. The prior "regeneration produced a 5637-insertion / 329-deletion diff" observation was a false alarm: the committed report is in sync, and the invariant is pinned by `tests/test_generate_experiment_lineage_root.py` (4 tests pass unpatched). No action taken on the report.
+- Landing kit at the exact tip: `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (same 7 live violations: 2 ruff `scripts/**` targets, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers).
+- Focused set at the exact tip, unpatched (`tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py tests/test_runner_import_contract.py tests/test_statistics.py tests/test_performance_regression_gate.py`) → **932 passed / 7 failed (4.80s)**; the 7 are exactly the maintainer-gated workflow assertions (the perf-gate test itself passes). Throwaway worktree at `9a4d4af` + patch → **939 passed / 0 failed (5.45s)**; patched gates sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`/blob `1b72c9b`; live gates sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9`/blob `a8126b842f3def478b865511d7a9834808a86967`.
+- `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.422s < 5s, 10.7MB, 13668 trades); `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**; `ruff check`/`ruff format --check` → clean (410 files).
+- `gh issue list --state open` / `gh pr list --state open` → empty (no unassigned issue/PR work). No push/commit attempted; no H202 fabrication; no exhausted-source re-probe; no full-suite re-run as ritual (patched full suite 5714/51/0 at 100.00% branch coverage transfers from the content-identical prior tip).
+- Decision: **STOP/close** pending maintainer action. No project code change is available: the only outstanding item is the maintainer-gated workflow landing, and the free-data research frontier is closed (H201 REJECT 4/8, Cycle 310; H202 requires paid/consensus authorization).
 
 ## Blocker unchanged (read-only; not re-probed per five-consecutive-failure rule)
 - `gh auth status` → `github-actions[bot]`/`ghs_` App token; `.permissions` all false; `.../actions/permissions/workflow` → HTTP 403 (`Resource not accessible by integration`); push:false; no SSH key, no alternate credential, no open PR/issue, no remote branch carries the patched gates.yml.
