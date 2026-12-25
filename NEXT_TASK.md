@@ -1,3 +1,45 @@
+# Cycle 1052 (2026-12-25 ~12:30Z; re-anchored at `origin/main` `08ebb19` == HEAD; clean tree before this edit; project content identical to `b4c1eff` except the Cycle 1051 handoff entry; H-ID still **H201**; no maintainer commit and no paid/consensus authorization)
+
+## 2026-12-25 ~12:30Z — Current session: exact-tip re-verification of the landing kit; blocker persists unchanged; no agent-executable task.
+
+- Re-anchor: `git fetch origin main` → exit 0; `git rev-parse HEAD origin/main` → both `08ebb19133fff1db6bc2ed44822e3ee588009bfb`; `git status --porcelain` empty before this edit; `git diff --stat b4c1eff HEAD` → `NEXT_TASK.md | 15 ++++++++++++++++` only (handoff-doc checkpoint, NOT project progress; last real project commit per handoff record `8ac7894`, not reachable in this shallow clone). H-ID still **H201**.
+- First-hand verification at the exact tip `08ebb19` (venv `/home/runner/work/_temp/kilo-tmp/kilo/qtr-venv/bin/python`; Python 3.14.4; numpy 2.5.5 / pandas 3.1.2 / pytest 9.2.0 / ruff 0.17.8):
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **APPLY_CLEAN**.
+  - Live unpatched `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9`/blob `a8126b842f3def478b865511d7a9834808a86967` (unchanged; patch NOT landed — `git log -1 -- .github/workflows/gates.yml` → `994bb8d`).
+  - Throwaway detached worktree at `08ebb19` + patch → patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`/blob `1b72c9ba84549cfba7a9f26cd1e68ac589bf3413` (exactly the documented landing hashes, no patch drift); `scripts/verify_gates_workflow_patch.py` → **CONTRACT SATISFIED**; focused set → **939 passed / 0 failed (5.51s)**. Worktree removed; `git worktree prune` clean; main tree clean.
+  - Focused set unpatched at `08ebb19` → **932 passed / 7 failed (4.67s)**; the 7 are exactly the maintainer-gated workflow assertions (2 editable installs, 2 ruff `scripts/**` targets, 1 perf step, 2 `scripts/**` path triggers); the perf-gate test itself passes.
+  - `scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (exit 0).
+  - `scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.420s < 5s, 10.7MB peak, 13668 trades).
+  - `ruff check` + `ruff format --check` → clean (410 files).
+- Blocker re-confirmed read-only, not retried (five-consecutive-failure rule): live `gates.yml` still unpatched; `gh api .../actions/permissions/workflow` → HTTP 403 `Resource not accessible by integration`; token is `github-actions[bot]`/`ghs_` with no `workflows` scope; `gh pr list --state open` / `gh issue list --state open` → empty; `.github/scripts/kilo-controller.sh` restores/excludes `.github/workflows/**`. No push/commit attempted.
+- Decision: **STOP/close** pending maintainer action. This entry is handoff-doc-only, not project progress. No H202 fabrication; no exhausted-source re-probe; no empty/control commit; no suite re-run as ritual (the unpatched full suite was last quantified at the content-identical tip `1160ad4` as 7 failed / 5711 passed / 51 skipped; the patched expectation 5718/51/0 is deterministic from a gates.yml-only edit).
+
+## Next task (maintainer-gated, unchanged — one precise item)
+With a credential/App that has **push + contents + workflows** (or via the GitHub web UI on `main`, or an external process outside the agent checkpoint), apply `patches/0001-gates-workflow-contract-fix.patch` to `main` (current patch sha256 `21949672f435b6c805baf2215a5094dd40724748ac1aed2fcb06d05886656930`; patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`/blob `1b72c9b` — unchanged by prose-only edits), then:
+1. `python scripts/verify_gates_workflow_patch.py` → **CONTRACT SATISFIED / 0 violations** (idempotent after landing).
+2. `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed / 0 failed**.
+3. Focused set from inside the landed/worktree tree → **939 passed / 0 failed**.
+4. Confirm the Actions run on the landed commit is green (both jobs; lint must include `scripts/**` and pass `ruff check/format` on it; research_gates must pass the added perf step and the full suite at 100% branch coverage).
+5. Patched full suite → confirm **5718 passed / 51 skipped / 0 failed** at 100.00% branch coverage (5711 + the 7 now-passing assertions). The `5697/48` figure in the patch header is historical; if the count differs, investigate rather than assuming the patch changed behaviour (it only edits `gates.yml`).
+
+If neither authorization exists → **STOP**: do not re-run the suite on the unchanged tree, do not re-probe exhausted sources, do not commit an empty/control-marker commit, do not fabricate H202 — report only that the blocker persists with the evidence above. If a paid/consensus source is authorized instead → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (Cycle 319 N-CEN false premise stands).
+
+## Do NOT Repeat
+- Any push attempt (push:false confirmed; 5+ consecutive cycles; five-consecutive-failure rule — not retried).
+- Committing/pushing the patch through the checkpoint.
+- Editing `.github/workflows/**`, `tests/test_gates_workflow.py`, or `.github/scripts/kilo-controller.sh`.
+- Re-running the patched full suite as ritual; the count is deterministic (patch edits only `gates.yml`).
+- Re-probing exhausted sources; fabricating H202; empty/control-marker commits; handoff-doc commits as project progress.
+- Citing `0f5297a`/`ec4ff6d`/`63a84ab`/`a03733e` as first-hand (absent from this shallow clone); the patch header labels them historical.
+- Mistaking the throwaway patched-worktree verifier for evidence that live main is patched (live blob is `0ecc409b…`).
+- Treating the Cycle 1051 anchor `b4c1eff` as the only current tip without noting that `08ebb19` is its handoff-doc-only child (project content identical except the Cycle 1051 entry).
+- Regenerating `EXPERIMENT_LINEAGE_REPORT.md` (in sync; prior staleness claim was a false positive).
+- Trying to make the 7 workflow assertions pass by editing `tests/test_gates_workflow.py` or non-workflow config — they assert workflow YAML contents; only a maintainer with workflow scope can land the patch.
+
+## Unresolved (maintainer action required — unchanged)
+1. **Land the patch** with a `workflows`-scoped credential or via the web UI / external process outside the agent checkpoint. The checkpoint restores `.github/workflows` to origin/main and excludes those paths from staging, so any agent commit+push (main or branch) is reverted or 403-rejected. Land via web UI / external credential, then run steps 1–5.
+2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier exhausted (Cycles 313/319; N-CEN false premise Cycle 319). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
+
 # Cycle 1051 (2026-12-25 ~12:20Z; HEAD `b4c1eff` == `origin/main` `d26fee9`; clean tree before this edit; no project code change; H-ID still **H201**; no maintainer commit and no paid/consensus authorization)
 
 ## 2026-12-25 ~12:20Z — First-hand baseline re-verification at tip `b4c1eff`; blocker persists unchanged; no agent-executable task.
