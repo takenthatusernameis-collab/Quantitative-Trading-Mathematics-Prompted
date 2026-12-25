@@ -1,3 +1,42 @@
+# Cycle 1049 (2026-12-25 ~11:45Z; re-anchored at `origin/main` `c2f1076` == HEAD; clean tree before edits; project content identical to `1160ad4`/`80b8921` excluding handoff docs; H-ID still **H201**; no maintainer commit and no paid/consensus authorization)
+
+## 2026-12-25 ~11:45Z — Current session: reconciled the landing patch's own documentation (prose-only; the machine diff is byte-identical) and re-proved the landing kit first-hand. No source/test change; blocker unchanged.
+
+- Re-anchor: `git fetch origin main` → exit 0; `git rev-parse HEAD origin/main` → both `c2f1076...`; `git status --porcelain` empty before edits; H-ID still **H201**.
+- Content identity: `git diff 1160ad4 HEAD -- . ':(exclude)NEXT_TASK.md' ':(exclude)HANDOFF*.md'` → 0 lines; `git diff 80b8921 HEAD -- . ':(exclude)NEXT_TASK.md'` → 0 lines. So the Cycle 1045 unpatched full-suite measurement (5711 passed / 7 failed / 51 skipped; 5769 collected; content-identical tip) transfers exactly.
+- **What changed (the only repo edit): the prose header of `patches/0001-gates-workflow-contract-fix.patch`.** It previously (a) cited `0f5297a`/`ec4ff6d`/`63a84ab` as "direct evidence" although those commits are absent from this shallow clone, and (b) quoted full-suite proof `5697 passed / 48 skipped` that no longer reconciles with the current 5769-collected tree. The header now marks those commit citations as historical/absent and points to the self-contained in-tree evidence (patch applies to blob `a8126b8`/sha `0ecc409b…`; verifier PATCH VERIFIED / 0 violations while live reports exactly 7); documents the verifier's idempotence (CONTRACT SATISFIED once landed); and adds a "Current reconciliation" block with the exact live/patched blob+sha256, focused-set numbers (932/7 unpatched, 939/0 patched, 5.19–5.28s), and the deterministic patched full-suite expectation **5718 passed / 0 failed / 51 skipped**, derived from the patch editing only `gates.yml` (no test executes it at runtime except `tests/test_gates_workflow.py`, whose 7 failures the patch flips). The historical `5697/48` and `a03733e` proof are labelled historical / not-to-be-used.
+- Verification of the edit (first-hand):
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **APPLY_CLEAN**.
+  - `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED … resolves all 7** (live still unpatched: blob `a8126b8`/sha `0ecc409b…`).
+  - `diff <(git show HEAD:patches/… | sed -n '/^diff --git/,$p') <(sed -n '/^diff --git/,$p' patches/…)` → **DIFF_PORTION_IDENTICAL**: only the prose header changed; the machine diff is byte-identical to the reviewed one.
+  - Fresh throwaway worktree at `c2f1076` + edited patch → patched `gates.yml` blob `1b72c9b`/sha `62bd6f94…` (unchanged), focused set **939 passed / 0 failed (5.19s)**; unpatched focused set **932 passed / 7 failed (4.55s)** — the 7 are exactly the maintainer-gated assertions.
+  - Also confirmed the patch is CI-correct: `requirements.txt` already pins `ruff>=0.6.0`, `pytest-cov`, `coverage`, and `setuptools`, so the patched jobs' tools install from `pip install -r requirements.txt`; the added editable install covers the `qtr` import.
+- Blocker re-confirmed read-only, not retried (five-consecutive-failure rule): `gh` credentials `github-actions[bot]`/`ghs_` with no `workflows` scope (`.../actions/permissions/workflow` → HTTP 403); `.github/scripts/kilo-controller.sh` restores/excludes `.github/workflows/**`. No push/commit attempted.
+- Decision: **STOP/close** pending maintainer action. No H202 fabrication; no exhausted-source re-probe; no full-suite re-run as ritual (the patched count is deterministic by the argument above).
+
+## Next task (maintainer-gated, unchanged — one precise item)
+With a credential/App that has **push + contents + workflows** (or via the GitHub web UI on `main`, or an external process outside the agent checkpoint), apply `patches/0001-gates-workflow-contract-fix.patch` to `main` (patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` / blob `1b72c9b` — unchanged by this cycle's prose-only edit), then:
+1. `python scripts/verify_gates_workflow_patch.py` → **CONTRACT SATISFIED / 0 violations** (idempotent after landing).
+2. `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed / 0 failed**.
+3. Focused set from inside the landed/worktree tree → **939 passed / 0 failed**.
+4. Confirm the Actions run on the landed commit is green (both jobs; lint must include `scripts/**` and pass `ruff check/format` on it; research_gates must pass the added perf step and the full suite at 100% branch coverage).
+5. Patched full suite → confirm **5718 passed / 51 skipped / 0 failed** (5711 + the 7 now-passing assertions) at 100.00% branch coverage. The `5697/48` figure in the patch header is historical; if the count differs, investigate rather than assuming the patch changed behaviour (it only edits `gates.yml`).
+
+If neither authorization exists → **STOP**: do not re-run the suite on the unchanged tree, do not re-probe exhausted sources, do not commit an empty/control-marker commit, do not fabricate H202 — report only that the blocker persists with the evidence above.
+
+## Do NOT Repeat
+- Any push attempt (push:false; 5+ consecutive cycles; five-consecutive-failure rule — not retried).
+- Committing/pushing the patch through the checkpoint.
+- Editing `.github/workflows/**`, `tests/test_gates_workflow.py`, or `.github/scripts/kilo-controller.sh`.
+- Re-running the patched full suite as ritual; the count is deterministic (patch edits only `gates.yml`).
+- Re-probing exhausted sources; fabricating H202; empty/control-marker commits; handoff-doc commits as project progress.
+- Citing `0f5297a`/`ec4ff6d`/`63a84ab`/`a03733e` as first-hand (absent from this shallow clone); the patch header now labels them historical.
+- Mistaking the throwaway patched-worktree verifier for evidence that live main is patched (live blob is `0ecc409b…`).
+
+## Unresolved (maintainer action required — unchanged)
+1. **Land the patch** with a `workflows`-scoped credential or via the web UI / external process outside the agent checkpoint. The checkpoint restores `.github/workflows` to origin/main and excludes those paths from staging. Land, then run steps 1–5.
+2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier exhausted (Cycles 313/319; N-CEN false premise Cycle 319). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
+
 # Cycle 1047 (2026-12-25 ~11:23Z; re-anchored at `origin/main` `599088a` == HEAD; clean tree; `git diff 80b8921 HEAD -- . ':(exclude)NEXT_TASK.md'` → 0 lines, so project content is identical to `80b8921`; no project code change; last real project commit per handoff record `8ac7894`)
 
 ## 2026-12-25 ~11:23Z — Current session: first-hand state confirmation at the exact tip `599088a`; blocker persists unchanged; no agent-executable task.
