@@ -1,13 +1,13 @@
-# Cycle 1032 (2026-12-25 ~05:45Z; HEAD `2a4cd0fc0f56c626817754d0d49e9d12cfab3894` == `origin/main`, working tree clean; project content identical to `c472d26beded6091bd8bdc9ed9596a8f480ea87d` (and `5489d9e`) — `git diff c472d26 HEAD -- src tests scripts run_*.py patches .github/workflows` = 0 lines; the only delta `c472d26..2a4cd0f` is this NEXT_TASK.md edit itself, not project progress)
+# Cycle 1033 (2026-12-25 ~06:25Z; HEAD `994bb8d227d68da8c548b7c63bd35f5c525891f7` == `origin/main`, working tree clean; project content identical to `c472d26beded6091bd8bdc9ed9596a8f480ea87d` — `git diff c472d26 HEAD -- src tests scripts run_*.py patches .github/workflows` = 0 lines; the only delta is this NEXT_TASK.md edit itself, not project progress)
 
-## 2026-12-25 ~05:45Z — Current session: re-anchored first-hand at HEAD `c472d26` == `origin/main`; all gates green except the maintainer-gated `tests/test_gates_workflow.py`.
+## 2026-12-25 ~06:25Z — Current session: re-anchored first-hand at HEAD `994bb8d` == `origin/main`; all gates green except the maintainer-gated `tests/test_gates_workflow.py`.
 
-- Re-anchor: `git rev-parse HEAD origin/main` → both `c472d26...`; `git status --porcelain` empty; branch `main` tracks `origin/main`; no maintainer commit and no paid/consensus authorization since `5489d9e`; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** H201 (exit 0).
-- Fresh bounded verification at `c472d26` (not a full-suite ritual re-run):
+- Re-anchor: `git rev-parse HEAD origin/main` → both `994bb8d...`; `git status --porcelain` empty; branch `main` tracks `origin/main`; no maintainer commit and no paid/consensus authorization since `5489d9e`; H-ID still **H201**; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** H201 (exit 0).
+- Fresh bounded verification at `994bb8d` (not a full-suite ritual re-run):
   - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **APPLY_CLEAN**.
   - `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (7 resolved); live unpatched `gates.yml` fails exactly the 7 contract assertions (lint ruff steps x2, editable install x2, perf-regression step, `push`/`pull_request` `scripts/**` path triggers x2).
-  - `python -m ruff check src tests run_*.py scripts` → all passed; `ruff format --check` → clean.
-  - `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED**.
+  - `python -m ruff check src tests run_*.py scripts` → all passed; `ruff format --check` → clean (410 files formatted).
+  - `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.420s < 5s, 10.7MB, 13668 trades).
 - Python env: numpy 2.5.5, pandas 3.1.2, pytest 9.2.0, ruff 0.17.8, yfinance 1.9.0 (Python 3.14.4).
 
 ## Blocker unchanged (read-only; same-day first-hand evidence in prior handoff; not re-probed per five-consecutive-failure rule)
