@@ -1,3 +1,17 @@
+# Cycle 1041 (2026-12-25 ~09:35Z; re-anchored at `origin/main` `9a3325c`; working tree clean; `git diff a2bead0 HEAD -- . ':(exclude)NEXT_TASK.md' ':(exclude)HANDOFF*.md'` → 0 lines, so every content-identical fact from Cycle 1040 transfers exactly; no project code change; last real project commit still `8ac7894`)
+
+## 2026-12-25 ~09:35Z — Current session: first-hand verification at tip `9a3325c`; blocker persists unchanged; still no agent-executable task.
+
+- Re-anchor: `git rev-parse HEAD origin/main` → both `9a3325c...`; clean tree before this edit; H-ID still **H201**; no maintainer commit and no paid/consensus authorization since `5489d9e`.
+- First-hand verification at the exact tip `9a3325c` (not ritual):
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **APPLY_CLEAN**.
+  - `python scripts/verify_gates_workflow_patch.py` → live unpatched `gates.yml` fails exactly the **7** contract assertions (2 ruff `scripts/**` targets, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers); patch resolves all 7 → **PATCH VERIFIED / 0 violations**.
+  - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (exit 0).
+  - `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.417s < 5s, 10.7MB, 13668 trades).
+  - `python -m ruff check src tests run_*.py scripts` → all passed; `ruff format --check` → clean (410 files).
+- Blocker re-confirmed read-only, not retried (five-consecutive-failure rule): `gh auth status` → `github-actions[bot]`/`ghs_` App token; `.permissions` all false; `.../actions/permissions/workflow` → HTTP 403; no push/commit attempted; `.github/scripts/kilo-controller.sh` restores/excludes `.github/workflows/**`.
+- Decision: **STOP/close** pending maintainer action. No project code change is available or warranted; no H202 fabrication; no exhausted-source re-probe; no suite re-run as ritual. See "Unresolved" and "Next task" below (unchanged).
+
 # Cycle 1040 (2026-12-25 ~09:17Z; re-anchored at `origin/main` `a2bead0`; working tree clean; `git diff f5fc04e HEAD -- . ':(exclude)NEXT_TASK.md' ':(exclude)HANDOFF*.md'` → 0 lines, so every content-identical fact from Cycle 1039 transfers exactly; no project code change; last real project commit still `8ac7894`)
 
 ## 2026-12-25 ~09:17Z — Current session: re-anchor at `a2bead0`; state re-confirmed first-hand; still no agent-executable task.
