@@ -24,8 +24,8 @@ pytest-cov>=4.1.0
 coverage>=6.0
 
 # Lint and format: the documented gates in AGENTS.md
-# (`python -m ruff check src tests run_*.py` and
-# `python -m ruff format --check src tests run_*.py`) are pinned contracts --
+# (`python -m ruff check src tests run_*.py scripts` and
+# `python -m ruff format --check src tests run_*.py scripts`) are pinned contracts --
 # `tests/test_ruff_reproducibility.py` pins the declaration and the committed
 # `[tool.ruff]*` configuration. `ruff` is declared as the optional `lint` extra
 # in pyproject.toml, and `pip install -r requirements.txt` does NOT install

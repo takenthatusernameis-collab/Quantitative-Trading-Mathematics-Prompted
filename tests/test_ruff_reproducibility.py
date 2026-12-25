@@ -43,3 +43,32 @@ def test_ruff_configuration_is_committed():
     pyproject = PYPROJECT.read_text()
     for header in ("tool.ruff", "tool.ruff.lint", "tool.ruff.format"):
         assert f"[{header}]" in pyproject, f"missing committed [{header}] section"
+
+
+def test_documented_lint_commands_include_scripts_and_match_patch():
+    """The documented lint command must match the workflow patch's added command.
+
+    The workflow fix adds ``scripts`` to both ruff invocations. If the quick
+    start (``requirements.txt``), ``AGENTS.md``, or ``README.md`` keeps the
+    pre-patch command, the documented gate and the CI gate disagree. The live
+    workflow itself is pinned separately by ``tests/test_gates_workflow.py``.
+    """
+    patch = (ROOT / "patches" / "0001-gates-workflow-contract-fix.patch").read_text()
+    patched_commands = set()
+    for line in patch.splitlines():
+        if line.startswith("+") and "run: python -m ruff " in line:
+            patched_commands.add(line.split("run: ", 1)[1].strip())
+
+    expected = {
+        "python -m ruff check src tests run_*.py scripts",
+        "python -m ruff format --check src tests run_*.py scripts",
+    }
+    assert expected <= patched_commands, (
+        "the workflow patch must add the scripts-lint ruff commands; "
+        f"found {sorted(patched_commands)}"
+    )
+
+    for doc in (ROOT / "AGENTS.md", ROOT / "README.md", ROOT / "requirements.txt"):
+        text = doc.read_text()
+        for command in expected:
+            assert command in text, f"{doc.name} does not document {command!r}"
