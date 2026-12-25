@@ -1,3 +1,27 @@
+# Cycle 1085 (2026-12-25 ~21:22Z; re-anchored at origin/main `4b98cd6` == HEAD == main; clean tree; H-ID still **H201**; no maintainer commit and no paid/consensus authorization)
+
+## 2026-12-25 ~21:22Z — Current session: bounded preflight at tip `4b98cd6`; blocker persists unchanged; STOP/close pending maintainer landing. Handoff-doc-only, not project progress.
+
+- Re-anchor: `git status --porcelain` → clean; `git fetch origin main` → `4b98cd6…` == HEAD == origin/main == main; `git diff HEAD origin/main -- . ':(exclude)NEXT_TASK.md'` → empty. H-ID still **H201**; `gh pr list`/`gh issue list` → empty (no maintainer signal); no paid/consensus authorization.
+- Landing kit re-verified first-hand at `4b98cd6`:
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → APPLY_CLEAN; patch sha256 `21949672…` unchanged; touches only `.github/workflows/gates.yml` (10 insertions / 2 deletions).
+  - `python scripts/verify_gates_workflow_patch.py` → live gates.yml fails exactly the **7** contract assertions (2 ruff `scripts` targets, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers), then **PATCH VERIFIED / 0 violations**; live gates sha256 `0ecc409b…`/blob `a8126b8…` → **STILL UNPATCHED** (patched target `62bd6f94…`/blob `1b72c9b…`).
+  - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (exit 0).
+- Credentials/authorization re-confirmed read-only (not retried past the five-consecutive-failure rule): `github-actions[bot]`/`ghs_`, repo `permission: none` (push:false), `.../actions/permissions/workflow` → HTTP 403; `.github/scripts/kilo-controller.sh` restores/excludes `.github/workflows/**`. Patch is **unlandable by this agent**.
+- Decision: **STOP/close** pending maintainer landing or H202 authorization. Free-data frontier closed (H201 REJECT 4/8, Cycle 310; H202 requires paid/consensus authorization). No project code change available or warranted; no H202 fabrication; no exhausted-source re-probe; no ritual suite re-run (counts transfer from content-identical prior tips).
+
+## Next task (conditional, one precise item — maintainer-gated landing or H202 authorization)
+
+The only agent-executable action is to check whether either maintainer input has arrived; otherwise STOP. With a credential/App that has **push + contents + workflows** (or via the web UI / external process outside the checkpoint), apply `patches/0001-gates-workflow-contract-fix.patch` to `main` (patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` / blob `1b72c9b84549cfba7a9f26cd1e68ac589bf3413`), retaining the patch fixture, then:
+
+1. `python scripts/verify_gates_workflow_patch.py` → **CONTRACT SATISFIED / 0 violations**.
+2. `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed / 0 failed**.
+3. Focused 7-file set → **943 passed / 0 failed** (unpatched 936 / 7; delta = the 7 gated assertions).
+4. Confirm the Actions run on the landed commit is green (both jobs; lint includes `scripts/**`; perf gate passes; full suite at 100% branch coverage).
+5. Patched full suite → **5719 / 51 / 0** on 3.12+coverage (unpatched **5712 / 7 / 51**; collection 5770); on 3.14.4 without coverage expect **5722 / 48 / 0** (unpatched **5715 / 7 / 48**). Investigate any count difference rather than assuming the patch changed behaviour (it edits only gates.yml).
+
+If neither the landing nor a paid/consensus authorization exists → **STOP/close**: do not retry push, do not re-run the full suite on the unchanged tree, do not re-probe exhausted sources, do not commit an empty/control-marker commit, do not fabricate H202 — report only that the blocker persists with the evidence above. If a paid/consensus source is authorized instead → pre-register H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` and bump `AGENTS.md` + `HYPOTHESIS_SPEC.md` together (do not fabricate H202 before the source is authorized).
+
 # Cycle 1084 (2026-12-25 ~21:20Z; re-anchored at origin/main `ff3f139` == HEAD == main; clean tree; H-ID still **H201**; no maintainer commit and no paid/consensus authorization)
 
 ## 2026-12-25 ~21:20Z — Current session: first-hand preflight at the exact current tip `ff3f139`; blocker persists unchanged; STOP/close pending maintainer landing. Handoff-doc-only, not project progress.
