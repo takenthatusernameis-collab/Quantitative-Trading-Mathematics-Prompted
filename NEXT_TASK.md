@@ -12,7 +12,7 @@
 
 ## 2026-12-25 ~07:45Z — Exact-tip re-verification (first-hand at 9a4d4af; not ritual)
 
-- `git rev-parse HEAD origin/main` → both `9a4d4af...`; working tree clean before this edit; `git diff e619c1b HEAD -- src tests scripts run_*.py patches .github/workflows` → 0 lines (project content identical to the last real commit `8ac7894`; `9a4d4af` is handoff-doc-only).
+- `git rev-parse HEAD origin/main` → both `4d1df15...` (HEAD `4d1df15` is a handoff-doc-only commit touching only `NEXT_TASK.md`; project content identical to `9a4d4af` and to the last real commit `8ac7894`); `git status --porcelain` empty; `git diff e619c1b HEAD -- src tests scripts run_*.py patches .github/workflows` → 0 lines.
 - `python generate_experiment_lineage.py --check` → **OK**. The prior "regeneration produced a 5637-insertion / 329-deletion diff" observation was a false alarm: the committed report is in sync, and the invariant is pinned by `tests/test_generate_experiment_lineage_root.py` (4 tests pass unpatched). No action taken on the report.
 - Landing kit at the exact tip: `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (same 7 live violations: 2 ruff `scripts/**` targets, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers).
 - Focused set at the exact tip, unpatched (`tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py tests/test_runner_import_contract.py tests/test_statistics.py tests/test_performance_regression_gate.py`) → **932 passed / 7 failed (4.80s)**; the 7 are exactly the maintainer-gated workflow assertions (the perf-gate test itself passes). Throwaway worktree at `9a4d4af` + patch → **939 passed / 0 failed (5.45s)**; patched gates sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`/blob `1b72c9b`; live gates sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9`/blob `a8126b842f3def478b865511d7a9834808a86967`.
@@ -26,6 +26,12 @@
 - No push/commit attempted; do not attempt to land the patch through the checkpoint; do not push; do not fabricate H202; no re-probe; no empty commit; no suite re-run as ritual.
 
 ## Approaches already failed and why (do not repeat)
+
+## 2026-12-25 ~07:35Z — This session (first-hand at tip `4d1df15`)
+
+- Verified firsthand (not ritual): `verify_gates_workflow_patch.py` → PATCH VERIFIED / 0 violations (live gates.yml fails all 7 assertions); `verify_hypothesis_inventory.py` → IN SYNC H201; `backtest_perf_regression_gate.py` → PERF GATE PASSED (0.423s < 5s); `ruff check` + `ruff format --check` → clean (410 files).
+- Blocker unchanged and confirmed read-only: no push (`push:false`), no `workflows` scope, `.../actions/permissions/workflow` → HTTP 403, `.github/scripts/kilo-controller.sh` restores/excludes `.github/workflows/**`. No push/commit attempted (deterministic blocker; five-consecutive-failure rule — not retried).
+- Decision: **STOP/close** pending maintainer action. No project code change available; no H202 fabrication; no exhausted-source re-probe; no suite re-run as ritual.
 (a) agent `git push` of the workflow — rejected/403 (`push:false`, no `workflows` scope, 5+ cycles); (b) committing/patching `.github/workflows/**` through the checkpoint — reverted/excluded by `kilo-controller.sh` (`0f5297a` → `ec4ff6d`); (c) re-running identical verification/probes — does not change the credential blocker; (d) fixing the 7 assertions in non-workflow files — impossible, they parse `.github/workflows/gates.yml` contents; (e) fabricating H202 / re-probing exhausted free sources — prohibited and would not satisfy the pre-registered gates.
 
 ## Next task (maintainer-gated, unchanged — one precise item)
