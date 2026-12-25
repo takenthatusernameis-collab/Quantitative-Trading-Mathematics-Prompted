@@ -53,7 +53,9 @@ def test_check_accepts_the_committed_report() -> None:
 
 def test_check_detects_drift(tmp_path: Path) -> None:
     drifted = tmp_path / "EXPERIMENT_LINEAGE_REPORT.md"
-    drifted.write_text(COMMITTED.read_text().replace("**Total Experiments:** 174", "**Total Experiments:** 173", 1))
+    drifted.write_text(
+        COMMITTED.read_text().replace("**Total Experiments:** 174", "**Total Experiments:** 173", 1)
+    )
     result = _run("--check", "--output", str(drifted))
     assert result.returncode == 1
     assert "DRIFT" in result.stderr
