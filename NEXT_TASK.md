@@ -1,3 +1,20 @@
+# Cycle 1037 (2026-12-25 ~08:20Z; re-anchored at `origin/main` `903e339`; local checkout was stale at `994bb8d` (Cycle 1032) and was fast-forwarded with `git merge --ff-only origin/main` before verification; working tree clean before this handoff-doc edit; project content identical to `9a4d4af` and to the last real commit `8ac7894` — the only delta `9a4d4af..903e339` is `NEXT_TASK.md` (17 insertions / 1 deletion), so all content-identical prior evidence transfers)
+
+## 2026-12-25 ~08:20Z — Current session: re-anchored first-hand at `903e339`; the maintainer-gated task still cannot be executed by this agent; no project code changes.
+
+- Re-anchor: `git rev-parse HEAD origin/main` → both `903e339...`; `git status --porcelain` empty after the fast-forward; branch `main` tracks `origin/main`; H-ID still **H201**; no maintainer commit and no paid/consensus authorization since `5489d9e`.
+- First-hand focused verification at the exact tip `903e339` (not a full-suite ritual):
+  - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **APPLY_CLEAN**.
+  - `python scripts/verify_gates_workflow_patch.py` → live unpatched `gates.yml` fails exactly the **7** contract assertions (2 ruff `scripts/**` targets, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers); the patch resolves all 7.
+  - Focused set unpatched (`tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py tests/test_runner_import_contract.py tests/test_statistics.py tests/test_performance_regression_gate.py`) → **932 passed / 7 failed (5.42s)**; the 7 failures are exactly the maintainer-gated workflow assertions (the perf-gate test itself passes).
+  - Throwaway detached worktree at `903e339` + patch → `verify_gates_workflow_patch.py` reports the patched `gates.yml` satisfies the contract (sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`/blob `1b72c9b`), and the focused set → **939 passed / 0 failed (5.19s)**; live unpatched `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9`/blob `a8126b842f3def478b865511d7a9834808a86967`. Worktree removed afterwards; no repo changes.
+  - `python scripts/backtest_perf_regression_gate.py` → **PERF GATE PASSED** (0.419s < 5s, 10.7MB, 13668 trades) using a fresh venv (`/home/runner/work/_temp/kilo-tmp/kilo/qtr-venv`) with numpy 2.5.5 / pandas 3.1.2 / pytest 9.2.0 / ruff 0.17.8; the session shell's `/usr/bin/python` has none of these, so it was not used for the gates.
+  - `python -m ruff check src tests run_*.py scripts` → all passed; `ruff format --check` → clean (410 files).
+  - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** H201 (exit 0).
+- Environment note: the bare session shell lacks numpy/pandas/pytest/ruff; the venv above is the reproducible way to run the gates. It is outside the repo and does not affect the artifact state.
+- `gh`/push unchanged: no push/commit attempted; the workflow remains unpatched on `main` (live blob `a8126b8...`). This session only updated `NEXT_TASK.md`; the controller will checkpoint that handoff doc (workflow paths are excluded from staging). No H202 fabrication; no exhausted-source re-probe; no full-suite re-run as ritual.
+- Decision: **STOP/close** pending maintainer action. No project code change is available: the only outstanding item is the maintainer-gated workflow landing, and the free-data research frontier is closed (H201 REJECT 4/8, Cycle 310; H202 requires paid/consensus authorization).
+
 # Cycle 1036 (2026-12-25 ~07:45Z; HEAD `9a4d4af` == `origin/main`, working tree clean before this handoff-doc edit; `git diff e619c1b HEAD -- src tests scripts run_*.py patches .github/workflows` = 0 lines — `9a4d4af` is a handoff-doc-only checkpoint, NOT project progress; the last real project commit is `8ac7894`)
 
 ## 2026-12-25 ~07:27Z — Current session: re-anchored at HEAD `6a644a5` == `origin/main`; blocker unchanged; no project code changes made (blocked task cannot be executed by this agent).
@@ -39,7 +56,7 @@ With a credential/App that has **push + contents + workflows** (or via the GitHu
 
 1. `python scripts/verify_gates_workflow_patch.py` → **CONTRACT SATISFIED / 0 violations**.
 2. `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 passed / 0 failed**.
-3. Focused set from inside the landed/worktree tree → **939 passed / 0 failed** (932 passed / 7 failed unpatched at the same tip; the extra 7 are the now-passing workflow assertions).
+3. Focused set from inside the landed/worktree tree → **939 passed / 0 failed** (first-hand at `903e339` this session: 932 passed / 7 failed unpatched, 939/0 patched; the extra 7 are the now-passing workflow assertions).
 4. Confirm the Actions run on the landed commit is green.
 5. Patched full suite already proven at content-identical tip: **5714 passed / 51 skipped / 0 failed at 100.00% branch coverage** — do not re-run as ritual.
 
