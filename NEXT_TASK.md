@@ -1,4 +1,4 @@
-# Cycle 1025 (2026-12-25; control-marker chain `5e6413d` → `94fccc2` → `5e77e74` → `b5fc74a` → `637e803` → `bb91dd4` (handoff-doc-only checkpoints; all content-identical to project tip `288dcec`); HEAD `73fdf8f` == `origin/main` (re-anchored from `beaaa55`; this session's handoff-doc edits are uncommitted); live gates.yml blob `a8126b8`/sha `0ecc409b...` unpatched; workflow landing blocked by checkpoint/token, not by the patch; no remote branch carries the patched gates.yml)
+# Cycle 1026 (2026-12-25 ~03:32Z; HEAD `73fdf8f` == `origin/main`, tree clean, live gates.yml blob `a8126b8`/sha `0ecc409b...` unpatched; workflow landing blocked by checkpoint/token, not by the patch; no remote branch carries the patched gates.yml)
 
 ## 2026-12-25 ~03:50Z Fresh Verification — HEAD `73fdf8f` (handoff-doc-only; content-identical to `4efacf6`/`10a6355`/`288dcec`; tree clean before this edit)
 
