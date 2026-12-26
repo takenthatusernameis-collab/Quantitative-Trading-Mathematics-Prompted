@@ -64,6 +64,14 @@ SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
 ARCHIVE_HOST = "https://www.sec.gov"
 CACHE_DIR = Path(".cache") / "13f"
 
+# Information-table fetch outcomes. A boolean cannot express the difference
+# between "the filing has no XML info table" and "we could not tell", and the
+# probe's whole point is to keep those diagnoses apart.
+FETCH_HOLDINGS = "holdings"
+FETCH_XML_UNUSABLE = "xml_unusable"
+FETCH_TEXT_ONLY = "text_only"
+FETCH_UNAVAILABLE = "unavailable"
+
 # Major institutional 13F filers (CIKs) - curated universe for reproducibility.
 # Rebuilt 2026-12-26 by scripts/rebuild_13f_cik_map.py: every CIK is resolved
 # from SEC company_tickers.json and/or the EDGAR company browse feed, verified
@@ -338,25 +346,39 @@ def fetch_13f_holdings_table_with_format(
     user_agent: str | None = None,
     timeout: float = 30.0,
 ) -> tuple[pd.DataFrame, bool]:
-    """Fetch the information table and report whether XML candidates exist.
+    """Fetch the information table and report the filing's XML state.
 
-    Returns ``(frame, has_xml_candidates)``. ``has_xml_candidates`` is False when
-    the filing has no XML information-table document at all (a legacy
-    SGML/text-only 13F-HR) or the index cannot be read; it is True whenever the
-    filing declares XML candidates, even if none of them parsed to holdings (a
-    parser/content problem that should stay visible rather than look like a
-    genuine zero holding).
+    Returns ``(frame, xml_state)`` where ``xml_state`` is one of:
+
+    ``"holdings"``
+        A parsed information table yielded positions.
+    ``"xml_unusable"``
+        The filing declares XML information-table candidates and at least one
+        was retrieved, but none yielded positions (wrong document, XML parse
+        error, or a genuinely empty table). This is a parser/content problem,
+        not a legacy text-only filing.
+    ``"text_only"``
+        The filing index was readable and declares no XML information-table
+        document (a legacy SGML/text-only 13F-HR).
+    ``"unavailable"``
+        The filing index could not be read, or no XML candidate could be
+        retrieved (network/access failure). The filing's XML status is unknown
+        and must not be reported as text-only.
     """
     loaded = _load_filing_documents(cik, accession_number, timeout=timeout)
     if loaded is None:
-        return pd.DataFrame(), False
+        return pd.DataFrame(), FETCH_UNAVAILABLE
     documents, candidates = loaded
+    if not candidates:
+        return pd.DataFrame(), FETCH_TEXT_ONLY
 
+    retrieved = 0
     for info_table_url in candidates:
         try:
             xml_text = _http_get(info_table_url, timeout=timeout).decode("utf-8")
         except Exception:
             continue
+        retrieved += 1
         try:
             root = ET.fromstring(xml_text)
         except ET.ParseError:
@@ -371,9 +393,11 @@ def fetch_13f_holdings_table_with_format(
         df.columns = [c.lower() for c in df.columns]
         df["cik"] = normalize_cik(cik)
         df["accession_number"] = accession_number
-        return df, True
+        return df, FETCH_HOLDINGS
 
-    return pd.DataFrame(), bool(candidates)
+    if retrieved:
+        return pd.DataFrame(), FETCH_XML_UNUSABLE
+    return pd.DataFrame(), FETCH_UNAVAILABLE
 
 
 def fetch_13f_holdings_table(
@@ -434,6 +458,7 @@ def coverage_for_cik(
             "zero_position_filings": 0,
             "zero_position_filings_text_only": 0,
             "zero_position_filings_with_xml_info_table": 0,
+            "zero_position_filings_unavailable": 0,
         }
 
     filings = extract_13f_filings(submissions)
@@ -453,6 +478,7 @@ def coverage_for_cik(
             "zero_position_filings": 0,
             "zero_position_filings_text_only": 0,
             "zero_position_filings_with_xml_info_table": 0,
+            "zero_position_filings_unavailable": 0,
         }
 
     filings["acceptance_dt"] = filings["acceptance_datetime"].apply(parse_acceptance_datetime)
@@ -463,10 +489,11 @@ def coverage_for_cik(
     zero_position_filings = 0
     zero_position_filings_text_only = 0
     zero_position_filings_with_xml_info_table = 0
+    zero_position_filings_unavailable = 0
     filing_lags = []
 
     for row in filings.itertuples(index=False):
-        holdings, has_xml_candidates = fetch_13f_holdings_table_with_format(
+        holdings, xml_state = fetch_13f_holdings_table_with_format(
             cik,
             row.accession_number,
         )
@@ -476,10 +503,12 @@ def coverage_for_cik(
             filings_with_positions += 1
         else:
             zero_position_filings += 1
-            if has_xml_candidates:
+            if xml_state == FETCH_TEXT_ONLY:
+                zero_position_filings_text_only += 1
+            elif xml_state == FETCH_XML_UNUSABLE:
                 zero_position_filings_with_xml_info_table += 1
             else:
-                zero_position_filings_text_only += 1
+                zero_position_filings_unavailable += 1
         # Filing lag = acceptance - report_date
         if pd.notna(row.acceptance_dt) and pd.notna(row.report_dt):
             lag = (row.acceptance_dt - row.report_dt).days
@@ -510,6 +539,7 @@ def coverage_for_cik(
         "zero_position_filings": zero_position_filings,
         "zero_position_filings_text_only": zero_position_filings_text_only,
         "zero_position_filings_with_xml_info_table": (zero_position_filings_with_xml_info_table),
+        "zero_position_filings_unavailable": zero_position_filings_unavailable,
     }
 
 
@@ -577,6 +607,11 @@ def probe(
         else 0,
         "total_zero_position_filings_with_xml_info_table": int(
             frame["zero_position_filings_with_xml_info_table"].sum()
+        )
+        if len(frame)
+        else 0,
+        "total_zero_position_filings_unavailable": int(
+            frame["zero_position_filings_unavailable"].sum()
         )
         if len(frame)
         else 0,

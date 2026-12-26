@@ -191,6 +191,106 @@ def test_fetch_13f_holdings_table_prefers_numeric_info_table(monkeypatch):
     assert len(frame) == 2
 
 
+def _stub_filing_index(items: list[str]) -> dict:
+    return {"directory": {"item": [{"name": name} for name in items]}}
+
+
+def test_fetch_13f_holdings_unavailable_when_index_unreadable(monkeypatch):
+    module = _load_script()
+
+    def fake_http_get(url, *, timeout=60.0):
+        raise OSError("network down")
+
+    monkeypatch.setattr(module, "_http_get", fake_http_get)
+    frame, state = module.fetch_13f_holdings_table_with_format("0001067983", "0001067983-26-000001")
+
+    assert frame.empty
+    assert state == module.FETCH_UNAVAILABLE
+
+
+def test_fetch_13f_holdings_unavailable_when_no_xml_candidate_retrievable(monkeypatch):
+    module = _load_script()
+    accession = "0001067983-26-000001"
+    documents = {
+        name: module.filing_document_url("0001067983", accession, name)
+        for name in ("primary_doc.html", "12345.xml")
+    }
+
+    def fake_http_get(url, *, timeout=60.0):
+        if url == module.filing_index_url("0001067983", accession):
+            return json.dumps(_stub_filing_index(documents)).encode()
+        raise OSError("candidate unreachable")
+
+    monkeypatch.setattr(module, "_http_get", fake_http_get)
+    frame, state = module.fetch_13f_holdings_table_with_format("0001067983", accession)
+
+    assert frame.empty
+    assert state == module.FETCH_UNAVAILABLE
+
+
+def test_fetch_13f_holdings_xml_unusable_when_candidate_retrieved_but_empty(monkeypatch):
+    module = _load_script()
+    accession = "0001067983-26-000001"
+    documents = {
+        name: module.filing_document_url("0001067983", accession, name)
+        for name in ("primary_doc.html", "12345.xml")
+    }
+
+    def fake_http_get(url, *, timeout=60.0):
+        if url == module.filing_index_url("0001067983", accession):
+            return json.dumps(_stub_filing_index(documents)).encode()
+        if url == documents["12345.xml"]:
+            return _stub_13f_xml(0).encode()
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr(module, "_http_get", fake_http_get)
+    frame, state = module.fetch_13f_holdings_table_with_format("0001067983", accession)
+
+    assert frame.empty
+    assert state == module.FETCH_XML_UNUSABLE
+
+
+def test_fetch_13f_holdings_text_only_when_no_xml_candidates(monkeypatch):
+    module = _load_script()
+    accession = "0001067983-26-000001"
+    documents = {
+        "primary_doc.html": module.filing_document_url("0001067983", accession, "primary_doc.html")
+    }
+
+    def fake_http_get(url, *, timeout=60.0):
+        if url == module.filing_index_url("0001067983", accession):
+            return json.dumps(_stub_filing_index(documents)).encode()
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr(module, "_http_get", fake_http_get)
+    frame, state = module.fetch_13f_holdings_table_with_format("0001067983", accession)
+
+    assert frame.empty
+    assert state == module.FETCH_TEXT_ONLY
+
+
+def test_fetch_13f_holdings_holdings_state(monkeypatch):
+    module = _load_script()
+    accession = "0001067983-26-000001"
+    documents = {
+        name: module.filing_document_url("0001067983", accession, name)
+        for name in ("primary_doc.html", "12345.xml")
+    }
+
+    def fake_http_get(url, *, timeout=60.0):
+        if url == module.filing_index_url("0001067983", accession):
+            return json.dumps(_stub_filing_index(documents)).encode()
+        if url == documents["12345.xml"]:
+            return _stub_13f_xml(2).encode()
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr(module, "_http_get", fake_http_get)
+    frame, state = module.fetch_13f_holdings_table_with_format("0001067983", accession)
+
+    assert len(frame) == 2
+    assert state == module.FETCH_HOLDINGS
+
+
 # --------------------------------------------------------------------------- #
 # Acceptance datetime parsing
 # --------------------------------------------------------------------------- #
@@ -290,8 +390,8 @@ def test_coverage_for_cik_computes_lags_and_positions(monkeypatch):
         # First filing has positions, second has a legacy text-only filing
         if "000001" in accession_number:
             frame = pd.DataFrame({"cusip": ["123456001", "123456002"], "value": [1000000, 2000000]})
-            return frame, True
-        return pd.DataFrame(), False
+            return frame, module.FETCH_HOLDINGS
+        return pd.DataFrame(), module.FETCH_TEXT_ONLY
 
     monkeypatch.setattr(module, "cached_submissions", fake_cached_submissions)
     monkeypatch.setattr(
@@ -328,7 +428,7 @@ def test_coverage_for_cik_distinguishes_xml_zero_from_text_only(monkeypatch):
         cik, accession_number, user_agent=None, timeout=30.0
     ):
         # XML candidates exist but parse to zero: a parser/content problem.
-        return pd.DataFrame(), True
+        return pd.DataFrame(), module.FETCH_XML_UNUSABLE
 
     monkeypatch.setattr(module, "cached_submissions", fake_cached_submissions)
     monkeypatch.setattr(
@@ -342,6 +442,38 @@ def test_coverage_for_cik_distinguishes_xml_zero_from_text_only(monkeypatch):
     assert result["zero_position_filings"] == 2
     assert result["zero_position_filings_text_only"] == 0
     assert result["zero_position_filings_with_xml_info_table"] == 2
+
+
+def test_coverage_for_cik_unavailable_not_counted_as_text_only(monkeypatch):
+    """A filing whose XML status is unknown must not be reported as text-only.
+
+    Regression guard: an unreadable submissions index or unreachable XML
+    candidates produce ``"unavailable"`` rather than masquerading as legacy
+    text-only 13F-HR filings.
+    """
+    module = _load_script()
+
+    def fake_cached_submissions(cik, cache_dir, fetch=True, refresh=False, retries=3):
+        return _stub_submissions_with_filings(1)
+
+    def fake_fetch_13f_holdings_table_with_format(
+        cik, accession_number, user_agent=None, timeout=30.0
+    ):
+        return pd.DataFrame(), module.FETCH_UNAVAILABLE
+
+    monkeypatch.setattr(module, "cached_submissions", fake_cached_submissions)
+    monkeypatch.setattr(
+        module, "fetch_13f_holdings_table_with_format", fake_fetch_13f_holdings_table_with_format
+    )
+
+    result = module.coverage_for_cik("0001067983", "Berkshire Hathaway Inc.", fetch=False)
+
+    assert result["filings_downloaded"] == 1
+    assert result["filings_with_positions"] == 0
+    assert result["zero_position_filings"] == 1
+    assert result["zero_position_filings_text_only"] == 0
+    assert result["zero_position_filings_with_xml_info_table"] == 0
+    assert result["zero_position_filings_unavailable"] == 1
 
 
 def test_coverage_for_cik_handles_missing_submissions(monkeypatch):
@@ -391,6 +523,7 @@ def test_probe_records_bad_cik_without_crashing(monkeypatch):
             "zero_position_filings": 0,
             "zero_position_filings_text_only": 0,
             "zero_position_filings_with_xml_info_table": 0,
+            "zero_position_filings_unavailable": 0,
         }
 
     # Keep the test hermetic: ``probe`` resolves the CIK->name map through
@@ -457,8 +590,8 @@ def test_main_offline_integration_partial_coverage(monkeypatch, capsys):
     ):
         # Alternate: one with positions, one without (legacy text-only)
         if "000001" in accession_number:
-            return pd.DataFrame({"cusip": ["123456001"]}), True
-        return pd.DataFrame(), False
+            return pd.DataFrame({"cusip": ["123456001"]}), module.FETCH_HOLDINGS
+        return pd.DataFrame(), module.FETCH_TEXT_ONLY
 
     monkeypatch.setattr(module, "cached_submissions", fake_cached_submissions)
     monkeypatch.setattr(
