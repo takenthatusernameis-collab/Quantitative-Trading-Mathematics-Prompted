@@ -2522,3 +2522,23 @@ N-CEN reachable but flow not bounded; N-PORT holdings-only); `src/qtr` unchanged
 **Precise next task.** Await maintainer action on the two blocked items (land `patches/0001-gates-workflow-contract-fix.patch` with workflows-scoped credentials; authorize a paid/consensus source to open H202). Absent authorization, the free-data research frontier is evidenced exhausted — no further free-data family search is warranted. Do **not** fabricate H202, re-run the baseline, or re-probe N-CEN.
 
 **Cycle 319 complete.** Last free-data candidate (N-CEN flow) evidenced a false premise; program closure fully evidenced; `src/qtr` unchanged.
+
+## Cycle 320 (2026-12-26) — H199 committed artifact found coverage-invalid; its REJECT is not a clean walk-forward
+
+**Context.** During a read-only freshness/coverage audit of the most recent NF runs (H199/H200/H201), the committed H199 artifact was checked against its own pre-registered sample. H200/H201 match their registered verdicts. H199 does not.
+
+**Finding (durable, evidence-based).**
+- `run_nf_20261122_04_size_premium.py:565` calls `shares_probe.frame_periods(12)`, i.e. the 12 most recent completed SEC quarters CY2023Q4–CY2026Q3, not a 2015–2026 history. With `PIT_LAG_DAYS=90`, the first usable shares refresh is **2024-03-31**.
+- The pre-registration is 2015-01-01 → 2026-11-21 with train ending 2021-12-31 and validation ending 2023-12-31. Both windows therefore contain **zero** market-cap observations. The test period (2024–2026) has data.
+- Committed artifact `nf_20261122_04_size_premium_20261123_004459`: all four `wf_train_sharpe` values are `0.0`; `selected` is the first grid row `{n_bins:3, vol_target:0.1}`; `wf_train_sharpe`/`train_selected_sharpe` are `0.0`; `val` is flat (0 trades, 0.0 Sharpe/PF/maxDD, 520 periods); `test` is active (Sharpe `0.6878`, PF `1.1307`, 689 trades); `oos_val_test` Sharpe `0.5291` is the zero-val + active-test mixture.
+- **Consequence:** the committed H199 REJECT 3/8 and OOS `+0.529` are **not a validated walk-forward result**. The size premium remains untested on a valid train/val/OOS split. Do not cite H199 as evidence against the size premium. The free-data cross-section program's "near-exhausted" characterization should be read with this caveat for the size mechanism specifically.
+
+**What changed (durable, additive; no frozen number/artifact/runner/src change).**
+- `scripts/diagnose_h199_feature_coverage.py` — read-only coverage/degeneracy diagnostic; `--json`/`--strict`; `--strict` exits 1 when `walk_forward_invalid` is true.
+- `tests/test_diagnose_h199_feature_coverage.py` — 4 tests: `frame_periods` parity with the probe, the committed H199 artifact is flagged coverage-invalid/selection-degenerate/val-flat/walk-forward-invalid, a 52-quarter full-history control covers train/val, and the diagnostic is read-only.
+
+**Verification this session.**
+- New + H199 tests → **27 passed / 0 failed**; broader set → **1306 passed / 1 skipped / 0 failed**; full suite excluding `tests/test_gates_workflow.py` → **5752 passed / 48 skipped / 0 failed** (8:01); `ruff` clean; `verify_hypothesis_inventory.py` → IN SYNC H201; unpatched `tests/test_gates_workflow.py` → 7 failed / 0 passed (maintainer-gated gates.yml content); `verify_gates_workflow_patch.py` → PATCH VERIFIED.
+- `src/qtr`, runners, gates, thresholds, frozen numbers, and all prior artifacts unchanged. No new H-ID fabricated; high-water mark remains H201.
+
+**Precise next task.** Maintainer authorization to re-execute H199 with full PIT share history covering the pre-registered 2015-01-01 start: fetch ~52 quarters (CY2013Q4–CY2026Q3; ~52 SEC frame requests) and add a coverage guard that fails unless the first usable refresh <= train_end and <= val_end. Re-execute on the cached price panel + fresh SEC frames and record under a new H-ID or an explicit H199-correction amendment, updating `HYPOTHESIS_SPEC.md`/`AGENTS.md`/the register together. Verify with the diagnostic (`walk_forward_invalid: false`), the H199 test file, and the full suite excluding the gated workflow test. Until authorized, treat H199 as coverage-invalid, not as a clean REJECT; do not re-run with 12 quarters, do not modify the frozen artifact/verdict, and do not fabricate H202 or a new equity cross-section.
