@@ -1,4 +1,4 @@
-# Cycle 1108 (2026-12-26; HEAD == origin/main == `40ffd9d`; working tree clean; H-ID still **H201**)
+# Cycle 1109 (2026-12-26; HEAD == origin/main == `421935e`; content tip `40ffd9d`; working tree clean except the two handoff docs (uncommitted); H-ID still **H201**)
 
 ## What changed (committed in `40ffd9d`)
 
@@ -11,6 +11,7 @@ Fixed a real regression introduced by `5fe7b19`: `5fe7b19` reordered `INSTITUTIO
 - `python -m pytest -q -W error tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py` → **36 passed / 0 failed** (probe 17 + rebuild CIK-map 19).
 - Full suite baseline at `a020b81` + fix: 5729 passed / 48 skipped / 7 failed — the 7 are exactly the maintainer-gated `tests/test_gates_workflow.py` assertions (unpatched `gates.yml`).
 - `ruff check` + `ruff format --check` clean on both changed files.
+- Cycle 1109 re-check (2026-12-26): `tests/test_verify_gates_workflow_patch.py` → **19 passed**; `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0 violations** at current HEAD; `tests/test_gates_workflow.py` → **7 failed** (the same maintainer-gated assertions, unchanged); `scripts/verify_hypothesis_inventory.py` → IN SYNC H201. Full suite not re-run (content-identical baseline 5729/48/7; no-ritual rule).
 
 ## Status
 
