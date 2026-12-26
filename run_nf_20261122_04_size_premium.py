@@ -84,6 +84,7 @@ import datetime as dt
 import importlib.util
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -293,6 +294,70 @@ def build_monthly_shares_panel(
 # ---------------------------------------------------------------------------
 
 
+PRICE_CACHE_CHECKPOINT_EVERY = 25
+
+
+def _save_price_cache(
+    closes: pd.DataFrame,
+    coverage: dict[str, dict],
+    cache_dir: Path,
+) -> None:
+    """Atomically persist the price panel and its per-ticker coverage."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    panel_path = cache_dir / "price_panel.parquet"
+    coverage_path = cache_dir / "price_coverage.json"
+    tmp_panel = cache_dir / "price_panel.parquet.tmp"
+    tmp_coverage = cache_dir / "price_coverage.json.tmp"
+    closes.to_parquet(tmp_panel)
+    tmp_coverage.write_text(json.dumps(coverage, indent=2) + "\n")
+    os.replace(tmp_panel, panel_path)
+    os.replace(tmp_coverage, coverage_path)
+
+
+def _load_price_cache(
+    tickers: list[str],
+    start: str,
+    end: str,
+    cache_dir: Path,
+    refresh: bool,
+) -> tuple[pd.DataFrame, dict[str, dict]]:
+    """Return a cached panel/coverage that spans the requested window, or empty.
+
+    A cached panel is reused only when it covers ``[start, end]``; otherwise the
+    caller refetches every ticker so a stale window can never leak into a run.
+    """
+    panel_path = cache_dir / "price_panel.parquet"
+    coverage_path = cache_dir / "price_coverage.json"
+    if refresh or not (panel_path.exists() and coverage_path.exists()):
+        return pd.DataFrame(), {}
+    try:
+        closes = pd.read_parquet(panel_path)
+        coverage = json.loads(coverage_path.read_text())
+    except Exception:
+        return pd.DataFrame(), {}
+    if closes.empty:
+        return pd.DataFrame(), {}
+    if not isinstance(closes.index, pd.DatetimeIndex):
+        return pd.DataFrame(), {}
+    if closes.index.min() > pd.Timestamp(start) or closes.index.max() < pd.Timestamp(end):
+        return pd.DataFrame(), {}
+    for ticker in closes.columns:
+        if ticker not in coverage:
+            column = closes[ticker]
+            first_valid = column.first_valid_index()
+            last_valid = column.last_valid_index()
+            coverage[ticker] = {
+                "has_data": True,
+                "rows": int(column.notna().sum()),
+                "attempts": 1,
+                "transient_failures": 0,
+                "first_date": str(first_valid.date()) if first_valid is not None else "",
+                "last_date": str(last_valid.date()) if last_valid is not None else "",
+            }
+    coverage = {ticker: row for ticker, row in coverage.items() if ticker in closes.columns}
+    return closes, coverage
+
+
 def load_price_panel(
     tickers: list[str],
     start: str = START,
@@ -306,51 +371,71 @@ def load_price_panel(
     """Download (or load cached) daily closes for the universe.
 
     Returns ``(closes, coverage)`` where ``closes`` is a date x ticker panel of
-    raw yfinance closes and ``coverage`` records per-ticker metadata.
-    Cached to ``<cache_dir>/price_panel.parquet`` + ``<cache_dir>/price_coverage.json``.
+    raw yfinance closes and ``coverage`` records per-ticker metadata.  The panel
+    is cached to ``<cache_dir>/price_panel.parquet`` +
+    ``<cache_dir>/price_coverage.json`` and checkpointed every
+    ``PRICE_CACHE_CHECKPOINT_EVERY`` tickers plus on any exception, so a long
+    fetch is resumable: an interrupted run keeps the names already downloaded
+    and the next call fetches only the missing ones.  A cached panel that does
+    not span the requested ``[start, end]`` window is ignored and refetched.
     """
     cache_dir = Path(cache_dir) if cache_dir is not None else PRICE_CACHE_DIR
     cache_dir.mkdir(parents=True, exist_ok=True)
-    path = cache_dir / "price_panel.parquet"
-    coverage_path = cache_dir / "price_coverage.json"
 
-    if path.exists() and coverage_path.exists() and not refresh:
-        closes = pd.read_parquet(path)
-        coverage = json.loads(coverage_path.read_text())
-        missing = [ticker for ticker in tickers if ticker not in closes.columns]
-        if not missing:
-            return closes, coverage
-
-    import yfinance as yf
+    cached_closes, cached_coverage = _load_price_cache(tickers, start, end, cache_dir, refresh)
+    if not cached_closes.empty and all(ticker in cached_closes.columns for ticker in tickers):
+        return cached_closes, cached_coverage
 
     series: dict[str, pd.Series] = {}
     coverage: dict[str, dict] = {}
-    for index, ticker in enumerate(tickers, 1):
-        close, error, attempts, transient = _download_close(
-            ticker, start, end, max_attempts=max_attempts, throttle_s=throttle_s
-        )
-        if close is None:
-            coverage[ticker] = {
-                "has_data": False,
-                "rows": 0,
-                "attempts": attempts,
-                "transient_failures": transient,
-                "error": (error or "")[:120],
-            }
-        else:
-            coverage[ticker] = {
-                "has_data": True,
-                "rows": int(len(close)),
-                "attempts": attempts,
-                "transient_failures": transient,
-                "first_date": str(close.index[0].date()),
-                "last_date": str(close.index[-1].date()),
-            }
-            series[ticker] = close
-        if verbose and index % 100 == 0:
-            usable = sum(1 for row in coverage.values() if row["has_data"])
-            print(f"  {index}/{len(tickers)} tickers, {usable} with data", flush=True)
-        time.sleep(throttle_s * 0.6)
+    if not cached_closes.empty:
+        series = {
+            ticker: cached_closes[ticker] for ticker in tickers if ticker in cached_closes.columns
+        }
+        coverage = {
+            ticker: cached_coverage[ticker] for ticker in tickers if ticker in cached_coverage
+        }
+
+    pending = [ticker for ticker in tickers if ticker not in series]
+    total = len(tickers)
+    try:
+        for offset, ticker in enumerate(pending, 1):
+            close, error, attempts, transient = _download_close(
+                ticker, start, end, max_attempts=max_attempts, throttle_s=throttle_s
+            )
+            if close is None:
+                coverage[ticker] = {
+                    "has_data": False,
+                    "rows": 0,
+                    "attempts": attempts,
+                    "transient_failures": transient,
+                    "error": (error or "")[:120],
+                }
+            else:
+                coverage[ticker] = {
+                    "has_data": True,
+                    "rows": int(len(close)),
+                    "attempts": attempts,
+                    "transient_failures": transient,
+                    "first_date": str(close.index[0].date()),
+                    "last_date": str(close.index[-1].date()),
+                }
+                series[ticker] = close
+            if verbose and (
+                len(series) % 100 == 0 or offset == len(pending) or len(series) == total
+            ):
+                usable = sum(1 for row in coverage.values() if row["has_data"])
+                print(
+                    f"  {len(series)}/{total} tickers, {usable} with data",
+                    flush=True,
+                )
+            if len(series) % PRICE_CACHE_CHECKPOINT_EVERY == 0 or offset == len(pending):
+                _save_price_cache(pd.DataFrame(series).sort_index(), coverage, cache_dir)
+            time.sleep(throttle_s * 0.6)
+    except BaseException:
+        if series:
+            _save_price_cache(pd.DataFrame(series).sort_index(), coverage, cache_dir)
+        raise
 
     if not series:
         raise RuntimeError(
@@ -358,8 +443,7 @@ def load_price_panel(
         )
 
     closes = pd.DataFrame(series).sort_index()
-    closes.to_parquet(path)
-    coverage_path.write_text(json.dumps(coverage, indent=2) + "\n")
+    _save_price_cache(closes, coverage, cache_dir)
     return closes, coverage
 
 

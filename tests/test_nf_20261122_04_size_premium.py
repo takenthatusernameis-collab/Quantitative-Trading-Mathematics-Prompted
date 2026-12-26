@@ -506,3 +506,204 @@ def test_main_enforces_coverage_guard_for_legacy_window(monkeypatch):
     monkeypatch.setattr(mod.shares_probe, "fetch_frames", lambda periods: {})
     with pytest.raises(RuntimeError, match="coverage is insufficient"):
         mod.main(download_only=True, n_quarters=12, require_coverage=True)
+
+
+# --------------------------------------------------------------------------- #
+# Resumable price-panel cache (long ~1500-ticker downloads)
+# --------------------------------------------------------------------------- #
+class _SimulatedCrash(Exception):
+    pass
+
+
+def _synthetic_series(ticker, dates, start=10.0, step=0.01):
+    values = start + step * np.arange(len(dates))
+    return pd.Series(values, index=dates, name=ticker, dtype=float)
+
+
+def test_price_panel_resumes_from_partial_checkpoint(tmp_path, monkeypatch):
+    dates = pd.bdate_range("2020-01-01", periods=20)
+    tickers = ["AAAA", "BBBB", "CCCC", "DDDD"]
+    calls = []
+
+    def crash_on_third(ticker, start, end, max_attempts, throttle_s):
+        calls.append(ticker)
+        if ticker == "CCCC":
+            raise _SimulatedCrash("simulated mid-fetch interruption")
+        return _synthetic_series(ticker, dates), None, 1, 0
+
+    monkeypatch.setattr(mod, "_download_close", crash_on_third)
+    with pytest.raises(_SimulatedCrash):
+        mod.load_price_panel(
+            tickers,
+            start=str(dates[0].date()),
+            end=str(dates[-1].date()),
+            cache_dir=tmp_path,
+            verbose=False,
+            throttle_s=0,
+        )
+    assert (tmp_path / "price_panel.parquet").exists()
+    assert (tmp_path / "price_coverage.json").exists()
+    assert calls == ["AAAA", "BBBB", "CCCC"]
+
+    calls.clear()
+
+    def fetch_all(ticker, start, end, max_attempts, throttle_s):
+        calls.append(ticker)
+        return _synthetic_series(ticker, dates), None, 1, 0
+
+    monkeypatch.setattr(mod, "_download_close", fetch_all)
+    closes, coverage = mod.load_price_panel(
+        tickers,
+        start=str(dates[0].date()),
+        end=str(dates[-1].date()),
+        cache_dir=tmp_path,
+        verbose=False,
+        throttle_s=0,
+    )
+    assert calls == ["CCCC", "DDDD"]
+    assert list(closes.columns) == tickers
+    assert len(closes) == len(dates)
+    assert len(coverage) == len(tickers)
+    assert all(row["has_data"] for row in coverage.values())
+
+
+def test_price_panel_full_fetch_is_cached_and_reused(tmp_path, monkeypatch):
+    dates = pd.bdate_range("2021-01-01", periods=15)
+    tickers = ["PPPP", "QQQQ"]
+    calls = []
+
+    def fetch(ticker, start, end, max_attempts, throttle_s):
+        calls.append(ticker)
+        return _synthetic_series(ticker, dates, start=100.0), None, 1, 0
+
+    monkeypatch.setattr(mod, "_download_close", fetch)
+    closes, coverage = mod.load_price_panel(
+        tickers,
+        start=str(dates[0].date()),
+        end=str(dates[-1].date()),
+        cache_dir=tmp_path,
+        verbose=False,
+        throttle_s=0,
+    )
+    assert calls == tickers
+    assert list(closes.columns) == tickers
+    assert len(closes) == len(dates)
+    assert all(row["has_data"] for row in coverage.values())
+
+    calls.clear()
+    cached_closes, cached_coverage = mod.load_price_panel(
+        tickers,
+        start=str(dates[0].date()),
+        end=str(dates[-1].date()),
+        cache_dir=tmp_path,
+        verbose=False,
+        throttle_s=0,
+    )
+    assert calls == []
+    assert list(cached_closes.columns) == tickers
+    assert cached_closes.equals(closes)
+    assert cached_coverage == coverage
+
+
+def test_price_panel_refetches_when_cache_does_not_cover_window(tmp_path, monkeypatch):
+    old_dates = pd.bdate_range("2019-01-01", periods=10)
+    new_dates = pd.bdate_range("2021-01-01", periods=10)
+    tickers = ["RRRR"]
+    old_calls = []
+
+    def fetch_old(ticker, start, end, max_attempts, throttle_s):
+        old_calls.append(ticker)
+        return _synthetic_series(ticker, old_dates, start=1.0), None, 1, 0
+
+    monkeypatch.setattr(mod, "_download_close", fetch_old)
+    mod.load_price_panel(
+        tickers,
+        start=str(old_dates[0].date()),
+        end=str(old_dates[-1].date()),
+        cache_dir=tmp_path,
+        verbose=False,
+        throttle_s=0,
+    )
+    assert len(old_calls) == 1
+
+    new_calls = []
+
+    def fetch_new(ticker, start, end, max_attempts, throttle_s):
+        new_calls.append(ticker)
+        return _synthetic_series(ticker, new_dates, start=50.0), None, 1, 0
+
+    monkeypatch.setattr(mod, "_download_close", fetch_new)
+    closes, coverage = mod.load_price_panel(
+        tickers,
+        start=str(new_dates[0].date()),
+        end=str(new_dates[-1].date()),
+        cache_dir=tmp_path,
+        verbose=False,
+        throttle_s=0,
+    )
+    assert new_calls == tickers
+    assert list(closes.columns) == tickers
+    assert closes.index.equals(new_dates)
+    assert closes["RRRR"].iloc[0] == 50.0
+    assert len(coverage) == 1
+
+
+def test_price_cache_reconciles_coverage_with_panel(tmp_path, monkeypatch):
+    dates = pd.bdate_range("2022-01-03", periods=8)
+    tickers = ["TTT", "UUU"]
+    mod._save_price_cache(
+        pd.DataFrame({ticker: _synthetic_series(ticker, dates) for ticker in tickers}),
+        {"TTT": {"has_data": True, "rows": len(dates)}},
+        tmp_path,
+    )
+    calls = []
+
+    def fail(ticker, start, end, max_attempts, throttle_s):
+        calls.append(ticker)
+        return None, "no data", 1, 0
+
+    monkeypatch.setattr(mod, "_download_close", fail)
+    closes, coverage = mod.load_price_panel(
+        tickers,
+        start=str(dates[0].date()),
+        end=str(dates[-1].date()),
+        cache_dir=tmp_path,
+        verbose=False,
+        throttle_s=0,
+    )
+    assert calls == []
+    assert list(closes.columns) == tickers
+    assert set(coverage) == set(tickers)
+    assert coverage["TTT"]["has_data"] is True
+    assert coverage["UUU"]["has_data"] is True
+    assert coverage["UUU"]["rows"] == len(dates)
+
+
+def test_price_panel_keeps_cached_names_and_records_failures(tmp_path, monkeypatch):
+    dates = pd.bdate_range("2022-01-03", periods=8)
+    tickers = ["TTT", "UUU"]
+    mod._save_price_cache(
+        pd.DataFrame({"TTT": _synthetic_series("TTT", dates)}),
+        {"TTT": {"has_data": True, "rows": len(dates)}},
+        tmp_path,
+    )
+    calls = []
+
+    def fail(ticker, start, end, max_attempts, throttle_s):
+        calls.append(ticker)
+        return None, "no data", 1, 0
+
+    monkeypatch.setattr(mod, "_download_close", fail)
+    closes, coverage = mod.load_price_panel(
+        tickers,
+        start=str(dates[0].date()),
+        end=str(dates[-1].date()),
+        cache_dir=tmp_path,
+        verbose=False,
+        throttle_s=0,
+    )
+    assert calls == ["UUU"]
+    assert list(closes.columns) == ["TTT"]
+    assert set(coverage) == set(tickers)
+    assert coverage["TTT"]["has_data"] is True
+    assert coverage["UUU"]["has_data"] is False
