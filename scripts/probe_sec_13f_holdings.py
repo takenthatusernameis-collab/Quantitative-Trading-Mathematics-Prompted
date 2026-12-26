@@ -104,7 +104,7 @@ INSTITUTIONAL_CIKS = {
     "0000915191": "Fairfax Financial Holdings",
     "0000948046": "Deutsche Bank AG",
     "0001001085": "Brookfield Asset Management",
-    "0001003283": "BlackRock Inc",
+    "0002012383": "BlackRock Inc",
     "0001034182": "Manulife Financial",
     "0001067983": "Berkshire Hathaway Inc",
     "0001097187": "Great-West Lifeco",

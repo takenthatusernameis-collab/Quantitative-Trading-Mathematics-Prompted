@@ -818,3 +818,10 @@ def test_user_agent_returns_string():
     assert len(ua) > 0
     # The default user agent includes the project name
     assert "qtr" in ua.lower()
+
+
+def test_blackrock_cik_maps_to_current_filer():
+    module = _load_script()
+    assert "0002012383" in module.INSTITUTIONAL_CIKS
+    assert module.INSTITUTIONAL_CIKS["0002012383"] == "BlackRock Inc"
+    assert "0001003283" not in module.INSTITUTIONAL_CIKS
