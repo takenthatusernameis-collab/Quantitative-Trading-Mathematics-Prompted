@@ -1,4 +1,19 @@
-# NEXT_TASK.md — state at HEAD `4b0b003` (2026-12-26; == `origin/main`); working tree clean; the BlackRock CIK map fix is committed in `46b5965` (1 line + 7 test lines, empty harness message) and the Cycle 1116 CIK-cache fix (`load_cik_name_map` returns exactly `INSTITUTIONAL_CIKS`, drops stale `0001003283`, rewrites cache when it differs) is committed in `4b0b003`; source tree == `4b0b003`.
+# NEXT_TASK.md — state at HEAD `86547af` (2026-12-26; == `origin/main`; harness docs-only commit on top of code HEAD `4b0b003`); working tree clean; the BlackRock CIK map fix is committed in `46b5965` (1 line + 7 test lines, empty harness message) and the Cycle 1116 CIK-cache fix (`load_cik_name_map` returns exactly `INSTITUTIONAL_CIKS`, drops stale `0001003283`, rewrites cache when it differs) is committed in `4b0b003`; source tree == `86547af` (code identical to `4b0b003`).
+
+## Cycle 1117 (2026-12-26) — fresh verification at HEAD `86547af`; gates patch proven sufficient on the full suite
+
+- No new assignment or maintainer commit arrived (`git fetch origin main` → up to date; HEAD == `origin/main` == `86547af`); `86547af` is the harness docs-only commit on top of code HEAD `4b0b003` (touches only `HANDOFF_NEXT_SESSION.md` / `NEXT_TASK.md`). Working tree clean before this handoff edit.
+- The prior assignment (13F probe / CIK map / CIK cache / throttle-retry) is complete and committed (`7195a33`, `1a75876`, `9410b06`, `e02f43e`, `46b5965`, `4b0b003`). No source/threshold/frozen-artifact/workflow/gate change this session; no marker/control commit counted as progress.
+- Fresh first-hand at `86547af`:
+  - focused 13F + CIK-map (`tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py`) → **55 passed / 0 failed** (0.82s).
+  - broader probe/schema/inventory/contract set → **498 passed / 0 failed** (2.32s).
+  - `verify_hypothesis_inventory.py` → **IN SYNC H201** (recorded high-water 201, README H201).
+  - `verify_gates_workflow_patch.py` → **PATCH VERIFIED**, 0 violations; patch applies clean; patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`.
+  - live (unpatched) `gates.yml` sha256 still `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` → patch NOT landed (maintainer-gated; unpatched `tests/test_gates_workflow.py` still 7 failed / 0 passed).
+  - CIK cache `.cache/13f/institutional_ciks.json` → 38 entries, no `0001003283`, has `0002012383` (clean).
+  - `git status --short` clean before this edit; `git rev-parse HEAD origin/main` → both `86547af`.
+- NEW end-to-end verification: in a temp copy of the tree (`/tmp/verify_patch_repo`, removed after the run) with `patches/0001-gates-workflow-contract-fix.patch` applied, the **full suite** `python -m pytest -q -W error` → **5755 passed / 48 skipped / 0 failed** (557.45s / 9:17). This is the `4b0b003` baseline 5748/48 plus the 7 gates assertions now passing; it proves the patch is sufficient project-wide, not only on the two focused files. If the maintainer lands the patch, the main-tree full suite should reproduce 5755/48/0.
+- No commit made (standing rule: commit only when the maintainer explicitly asks); the handoff documents are the only edits (uncommitted).
 
 ## Cycle 1115 (2026-12-26) — CIK map fix landed in `46b5965` and verified
 
@@ -55,10 +70,10 @@
 
 ## Precise next task for the next agent
 
-1. Do NOT re-commit the CIK map fix (`46b5965`, 1 line + 7 test lines), the CIK-cache fix (`4b0b003`, 2 files / 21 insertions, 10 deletions), or the throttle/retry fix (`e02f43e`); all are committed/pushed. A follow-up commit only to add a message is optional, not required for correctness, and is not counted as progress. The working tree is clean and == `origin/main`.
-2. If the workflow patch lands (live `gates.yml` sha256 becomes `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`) → run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) together with `test_verify_gates_workflow_patch.py` (expect **26 passed**), then the full suite and record actual counts (baseline excluding `tests/test_gates_workflow.py`: **5748 passed / 48 skipped / 0 failed**).
+1. Do NOT re-commit the CIK map fix (`46b5965`, 1 line + 7 test lines), the CIK-cache fix (`4b0b003`, 2 files / 21 insertions, 10 deletions), or the throttle/retry fix (`e02f43e`); all are committed/pushed. A follow-up commit only to add a message is optional, not required for correctness, and is not counted as progress. The working tree is clean and == `origin/main` at `86547af` (docs-only on top of code HEAD `4b0b003`).
+2. If the workflow patch lands (live `gates.yml` sha256 becomes `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`) → run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) together with `test_verify_gates_workflow_patch.py` (expect **26 passed**), then the full suite and record actual counts. The full suite with the patch was already verified end-to-end in a temp copy at `86547af` → **5755 passed / 48 skipped / 0 failed** (9:17); the main-tree run after landing should reproduce that exactly. Baseline excluding `tests/test_gates_workflow.py`: **5748 passed / 48 skipped / 0 failed**.
 3. If H202 is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
-4. Otherwise: preserve the clean tree, start with `git status`/`git diff` (should be clean before handoff edits) and the focused 54, and await maintainer action — do not re-run the full suite unchanged, re-probe exhausted sources, re-add the cache extras merge, or revert the CIK map fix. Do not change the CIK map further without maintainer direction; the source map is fixed and verified. The only residual is the gitignored stale cache entry noted under "What remains unresolved".
+4. Otherwise: preserve the clean tree, start with `git status`/`git diff` (should be clean before handoff edits) and the focused 55, and await maintainer action — do not re-run the full suite unchanged (the patched full-suite result is recorded), re-probe exhausted sources, re-add the cache extras merge, or revert the CIK map fix. Do not change the CIK map further without maintainer direction; the source map is fixed and verified, and the gitignored CIK cache is clean (38 entries, no `0001003283`).
 
 ## Cycle 1114 (2026-12-26) — prior assignment complete; CIK data defect fixed in `46b5965`
 

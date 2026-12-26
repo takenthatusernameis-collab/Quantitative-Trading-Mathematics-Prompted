@@ -1,4 +1,19 @@
-# HANDOFF_NEXT_SESSION.md — current state at HEAD `4b0b003` (2026-12-26); clean tree; the Cycle 1116 CIK-cache fix and the BlackRock CIK map fix are committed and verified
+# HANDOFF_NEXT_SESSION.md — current state at HEAD `86547af` (2026-12-26; == `origin/main`; harness docs-only commit on top of code HEAD `4b0b003`); clean tree; the Cycle 1116 CIK-cache fix and the BlackRock CIK map fix are committed and verified, and the gates patch is proven sufficient on the full suite in a temp copy
+
+## Cycle 1117 (2026-12-26) — fresh verification at HEAD `86547af`; gates patch proven sufficient on the full suite
+
+- No new assignment or maintainer commit arrived (`git fetch origin main` → up to date; HEAD == `origin/main` == `86547af`); `86547af` is the harness docs-only commit on top of code HEAD `4b0b003` (touches only `HANDOFF_NEXT_SESSION.md` / `NEXT_TASK.md`). Working tree clean before this handoff edit.
+- The prior assignment (13F probe / CIK map / CIK cache / throttle-retry) is complete and committed (`7195a33`, `1a75876`, `9410b06`, `e02f43e`, `46b5965`, `4b0b003`). No source/threshold/frozen-artifact/workflow/gate change this session; no marker/control commit counted as progress.
+- Fresh first-hand at `86547af`:
+  - focused 13F + CIK-map (`tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py`) → **55 passed / 0 failed** (0.82s).
+  - broader probe/schema/inventory/contract set → **498 passed / 0 failed** (2.32s).
+  - `verify_hypothesis_inventory.py` → **IN SYNC H201**.
+  - `verify_gates_workflow_patch.py` → **PATCH VERIFIED**, 0 violations; patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`.
+  - live (unpatched) `gates.yml` sha256 still `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` → patch NOT landed (maintainer-gated; unpatched `tests/test_gates_workflow.py` still 7 failed / 0 passed).
+  - CIK cache → 38 entries, no `0001003283`, has `0002012383` (clean).
+  - `git status --short` clean before this edit; `git rev-parse HEAD origin/main` → both `86547af`.
+- NEW end-to-end verification: in a temp copy (`/tmp/verify_patch_repo`, removed after the run) with the patch applied, the **full suite** `python -m pytest -q -W error` → **5755 passed / 48 skipped / 0 failed** (557.45s / 9:17). This is the `4b0b003` baseline 5748/48 plus the 7 gates assertions now passing; the patch is sufficient project-wide, not only on the focused files. If the maintainer lands it, the main-tree full suite should reproduce 5755/48/0.
+- No commit made (standing rule: commit only when the maintainer explicitly asks); the handoff documents are the only edits (uncommitted).
 
 ## Cycle 1116 (2026-12-26) — stale-cache CIK resurrection fixed and verified (committed in `4b0b003`)
 
@@ -13,7 +28,7 @@
   - `git status --short` clean; `git rev-parse HEAD origin/main` → both `4b0b003`; the CIK-cache fix diff (2 files / 21 insertions, 10 deletions) is committed in `4b0b003`.
 - Committed in `4b0b003` (harness auto-commit pattern; content is verified either way).
 - Remaining blockers unchanged: (a) maintainer must land `patches/0001-gates-workflow-contract-fix.patch` with workflows-scoped credentials (live gates sha still `0ecc409b…`; patched sha `62bd6f94…363b`); (b) H202 paid/consensus authorization.
-- Precise next task: if the workflow patch lands, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) with `test_verify_gates_workflow_patch.py` (expect 26), then the full suite and record actual counts; if H202 is authorized, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; otherwise preserve the tree, confirm the CIK-cache fix is in the working tree, and await maintainer action. Do not re-run the full suite unchanged, re-probe exhausted sources, re-add the extras merge, or revert the CIK map fix.
+- Precise next task: if the workflow patch lands, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) with `test_verify_gates_workflow_patch.py` (expect 26), then the full suite and record actual counts; the full suite with the patch was already verified end-to-end in a temp copy at HEAD `86547af` → **5755 passed / 48 skipped / 0 failed** (9:17), so the main-tree run after landing should reproduce that. If H202 is authorized, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; otherwise preserve the clean tree, confirm the CIK-cache fix is in the working tree (it is committed in `4b0b003`), and await maintainer action. Do not re-run the full suite unchanged (the patched full-suite result is recorded), re-probe exhausted sources, re-add the extras merge, or revert the CIK map fix.
 
 ## Cycle 1115 (2026-12-26) — CIK map fix landed in `46b5965` and verified
 
@@ -29,7 +44,7 @@
 
 ## State
 
-HEAD `4b0b003` == `origin/main`; clean tree. Committed: `7195a33` (13F probe enhancement), `1a75876` (tri-state diagnostic fix), `9410b06` (13F custom User-Agent forwarding fix), `e02f43e` (full-38 CIK 13F regression + EDGAR throttle/retry fix), `46b5965` (BlackRock CIK map fix: `0001003283` → `0002012383` + regression test), `4b0b003` (Cycle 1116 CIK-cache fix: `load_cik_name_map` returns exactly `INSTITUTIONAL_CIKS`, drops stale `0001003283`, rewrites cache when it differs), plus harness docs-only commits. H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted).
+HEAD `86547af` == `origin/main` (harness docs-only commit on top of code HEAD `4b0b003`); clean tree. Committed: `7195a33` (13F probe enhancement), `1a75876` (tri-state diagnostic fix), `9410b06` (13F custom User-Agent forwarding fix), `e02f43e` (full-38 CIK 13F regression + EDGAR throttle/retry fix), `46b5965` (BlackRock CIK map fix: `0001003283` → `0002012383` + regression test), `4b0b003` (Cycle 1116 CIK-cache fix: `load_cik_name_map` returns exactly `INSTITUTIONAL_CIKS`, drops stale `0001003283`, rewrites cache when it differs), `86547af` (docs-only handoff update), plus harness docs-only commits. H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted).
 
 ## What changed (committed)
 - `scripts/probe_sec_13f_holdings.py` / `tests/test_probe_sec_13f_holdings.py`: CIK map fix — `"0001003283": "BlackRock Inc"` → `"0002012383": "BlackRock Inc"` plus `test_blackrock_cik_maps_to_current_filer`. Committed in `46b5965` (empty harness message; substantive, not marker-only).
@@ -47,7 +62,7 @@ HEAD `4b0b003` == `origin/main`; clean tree. Committed: `7195a33` (13F probe enh
 - `tests/test_gates_workflow.py` unpatched → **7 failed / 16 passed**, all `gates.yml` content (maintainer-gated). Patch `patches/0001-gates-workflow-contract-fix.patch` verified applyable/sufficient in a temp worktree at `3a9cc8a` and re-verified at `9410b06` this session: apply → `pytest -q -W error tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py` → **26 passed / 0 failed**; patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`. Worktree removed; main tree untouched.
 
 ## Remaining blockers (maintainer-gated only)
-- Landing `patches/0001-gates-workflow-contract-fix.patch` (patched `gates.yml` sha256 `62bd6f94...363b`) → clears the 7 workflow assertions. Patch verified applyable and sufficient; only the maintainer workflow-write permission / controller restore blocks landing it.
+- Landing `patches/0001-gates-workflow-contract-fix.patch` (patched `gates.yml` sha256 `62bd6f94...363b`) → clears the 7 workflow assertions. Patch verified applyable and sufficient; the full suite with the patch was verified in a temp copy at HEAD `86547af` → **5755 passed / 48 skipped / 0 failed** (9:17), so it is sufficient project-wide, not only on the focused files. Only the maintainer workflow-write permission / controller restore blocks landing it.
 - H202 paid/consensus data-source authorization.
 
 ## Do NOT Repeat
@@ -56,9 +71,9 @@ HEAD `4b0b003` == `origin/main`; clean tree. Committed: `7195a33` (13F probe enh
 - Do not run another equity cross-section or re-probe exhausted sources; do not retry the blocked workflows push; do not re-run the full suite unchanged (baseline excluding `tests/test_gates_workflow.py` is 5748 passed / 48 skipped / 0 failed with the new CIK-cache test included).
 
 ## Precise next task
-1. If the workflow patch lands (maintainer applies `patches/0001-gates-workflow-contract-fix.patch` with `workflows` scope): run `pytest -q -W error tests/test_gates_workflow.py` → expect **7 passed**; then run the full suite including it and record actual counts (baseline excluding it: 5748 passed / 48 skipped / 0 failed, with the new CIK-cache test included).
+1. If the workflow patch lands (maintainer applies `patches/0001-gates-workflow-contract-fix.patch` with `workflows` scope): run `pytest -q -W error tests/test_gates_workflow.py` → expect **7 passed**, then the full suite and record actual counts. The full suite with the patch was already verified end-to-end in a temp copy at HEAD `86547af` → **5755 passed / 48 skipped / 0 failed** (9:17); the main-tree run after landing should reproduce that exactly. Baseline excluding `tests/test_gates_workflow.py`: **5748 passed / 48 skipped / 0 failed**, with the new CIK-cache test included.
 2. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
-3. Otherwise: preserve the clean tree; no implementation work this cycle. The CIK-cache fix is committed in `4b0b003` and the CIK map fix in `46b5965` — do not re-commit or revert either. Await maintainer-gated items (workflow patch / H202); do not re-run the full suite unchanged, re-probe exhausted sources, re-add the cache extras merge, or invent a family.
+3. Otherwise: preserve the clean tree; no implementation work this cycle. The CIK-cache fix is committed in `4b0b003` and the CIK map fix in `46b5965` — do not re-commit or revert either; the gitignored CIK cache is clean (38 entries, no `0001003283`). Await maintainer-gated items (workflow patch / H202); do not re-run the full suite unchanged (the patched full-suite result is recorded), re-probe exhausted sources, re-add the cache extras merge, or invent a family.
 
 (End of file)
 
