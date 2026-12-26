@@ -1,4 +1,28 @@
-# Cycle 1111 (2026-12-26T09:1xZ; HEAD == origin/main == 0335c5a; content tip 40ffd9d; clean tree before this handoff; H-ID still **H201**; no maintainer commit, no paid/consensus authorization, no workflows-scoped credential)
+# Cycle 1112 (2026-12-26T09:xxZ; HEAD == origin/main == 8b141c4; clean tree; H-ID still **H201**; no maintainer commit, no paid/consensus authorization, no workflows-scoped credential)
+
+## What changed this session
+
+- No project code changed. Commit `8b141c4` (the previous agent's 13F parser fix: `scripts/probe_sec_13f_holdings.py` + `tests/test_probe_sec_13f_holdings.py`, plus handoff docs) is now the in-tree baseline; working tree is clean.
+
+## What was verified first-hand
+
+- Network: `https://data.sec.gov/submissions/CIK0001067983.json` → HTTP 200 with a proper User-Agent (SEC EDGAR reachable; the historical "network 429 blocked" claim is false).
+- Live multi-filer 13F regression, fresh cache (`python scripts/probe_sec_13f_holdings.py --limit 10 --refresh --out /tmp/13f_regression_sample.json`):
+  - 10/10 CIKs fetched submissions; 0 missing submissions, 0 errors.
+  - 9/10 filers report positions; total 1,719,767 positions extracted.
+  - Sole zero-position filer: `0000729056` State Farm Mutual Automobile Insurance (2 filings, 0 positions) — expected: an insurance carrier with no equity 13F holdings, matching the script's documented zero-position case.
+  - Per-CIK: Franklin 25/25 (270,447 pos), Bank of America 5/5, Wells Fargo 5/5, Northern Trust 27/27, State Street 8/8, Barclays 38/38, Fidelity 17/17, Dimensional 11/11, Power Corp 48/58 (10 zero-position filings are partial, not all-zero).
+- Focused tests: `pytest -q -W error tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py` → **40 passed / 0 failed**.
+- `ruff check` + `ruff format --check` on `scripts/probe_sec_13f_holdings.py` and `tests/test_probe_sec_13f_holdings.py` → clean.
+
+## Status
+
+- The 13F parser fix is committed, live-verified, and the working tree is clean. No uncommitted work remains.
+- The free-data equity/fund cross-section program is CLOSED (Cycle 313; H1–H201 exhausted). Remaining items are solely maintainer-gated: (a) landing `patches/0001-gates-workflow-contract-fix.patch` (clears the 7 `tests/test_gates_workflow.py` assertions); (b) H202 paid/consensus data-source authorization. Do not commit unless explicitly asked; do not fabricate H202; do not re-run the full suite as ritual.
+
+## Precise next task for the next agent
+
+Extend the live 13F regression to the full 38-CIK universe with a fresh cache (`python scripts/probe_sec_13f_holdings.py --refresh`, or `--limit` batches to bound runtime) and confirm every filer with known 13F equity history reports positions; the 10-CIK sample already passed (9/10 positions, sole zero-position = State Farm, expected). Alternatively, await the maintainer-gated items (workflow patch landing or H202 authorization). Do not re-probe exhausted sources, do not run another cross-section, do not retry the workflow push.
 
 ## What changed (working tree, uncommitted — no commit made)
 
