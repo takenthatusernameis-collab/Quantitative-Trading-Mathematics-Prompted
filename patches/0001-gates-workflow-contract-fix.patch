@@ -63,6 +63,27 @@ Current reconciliation (2026-12-25, tip c2f1076; project content identical to
     5718 passed / 0 failed / 51 skipped. The 5697/48 figures below are historical
     (an older test set) and must not be used as the post-landing expectation.
 
+Current reconciliation (2026-12-26, HEAD f537a48 == origin/main; code HEAD
+4b0b003; docs-only commits on top; supersedes the 2026-12-25 block above for the
+current tip):
+  - Live unpatched gates.yml: blob a8126b842f3def478b865511d7a9834808a86967 /
+    sha256 0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9
+    (unchanged).
+  - Patched gates.yml: blob 1b72c9ba84549cfba7a9f26cd1e68ac589bf3413 /
+    sha256 62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b
+    (unchanged).
+  - Focused gates contract, unpatched main tree: 7 failed / 0 passed (7 tests).
+  - Focused gates + patch verifier, temp worktree + patch: 26 passed / 0 failed
+    (0.40s).
+  - Broader probe/schema/inventory/contract set: 1305 passed / 1 skipped / 0
+    failed (68.86s); the skip is the known constant-position test.
+  - Full suite excluding tests/test_gates_workflow.py: 5748 passed / 48 skipped /
+    0 failed at 4b0b003 (current HEAD adds docs-only commits).
+  - Full suite with the patch: 5755 passed / 48 skipped / 0 failed (temp copy at
+    86547af on 4b0b003; current HEAD content identical; not re-run here per the
+    do-not-repeat rule).
+  - verify_hypothesis_inventory.py -> IN SYNC H201; ruff clean (410 files).
+
 End-to-end post-landing proof (2026-12-23, Cycle 942; historical -- the commit
 may be absent from a shallow clone): applied the patch to a throwaway working
 tree at HEAD a03733e and ran the full suite with the CI flags

@@ -1,4 +1,4 @@
-# NEXT_TASK.md — state at HEAD `b82bda2` (2026-12-26; == `origin/main`; harness docs-only commit on top of code HEAD `51a9314`); working tree clean; the 13F probe / CIK map / CIK cache / throttle-retry assignment is complete and committed (`7195a33`, `1a75876`, `9410b06`, `e02f43e`, `46b5965`, `4b0b003`); the gates patch is maintainer-gated (live sha `0ecc409b…`, not landed)
+# NEXT_TASK.md — state at HEAD `f537a48` (2026-12-26; == `origin/main`; docs-only commits on top of code HEAD `4b0b003`); working tree clean; the 13F probe / CIK map / CIK cache / throttle-retry assignment is complete and committed (`7195a33`, `1a75876`, `9410b06`, `e02f43e`, `46b5965`, `4b0b003`); the gates patch is maintainer-gated (live sha `0ecc409b…`, not landed)
 
 ## Cycle 1118 (2026-12-26) — fresh verification at HEAD `b82bda2`; no new assignment, no source change, maintainer-gated items unchanged
 
@@ -120,6 +120,20 @@
   - CIK cache `.cache/13f/institutional_ciks.json` → 38 entries, no `0001003283`, has `0002012383` (clean).
   - `ruff check` / `ruff format --check` on `src tests run_*.py scripts` → clean (410 files already formatted).
 - No commit made (standing rule: commit only when the maintainer explicitly asks); this handoff edit is the only edit (uncommitted).
+
+## Cycle 1120 (2026-12-26) — fresh verification at committed HEAD `f537a48` (== `origin/main`); no new assignment, no maintainer commit, no source change
+
+- HEAD == `origin/main` == `f537a48` (2026-12-26T18:18:07Z; docs-only, adds the Cycle 1119 block to `NEXT_TASK.md`; code HEAD `4b0b003`). Working tree clean before this handoff edit. The file header previously said `b82bda2`; corrected here to `f537a48`.
+- No new assignment or maintainer commit arrived (`git fetch origin main` → up to date). The prior assignment (13F probe / tri-state / custom-User-Agent / full-38 regression + throttle-retry / BlackRock CIK map / CIK cache) is COMPLETE and committed (`7195a33`, `1a75876`, `9410b06`, `e02f43e`, `46b5965`, `4b0b003`).
+- Fresh first-hand at `f537a48`:
+  - focused 13F + CIK-map → **55 passed / 0 failed** (0.81s).
+  - patched gates + patch-verifier in a temp worktree (patch applied; patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`) → **26 passed / 0 failed** (0.40s).
+  - unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (7 tests, all `gates.yml` content); live sha still `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` → patch NOT landed (maintainer-gated).
+  - broader probe/schema/inventory/contract set (`-k "probe or schema or inventory or contract or gates_patch"`) → **1305 passed / 1 skipped / 0 failed** (68.86s; the skip is the known `tests/test_causality_invariant.py:269` constant-position test).
+  - `verify_hypothesis_inventory.py` → **IN SYNC H201**; CIK cache `.cache/13f/institutional_ciks.json` → 38 entries, no `0001003283`, has `0002012383`.
+  - `ruff check` / `ruff format --check` → clean (410 files).
+- Full-suite figures recorded, NOT re-run (do-not-repeat rule): unpatched excluding `tests/test_gates_workflow.py` → **5748 passed / 48 skipped / 0 failed** at `4b0b003`; patched full suite in a temp copy at `86547af` → **5755 passed / 48 skipped / 0 failed** (557.45s). `f537a48` adds only docs, so both transfer. The temp worktree used for the patched focused check was removed; main tree untouched.
+- No source/threshold/frozen-artifact/workflow/gate change this session; no marker/control commit counted as progress. No commit made (standing rule: commit only when the maintainer explicitly asks); this handoff edit is the only uncommitted change.
 
 ## Prior-cycle records (for context)
 
