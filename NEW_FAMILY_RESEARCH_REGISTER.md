@@ -2480,7 +2480,7 @@ N-CEN reachable but flow not bounded; N-PORT holdings-only); `src/qtr` unchanged
 
 **Evidence summary (Cycles 308–311, all durable corrections).**
 - H187–H198 (12 consecutive equity cross-sections on 98-name S&P 100): all REJECT.
-- H199 (size premium on broad S&P 500/400/600, 1502 names): REJECT 3/8, OOS Sharpe +0.529 vs passive +0.462.
+- H199 (size premium on broad S&P 500/400/600, 1502 names): REJECT 3/8 on the coverage-invalid 12-frame artifact, OOS Sharpe +0.529 vs passive +0.462 (superseded by the Cycle 1127 correction: REJECT 4/8, OOS +0.8219; the 12-frame artifact is not a clean walk-forward).
 - H200 (institutional 13F flow, 235 names): REJECT 2/8, OOS Sharpe -1.167 vs passive +0.625.
 - H201 (short-interest Reg SHO, 1499 names): REJECT 4/8, OOS Sharpe +0.813 vs passive +0.558.
 - **H187–H201 median OOS Sharpe: 0.187**. No free-data mechanism on the broad universe clears the evidence gates (Sharpe ≥ 1.0, PF ≥ 1.3, worst-regime ≥ 0.3, benchmark p ≤ 0.05, IR ≥ 0).
@@ -2553,6 +2553,27 @@ N-CEN reachable but flow not bounded; N-PORT holdings-only); `src/qtr` unchanged
 
 **Verification (uncommitted working tree).** Focused 34/0; broader 1306/1/0; full suite excluding `tests/test_gates_workflow.py` 5759/48/0 (7:53); runner import contract 316/0; diagnostic exit 0 and `--strict` exit 1 on the committed artifact; ruff clean (412 files); inventory IN SYNC H201.
 
-**Status.** The corrected re-run is NOT authorized/performed. The committed H199 artifact remains coverage-invalid and must not be cited as a clean REJECT. The gates patch is still not landed; H202 is still not authorized. No H-ID fabricated (high-water H201).
+**Status (superseded by the Cycle 1127 block below).** The corrected re-run was NOT authorized/performed at that point; it was executed and committed in Cycle 1127. The 12-frame artifact remains coverage-invalid and must not be cited as a clean REJECT. The gates patch is still not landed; H202 is still not authorized. No H-ID fabricated (high-water H201).
 
 **Precise next task.** If the maintainer authorizes the corrected re-run: `python run_nf_20261122_04_size_premium.py --frames 52 --require-coverage` (optionally `--out <dir>`), then the diagnostic (`walk_forward_invalid: false`), focused 34, and the full suite excluding the gated workflow test; record under a new H-ID or explicit H199-correction amendment and update spec/AGENTS/register together. If the guard fails, stop and report the coverage evidence; do not bypass it. If the workflow patch lands, run the 7 gates tests + 26 patch-verifier tests and the full suite (expected 5762/48/0). If H202 is authorized, bump H201→H202. Otherwise preserve the tree, run focused 34 + diagnostic, and await maintainer action; do not re-run with 12 quarters, modify the frozen artifact/verdict, re-probe exhausted sources, or fabricate H202.
+
+## Cycle 1127 (2026-12-26) — corrected H199 52-frame re-run executed and committed; current H199 verdict is REJECT 4/8
+
+**Context.** Cycle 1122/1124 established that the committed H199 12-frame artifact is coverage-invalid: with the 90-day PIT lag the first usable refresh was 2024-03-31, after train_end 2021-12-31 and val_end 2023-12-31, so both train/val had zero market-cap observations and the grid degenerated to zeros. The 12-frame REJECT 3/8 / OOS +0.529 is therefore not a clean walk-forward. The Cycle 1124 runner enablement (`--frames N`, `--require-coverage`) was committed in `81d71e4` with 7 tests.
+
+**What changed (durable; `src/qtr`, gates, thresholds, frozen numbers, and the 12-frame artifact/verdict are unchanged).**
+- Re-executed the guarded runner on the cached price panel + fresh SEC frames: `python run_nf_20261122_04_size_premium.py --frames 52 --require-coverage` → artifact `nf_20261122_04_size_premium_h199_correction_20261226/`. `tests/test_experiment_artifact_schema.py` expectations were bumped (131→132 directories, 119→120 summaries; ablations into the >=80% set).
+- H199 corrected result: **REJECT 4/8**, OOS Val+Test Sharpe **+0.8219**, PF 1.1503, maxDD -13.729%, 19,104 trades, total return +53.098%, worst-regime rolling-252 -0.0279, 1,363 tradeable names; train selected Sharpe 0.78997 (grid best 1.2430), WF stability 1.0404, passive benchmark OOS +0.5125 (p=0.7381, IR=+0.1487), perturbation min-ratio 1.1746. Inverse size OOS -0.8259, long-only small +0.5864, long-only big -0.4866. Gates passed: trades, maxDD, WF stability, perturbation; failed: Sharpe, PF, worst-regime, benchmark. The direction is confirmed but the mechanism still fails the 4/8 gates. No new H-ID: explicit H199-correction amendment; high-water remains H201.
+- `HYPOTHESIS_SPEC.md` H199: the current verdict is the corrected 4/8; the 12-frame 3/8 paragraph is explicitly labelled superseded (not deleted). `AGENTS.md` H199 evidence-status updated. This register block and the Cycle 313 H199 summary line are corrected to point at the re-run.
+
+**Verification (first-hand at `1a71853`).**
+- `scripts/diagnose_h199_feature_coverage.py --strict` → exit 0; `walk_forward_invalid: False`; 52 quarters CY2013Q4I–CY2026Q3I; first usable refresh 2014-03-31; train/val covered; selection not degenerate; val not flat.
+- focused H199 (`tests/test_nf_20261122_04_size_premium.py` + `tests/test_diagnose_h199_feature_coverage.py`) → **39 passed / 0 failed** (0.98s).
+- broader probe/schema/inventory/contract set (`-k "probe or schema or inventory or contract or gates_patch"`) → **1307 passed / 1 skipped / 0 failed** (65.28s; the skip is the known constant-position test in `tests/test_causality_invariant.py:269`).
+- `verify_hypothesis_inventory.py` → **IN SYNC H201**; `ruff check` / `ruff format --check` clean; tree == `origin/main`.
+- unpatched `tests/test_gates_workflow.py` → 7 failed / 0 passed (maintainer-gated); `verify_gates_workflow_patch.py` → PATCH VERIFIED, patch NOT landed (live sha `0ecc409b…`, patched `62bd6f94…363b`).
+- Full suite excluding `tests/test_gates_workflow.py` → **5764 passed / 48 skipped / 0 failed** (7:55) recorded at `10508da` before the schema-expectation bump; not re-run after `1a71853` per the do-not-repeat rule, with the schema test covered by the broader 1307/1/0 set.
+
+**Status.** The corrected re-run is DONE and committed; the 12-frame artifact remains coverage-invalid and is superseded for validation, not deleted. The gates patch still needs maintainer/workflows credentials; H202 still needs paid/consensus authorization. No H-ID fabricated.
+
+**Do NOT Repeat / precise next task (Cycle 1127).** Do not re-run H199 with the 12-quarter window; do not modify the frozen H199 artifacts/verdicts; do not fabricate H202 or a new equity cross-section; do not edit `.github/workflows/**` in a commit; do not re-probe exhausted sources; do not revert the CIK map fix; do not re-run the full suite unchanged (the temp patched 5770/50/0 at `5ebd1e5` and the main-tree 5764/48/0 baseline are recorded). If the workflow patch lands, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) and `tests/test_verify_gates_workflow_patch.py` (expect 26 passed), then the full suite (expected ~5771/48/0). If H202 is authorized, bump H201→H202 in spec/AGENTS together. Otherwise preserve the tree and await maintainer action.
