@@ -1,4 +1,26 @@
-# NEXT_TASK.md — state at HEAD `10508da` (2026-12-26; == `origin/main`; harness docs-only commit on code HEAD `81d71e4`, which landed the Cycle 1124 runner guard + 7 tests + docs on code HEAD `4b0b003`); the 13F probe / CIK map / CIK cache / throttle-retry assignment is complete and committed; the gates patch is maintainer-gated (live sha `0ecc409b…`, not landed); Cycle 1122 added the read-only H199 coverage diagnostic + 4 tests, Cycle 1124 added the runner's `--frames`/`--require-coverage` guard + 7 tests (committed in `81d71e4`), and Cycle 1126 added an uncommitted H199 price-loader resumability fix + 5 tests. The corrected H199 re-run is not authorized/performed. The authoritative current task is the Cycle 1126 block at the end of this file; the Cycle 1118 "Precise next task" below is historical.
+# NEXT_TASK.md — state at HEAD `1a71853` (2026-12-26; == `origin/main`; harness auto-commit that landed the corrected H199 52-frame re-run artifact + HYPOTHESIS_SPEC/AGENTS updates on code HEAD `66110d8`); the 13F probe / CIK map / CIK cache / throttle-retry assignment is complete and committed; the gates patch is still maintainer-gated (live sha `0ecc409b…`, not landed); H199 corrected re-run is DONE and committed (REJECT 4/8, OOS Sharpe +0.8219, walk_forward_invalid: false). H202 not authorized. The authoritative current task is the Cycle 1127 block below.
+
+## Cycle 1127 (2026-12-26) — corrected H199 52-frame re-run executed and committed; verification clean
+
+- Starting state: HEAD == `origin/main` == `1a71853` (2026-12-26T22:33:06Z). The corrected H199 re-run was executed and committed in this commit: `.experiments/nf_runs/nf_20261122_04_size_premium_h199_correction_20261226/` (data_meta.json, grid.csv, summary.json). `AGENTS.md` and `HYPOTHESIS_SPEC.md` updated; `tests/test_experiment_artifact_schema.py` expectations bumped (131→132 dirs, 119→120 summaries, ablations into >=80% set). The 12-frame artifact (`nf_20261122_04_size_premium_20261123_004459`) remains coverage-invalid and is superseded for validation, not deleted.
+- H199 corrected result: **REJECT 4/8**, OOS Sharpe +0.8219 (per AGENTS.md), train Sharpe 0.7900, WF stability 1.0404, benchmark p=0.7381, IR +0.1487; 4 gates passed (trades, maxDD, perturbation, WF stability), 4 failed (Sharpe<1.0, PF<1.3, worst-regime, benchmark). `scripts/diagnose_h199_feature_coverage.py` reports `walk_forward_invalid: false` (strict exit 0).
+- Verification (first-hand at `1a71853`):
+  - focused H199 (`tests/test_nf_20261122_04_size_premium.py` + `tests/test_diagnose_h199_feature_coverage.py`) → **39 passed / 0 failed** (0.98s).
+  - broader probe/schema/inventory/contract set (`-k "probe or schema or inventory or contract or gates_patch"`) → **1307 passed / 1 skipped / 0 failed** (65.28s; skip is known constant-position test).
+  - `scripts/diagnose_h199_feature_coverage.py` → exit 0; `--strict` → exit 0 (`walk_forward_invalid: false`).
+  - `verify_hypothesis_inventory.py` → **IN SYNC H201** (no H-ID change; H1–H201 exhausted).
+  - `git status --short` → clean; tree == `origin/main`.
+  - `ruff check` / `ruff format --check` → clean.
+- What remains unresolved:
+  - Maintainer-gated: (a) landing `patches/0001-gates-workflow-contract-fix.patch` (live gates sha `0ecc409b…`; patched sha `62bd6f94…363b`) — clears 7 `tests/test_gates_workflow.py` assertions; (b) H202 paid/consensus data-source authorization for a new strategy family (H1–H201 exhausted; free-data equity/fund cross-section program CLOSED Cycle 313).
+  - No further implementation work is authorized. The next agent should await maintainer action.
+- Do NOT Repeat: do not re-run H199 with the 12-quarter window; do not modify the frozen H199 artifacts or verdicts; do not fabricate H202 or a new equity cross-section; do not edit `.github/workflows/**` in a commit; do not re-probe exhausted sources; do not revert the CIK map fix; do not re-run the full suite unchanged (5764/48/0 baseline + 7 gates = 5771/48/0 expected with patch).
+- Precise next task for the next agent (Cycle 1127):
+  1. If the workflow patch lands (live `gates.yml` sha256 becomes `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) with `test_verify_gates_workflow_patch.py` (expect **26 passed**), then the full suite; expected **5771 passed / 48 skipped / 0 failed** (5764 excluding gates + 7 gates tests).
+  2. If H202 is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+  3. Otherwise: preserve the clean tree, run the focused 39 and the diagnostic (strict exit 0), and await maintainer action. Do not re-run the full suite unchanged (5764/48/0 + 7 gates = 5771/48/0 expected with patch), re-run H199 with 12 quarters, modify the frozen H199 artifact/verdict, re-probe exhausted sources, or invent a family.
+
+---
 
 ## Cycle 1118 (2026-12-26) — fresh verification at HEAD `b82bda2`; no new assignment, no source change, maintainer-gated items unchanged
 
