@@ -1,4 +1,11 @@
-# NEXT_TASK.md — state at HEAD `e02f43e` (2026-12-26; == `origin/main`); working tree clean; the full-38 13F regression + rate-limit fix is committed in `e02f43e`
+# NEXT_TASK.md — state at HEAD `111e315` (2026-12-26; == `origin/main`); working tree clean; the full-38 13F regression + rate-limit fix is committed in `e02f43e` (docs-only commits `5e09c28`, `111e315` on top; source tree == `e02f43e`).
+
+## Cycle 1115 (2026-12-26) — independent re-verification at HEAD `111e315`
+
+- `git status` → clean tree; HEAD == `origin/main` == `111e315`.
+- Focused 13F + CIK-map (`tests/test_probe_sec_13f_holdings.py` + `tests/test_rebuild_13f_cik_map.py`) → **53 passed / 0 failed** (0.76s).
+- `ruff check` / `ruff format --check` on `scripts/probe_sec_13f_holdings.py` + `tests/test_probe_sec_13f_holdings.py` → clean.
+- No non-gated implementation work remains; all open items are maintainer-gated (see below).
 
 ## What changed this session
 
