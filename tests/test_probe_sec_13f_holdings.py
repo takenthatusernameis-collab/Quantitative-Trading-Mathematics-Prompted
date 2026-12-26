@@ -359,6 +359,29 @@ def test_main_offline_integration_partial_coverage(monkeypatch, capsys):
 
 
 # --------------------------------------------------------------------------- #
+# CIK name-map cache freshness
+# --------------------------------------------------------------------------- #
+
+
+def test_load_cik_name_map_repairs_stale_cache(tmp_path):
+    module = _load_script()
+    target = tmp_path / "institutional_ciks.json"
+    first_cik, first_name = next(iter(module.INSTITUTIONAL_CIKS.items()))
+    other_cik, other_name = next(iter(module.INSTITUTIONAL_CIKS.items()))
+    # Simulate a cache written before the current universe was reordered or
+    # extended: it is missing the first CIK and carries a stale name.
+    target.write_text(json.dumps({other_cik: "Stale Name"}, indent=2))
+
+    loaded = module.load_cik_name_map(target)
+
+    assert loaded[first_cik] == first_name
+    assert loaded[other_cik] == other_name
+    assert set(module.INSTITUTIONAL_CIKS) <= set(loaded)
+    # The cache is repaired in place so later runs do not silently skip CIKs.
+    assert json.loads(target.read_text())[first_cik] == first_name
+
+
+# --------------------------------------------------------------------------- #
 # CIK normalization and User-Agent
 # --------------------------------------------------------------------------- #
 

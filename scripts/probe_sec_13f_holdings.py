@@ -142,14 +142,27 @@ def _http_get(url: str, *, timeout: float = 60.0) -> bytes:
 def load_cik_name_map(
     path: Path | str | None = None, *, fetch: bool = True, refresh: bool = False
 ) -> dict[str, str]:
-    """CIK -> name mapping from our fixed universe (cached for consistency)."""
+    """CIK -> name mapping from our fixed universe (cached for consistency).
+
+    ``INSTITUTIONAL_CIKS`` is the source of truth. A stale cache (for example
+    one written before a CIK was added or renamed) must not silently drop
+    filers, so any current universe entry missing or differing from the cache
+    is written back.
+    """
     target = Path(path) if path is not None else cache_dir_for() / "institutional_ciks.json"
+    universe = dict(INSTITUTIONAL_CIKS)
     if refresh or not target.exists():
         if not fetch:
             raise FileNotFoundError(f"CIK map not cached at {target}")
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(INSTITUTIONAL_CIKS, indent=2))
-    return json.loads(target.read_text())
+        target.write_text(json.dumps(universe, indent=2))
+        return universe
+    cached = json.loads(target.read_text())
+    if any(cached.get(cik) != name for cik, name in universe.items()):
+        merged = {**universe, **{k: v for k, v in cached.items() if k not in universe}}
+        target.write_text(json.dumps(merged, indent=2))
+        return merged
+    return dict(cached)
 
 
 def cached_submissions(
