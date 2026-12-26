@@ -1,11 +1,15 @@
-# NEXT_TASK.md — state at HEAD `111e315` (2026-12-26; == `origin/main`); working tree clean; the full-38 13F regression + rate-limit fix is committed in `e02f43e` (docs-only commits `5e09c28`, `111e315` on top; source tree == `e02f43e`).
+# NEXT_TASK.md — state at HEAD `46b5965` (2026-12-26; == `origin/main`); working tree clean; the BlackRock CIK map fix is committed in `46b5965` (1 line + 7 test lines, empty harness message) on top of `e02f43e` (docs-only `acc6134` updated the header to `111e315` before that commit); source tree == `46b5965`.
 
-## Cycle 1115 (2026-12-26) — independent re-verification at HEAD `111e315`
+## Cycle 1115 (2026-12-26) — CIK map fix landed in `46b5965` and verified
 
-- `git status` → clean tree; HEAD == `origin/main` == `111e315`.
-- Focused 13F + CIK-map (`tests/test_probe_sec_13f_holdings.py` + `tests/test_rebuild_13f_cik_map.py`) → **53 passed / 0 failed** (0.76s).
-- `ruff check` / `ruff format --check` on `scripts/probe_sec_13f_holdings.py` + `tests/test_probe_sec_13f_holdings.py` → clean.
-- No non-gated implementation work remains; all open items are maintainer-gated (see below).
+- HEAD == `origin/main` == `46b5965` (2026-12-26T16:02:46Z); clean tree before this handoff edit. Commit `46b5965` (empty harness message) contains the Cycle 1114 CIK-map fix: `scripts/probe_sec_13f_holdings.py` replaces `"0001003283": "BlackRock Inc"` with `"0002012383": "BlackRock Inc"` and adds `test_blackrock_cik_maps_to_current_filer` asserting 2012383 is mapped and 1003283 is absent. It is substantive (8 insertions / 1 deletion), not a control-marker commit. Do NOT re-commit or re-litigate it.
+- Focused 13F + CIK-map (`tests/test_probe_sec_13f_holdings.py` + `tests/test_rebuild_13f_cik_map.py`) → **54 passed / 0 failed** (0.93s): the 53 baseline plus the new BlackRock regression test.
+- Broader probe/schema/inventory/contract set (`test_probe_script_coverage`, `test_script_test_coverage`, `test_experiment_artifact_schema`, `test_verify_hypothesis_inventory`, `test_probe_report_schema`, `test_verify_gates_workflow_patch`, `test_runner_import_contract`) → **498 passed / 0 failed**.
+- Full suite excluding maintainer-gated `tests/test_gates_workflow.py` → **5747 passed / 48 skipped / 0 failed** (9:15; +1 vs the 5746 baseline for the new test).
+- Live spot check (fresh temp cache): `probe(["0002012383"])` → 4 filings (2025-12-31, 2026-03-31, 2026-06-30, 2026-09-30), 201,746 positions, last acceptance 2026-11-13, last report 2026-09-30. `0001003283` is absent from `INSTITUTIONAL_CIKS` and `UNIQUE_CIKS`.
+- `verify_hypothesis_inventory.py` → **IN SYNC H201**; `ruff check` / `ruff format --check` on both changed files → clean.
+- Unpatched `tests/test_gates_workflow.py` → still **7 failed / 0 passed** (maintainer-gated `gates.yml` content; live sha `0ecc409b…`); `verify_gates_workflow_patch.py` → **PATCH VERIFIED**, 0 violations; `git apply --check` clean.
+- No commit was made by this session (standing rule: commit only when the maintainer explicitly asks). The handoff documents are the only edits (uncommitted).
 
 ## What changed this session
 
@@ -32,34 +36,35 @@
 
 ## What remains unresolved
 
-- The full-38 13F rate-limit fix, its 4 tests, and the new artifact are **committed** in `e02f43e` (empty message, harness auto-commit). The artifact lives in gitignored `.cache/13f_full38_20261226_144003/` so the audited `.experiments/nf_runs` inventory stays at 131 dirs; full suite excluding the maintainer-gated `tests/test_gates_workflow.py` → **5746 passed / 48 skipped / 0 failed**.
+- The full-38 13F rate-limit fix, its 4 tests, and the new artifact are **committed** in `e02f43e` (empty message, harness auto-commit). The artifact lives in gitignored `.cache/13f_full38_20261226_144003/` so the audited `.experiments/nf_runs` inventory stays at 131 dirs; full suite excluding the maintainer-gated `tests/test_gates_workflow.py` → **5747 passed / 48 skipped / 0 failed** (Cycle 1115 re-verification, includes the new BlackRock test).
 - Maintainer-gated only: (a) landing `patches/0001-gates-workflow-contract-fix.patch` with `workflows`-scoped credentials / web UI outside the checkpoint (clears the 7 `tests/test_gates_workflow.py` assertions); (b) H202 paid/consensus data-source authorization for a new strategy family.
-- CIK-map `0001003283` label/entity mismatch (BlackRock Group LTD, last 13F 2017) is unaddressed; the current BlackRock 13F filer may be a different CIK.
-- Note: `e02f43e` (like `9410b06`) has an empty commit message from a harness auto-commit; its content is correct and verified. The stale "uncommitted" handoff text is superseded by this file.
+- The CIK-map `0001003283` → `0002012383` fix is **committed and verified** in `46b5965` (Cycle 1115); the current BlackRock, Inc. 13F filer resolves correctly and the historical Group LTD entity is out of the curated universe. Residual caveat: gitignored `.cache/13f/institutional_ciks.json` still contains the old `0001003283` entry, and `load_cik_name_map` merges cached extras not in the universe, so that local cache file can still surface `0001003283` — but the default probe iterates `UNIQUE_CIKS` and never fetches it. Not changed without maintainer direction.
+- Note: `e02f43e` and `46b5965` (like `9410b06`) have empty commit messages from harness auto-commits; their content is correct and verified. The stale "uncommitted" handoff text is superseded by this file.
 
 ## Do NOT Repeat
 
-- Do not re-commit the tri-state fix (`1a75876`), the User-Agent fix (`9410b06`), or the throttle/retry fix (`e02f43e`); all are committed/pushed. Re-running the full 38-CIK probe without the throttle/retry hits HTTP 429 after ~196 filings and marks most filings `unavailable` (false regression).
-- Do not revert the throttle/retry or remove the 4 new tests; the live full 38-CIK regression (38/38, 0 unavailable, 462/462 text-only zeros) is the evidence.
-- Do not re-declare PIT shares / broad universe as blocked (Cycle 272 correction). Do not run another equity cross-section or re-probe exhausted sources; do not retry the blocked workflows push; do not re-run the full suite unchanged (after the patch lands, run it as verification and record actual counts).
+- Do not re-commit the tri-state fix (`1a75876`), the User-Agent fix (`9410b06`), the throttle/retry fix (`e02f43e`), or the CIK map fix (`46b5965`); all are committed/pushed. Re-running the full 38-CIK probe without the throttle/retry hits HTTP 429 after ~196 filings and marks most filings `unavailable` (false regression).
+- Do not revert the CIK map change (`46b5965`) or remove `test_blackrock_cik_maps_to_current_filer`; do not re-run the full suite unchanged (baseline excluding `tests/test_gates_workflow.py` is now 5747 passed / 48 skipped / 0 failed).
+- Do not re-declare PIT shares / broad universe as blocked (Cycle 272 correction). Do not run another equity cross-section or re-probe exhausted sources; do not retry the blocked workflows push.
 
 ## Precise next task for the next agent
 
-1. If a commit is authorized: the two-file diff is **already committed** in `e02f43e` (empty message, substantive content) — do not re-commit. A follow-up commit only to add a message is optional, not required for correctness, and is not counted as progress.
-2. If the workflow patch lands (live `gates.yml` sha256 becomes `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`) → run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) together with `test_verify_gates_workflow_patch.py` (expect **26 passed**), then the full suite and record actual counts (baseline excluding `tests/test_gates_workflow.py`: **5746 passed / 48 skipped / 0 failed**).
+1. Do NOT re-commit the CIK map fix (`46b5965`, 1 line + 7 test lines) or the throttle/retry fix (`e02f43e`); both are committed/pushed. A follow-up commit only to add a message is optional, not required for correctness, and is not counted as progress.
+2. If the workflow patch lands (live `gates.yml` sha256 becomes `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`) → run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) together with `test_verify_gates_workflow_patch.py` (expect **26 passed**), then the full suite and record actual counts (baseline excluding `tests/test_gates_workflow.py`: **5747 passed / 48 skipped / 0 failed**).
 3. If H202 is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
-4. Otherwise: preserve the clean tree, start with `git status`/`git diff` (should be clean before handoff edits) and the focused 53, and await maintainer action — do not re-run the full suite unchanged, re-probe exhausted sources, or invent a family. Review the `0001003283` CIK-map label/entity only if a current BlackRock filing/cross-section is required; do not change the map without maintainer direction.
+4. Otherwise: preserve the clean tree, start with `git status`/`git diff` (should be clean before handoff edits) and the focused 54, and await maintainer action — do not re-run the full suite unchanged, re-probe exhausted sources, or invent a family. Do not change the CIK map further without maintainer direction; the source map is fixed and verified. The only residual is the gitignored stale cache entry noted under "What remains unresolved".
 
-## Cycle 1114 (2026-12-26) — prior assignment complete; new CIK data defect hardened in handoff (NOT applied)
+## Cycle 1114 (2026-12-26) — prior assignment complete; CIK data defect fixed in `46b5965`
 
 - Prior assignment (full-38-CIK 13F regression + EDGAR throttle/retry fix) is complete and committed in `e02f43e` (empty harness message, substantive content). Do NOT re-commit or re-litigate.
 - Fresh first-hand at `e02f43e` == `origin/main`, clean tree before this edit:
   - focused 13F + CIK-map → **53 passed / 0 failed**; broader probe/schema/inventory/contract set → **498 passed / 0 failed** (498 + 53 = 551).
   - `verify_hypothesis_inventory.py` → **IN SYNC H201**; `ruff` clean on the two changed files; tree clean before this edit.
   - No source/threshold/frozen-artifact/workflow/gate change this session; no marker/control commit counted as progress.
-- NEW, HARD-EVIDENCED data defect (read-only; NOT applied): `scripts/probe_sec_13f_holdings.py:107` maps `"0001003283": "BlackRock Inc"`, but 0001003283 is **BlackRock Group LTD** (last 13F-HR **2000-01-26**, 79 filings, no later pages). The current BlackRock, Inc. 13F filer is **0002012383** ("BlackRock, Inc.", ticker BLK), latest 13F-HR **2026-11-13**. The map therefore drops BlackRock's recent 13F positions from any cross-section. This supersedes the prior handoff's "2017-02-10" (wrong; live data shows 2000-01-26).
-- Why not applied: prior handoff explicitly deferred the map change ("do not change the map without maintainer direction"), and the free-data equity/fund cross-section program is CLOSED (H1–H201), so no current cross-section requires it. The exact fix is prepared for the next agent/maintainer if authorized.
-- Precise next task (maintainer-gated per standing constraint): if authorized, change the map to `"0002012383": "BlackRock Inc"` (or add 2012383 and let it win) and add a static-fixture regression test (2012383 = "BlackRock, Inc." with recent 13F; 0001003283 must not be treated as current). Rerun focused 53 / broader 498 / inventory; commit only on explicit instruction. If not authorized, do not change the map; record the defect durably only. Do not guess a CIK — the evidence-backed value is 0002012383.
+- NEW, HARD-EVIDENCED data defect (read-only investigation; fix applied in `46b5965`): `scripts/probe_sec_13f_holdings.py:107` mapped `"0001003283": "BlackRock Inc"`, but 0001003283 is **BlackRock Group LTD** (last 13F-HR **2000-01-26**, 79 filings, no later pages). The current BlackRock, Inc. 13F filer is **0002012383** ("BlackRock, Inc.", ticker BLK), latest 13F-HR **2026-11-13**. The old map dropped BlackRock's recent 13F positions from any cross-section. This supersedes the prior handoff's "2017-02-10" (wrong; live data shows 2000-01-26).
+- Status as of 2026-12-26T16:02:46Z: the fix was **APPLIED** by harness commit `46b5965` (see Cycle 1115) and verified. The "NOT applied" posture below is the pre-apply record.
+- Why not applied (pre-apply): prior handoff explicitly deferred the map change ("do not change the map without maintainer direction"), and the free-data equity/fund cross-section program is CLOSED (H1–H201), so no current cross-section requires it. The exact fix was prepared for the next agent/maintainer if authorized.
+- Pre-apply precise next task (superseded by Cycle 1115): if authorized, change the map to `"0002012383": "BlackRock Inc"` (or add 2012383 and let it win) and add a static-fixture regression test (2012383 = "BlackRock, Inc." with recent 13F; 0001003283 must not be treated as the current filer). Rerun focused 53 / broader 498 / inventory; commit only on explicit instruction. If not authorized, do not change the map; record the defect durably only. Do not guess a CIK — the evidence-backed value is 0002012383.
 
 ## Prior-cycle records (for context)
 
