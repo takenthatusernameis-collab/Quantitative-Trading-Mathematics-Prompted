@@ -1,7 +1,7 @@
-# HANDOFF_NEXT_SESSION.md — 13F probe tri-state fix committed (HEAD `1a75876`); handoff corrected (2026-12-26)
+# HANDOFF_NEXT_SESSION.md — 13F probe tri-state fix committed (HEAD `c6ef1bd`); handoff corrected (2026-12-26)
 
 ## State
-HEAD `1a75876` (contains the tri-state probe fix + these docs; committed with an empty message, but substantive — `git show --stat 1a75876` shows 211 insertions / 46 deletions across the probe script, its tests, and both handoff docs, not a marker-only commit). The committed baseline is clean; the working tree contains only these two handoff-doc corrections (uncommitted). H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted). The previous handoff text incorrectly described the probe fix as uncommitted; it is committed in `1a75876`.
+HEAD `c6ef1bd` (docs-only handoff commit on top of `1a75876`; working tree clean, `git fetch origin main` → `0  0`). The tri-state probe fix is committed in `1a75876`. H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted).
 
 ## What changed (committed in `1a75876`, building on `7195a33`)
 - `scripts/probe_sec_13f_holdings.py` / `tests/test_probe_sec_13f_holdings.py`: fixed a diagnostic defect where network/access failures were misclassified as "text-only" or "XML zero" positions. `fetch_13f_holdings_table_with_format(...)` now returns `(frame, xml_state)` with `xml_state` in `{"holdings","xml_unusable","text_only","unavailable"}`; `fetch_13f_holdings_table` unchanged wrapper. New `zero_position_filings_unavailable` per-CIK counter and `total_zero_position_filings_unavailable` aggregate; existing counts are now strictly structural. New tests pin both states at fetch and coverage levels.
