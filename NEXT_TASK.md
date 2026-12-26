@@ -190,3 +190,22 @@
   2. If the workflow patch lands (live gates sha256 becomes `62bd6f94…363b`): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) with `test_verify_gates_workflow_patch.py` (expect **26 passed**), then the full suite and record actual counts (expected **5755/48/0**).
   3. If H202 is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per the register.
   4. Otherwise: preserve the tree, run the focused 27 (new + H199) and the diagnostic, and await maintainer action. Do not re-run the full suite unchanged, re-probe exhausted sources, re-add the CIK cache extras merge, revert the CIK map fix, or invent a family.
+
+## Cycle 1123 (2026-12-26) — verified at committed HEAD `9d84360` (== `origin/main`); clean tree; no conditional trigger fired
+
+- No new assignment or maintainer commit arrived (`git fetch origin main` → up to date; HEAD == `origin/main` == `9d84360`). `9d84360` is the Cycle 1122 commit that added `scripts/diagnose_h199_feature_coverage.py` + `tests/test_diagnose_h199_feature_coverage.py` and updated `HANDOFF_NEXT_SESSION.md` / `NEW_FAMILY_RESEARCH_REGISTER.md` / `NEXT_TASK.md`. Working tree clean (`git status --short` empty).
+- The prior assignment (13F probe / CIK map / cache / throttle-retry + H199 coverage diagnostic) is COMPLETE and committed. No source/threshold/frozen-artifact/workflow/gate change this session; no marker/control commit counted as progress. No H-ID fabricated (still H201).
+- Fresh first-hand at `9d84360`:
+  - focused 27 (`tests/test_diagnose_h199_feature_coverage.py` + `tests/test_nf_20261122_04_size_premium.py`) → **27 passed / 0 failed** (0.82s).
+  - `python scripts/diagnose_h199_feature_coverage.py` → exit 0 (report emitted); `--strict` → exit 1 (`walk_forward_invalid: true`), so the committed H199 artifact remains flagged coverage-invalid / not a clean walk-forward.
+  - `ruff check` / `ruff format --check` on both diagnostic files → clean.
+  - unpatched `tests/test_gates_workflow.py` → still **7 failed / 0 passed** (maintainer-gated `gates.yml` content; live sha `0ecc409b…` unchanged); `verify_gates_workflow_patch.py` → **PATCH VERIFIED**, 0 violations; patch NOT landed.
+  - H202 paid/consensus authorization still absent; corrected H199 re-run NOT authorized.
+- No commit made (standing rule: commit only when the maintainer explicitly asks); this handoff edit is the only uncommitted change.
+
+## Precise next task for the next agent (Cycle 1123)
+
+1. If the workflow patch lands (live `gates.yml` sha256 becomes `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) with `test_verify_gates_workflow_patch.py` (expect **26 passed**), then the full suite and record actual counts (expected **5755 passed / 48 skipped / 0 failed**, matching the temp-copy proof at `86547af`).
+2. If H202 is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+3. If the maintainer authorizes a corrected H199 re-run: extend the runner's frame fetch from 12 to 52 quarters (CY2013Q4–CY2026Q3) and add a coverage guard that raises/errors unless the first usable refresh <= train_end and <= val_end; re-execute on the cached price panel + fresh SEC frames; record the new artifact/summary under a new H-ID or an explicit H199-correction amendment, and update `HYPOTHESIS_SPEC.md`, `AGENTS.md`, and the register together. Verify with the new diagnostic (should report `walk_forward_invalid: false`), the H199 test file, and the full suite excluding the gated workflow test.
+4. Otherwise: preserve the tree, run the focused 27 (new + H199) and the diagnostic, and await maintainer action. Do not re-run the full suite unchanged, re-probe exhausted sources, re-add the CIK cache extras merge, revert the CIK map fix, or invent a family. Do not change the CIK map further without maintainer direction.
