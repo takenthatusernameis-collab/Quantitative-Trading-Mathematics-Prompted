@@ -43,6 +43,17 @@
 3. If H202 is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
 4. Otherwise: preserve the clean tree, start with `git status`/`git diff` (should be clean before handoff edits) and the focused 53, and await maintainer action — do not re-run the full suite unchanged, re-probe exhausted sources, or invent a family. Review the `0001003283` CIK-map label/entity only if a current BlackRock filing/cross-section is required; do not change the map without maintainer direction.
 
+## Cycle 1114 (2026-12-26) — prior assignment complete; new CIK data defect hardened in handoff (NOT applied)
+
+- Prior assignment (full-38-CIK 13F regression + EDGAR throttle/retry fix) is complete and committed in `e02f43e` (empty harness message, substantive content). Do NOT re-commit or re-litigate.
+- Fresh first-hand at `e02f43e` == `origin/main`, clean tree before this edit:
+  - focused 13F + CIK-map → **53 passed / 0 failed**; broader probe/schema/inventory/contract set → **498 passed / 0 failed** (498 + 53 = 551).
+  - `verify_hypothesis_inventory.py` → **IN SYNC H201**; `ruff` clean on the two changed files; tree clean before this edit.
+  - No source/threshold/frozen-artifact/workflow/gate change this session; no marker/control commit counted as progress.
+- NEW, HARD-EVIDENCED data defect (read-only; NOT applied): `scripts/probe_sec_13f_holdings.py:107` maps `"0001003283": "BlackRock Inc"`, but 0001003283 is **BlackRock Group LTD** (last 13F-HR **2000-01-26**, 79 filings, no later pages). The current BlackRock, Inc. 13F filer is **0002012383** ("BlackRock, Inc.", ticker BLK), latest 13F-HR **2026-11-13**. The map therefore drops BlackRock's recent 13F positions from any cross-section. This supersedes the prior handoff's "2017-02-10" (wrong; live data shows 2000-01-26).
+- Why not applied: prior handoff explicitly deferred the map change ("do not change the map without maintainer direction"), and the free-data equity/fund cross-section program is CLOSED (H1–H201), so no current cross-section requires it. The exact fix is prepared for the next agent/maintainer if authorized.
+- Precise next task (maintainer-gated per standing constraint): if authorized, change the map to `"0002012383": "BlackRock Inc"` (or add 2012383 and let it win) and add a static-fixture regression test (2012383 = "BlackRock, Inc." with recent 13F; 0001003283 must not be treated as current). Rerun focused 53 / broader 498 / inventory; commit only on explicit instruction. If not authorized, do not change the map; record the defect durably only. Do not guess a CIK — the evidence-backed value is 0002012383.
+
 ## Prior-cycle records (for context)
 
 ### Cycle 1109 (2026-12-26) — re-verified at committed HEAD `1285601` (== `origin/main`)

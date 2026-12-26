@@ -104,4 +104,23 @@ HEAD `75fcf4c` == `origin/main`; source tree == `9410b06`; the working tree was 
 - Remaining blockers are maintainer-gated only: (a) landing the workflow patch; (b) H202 paid/consensus authorization. The `0001003283` CIK-map label/entity mismatch (BlackRock Group LTD, last 13F 2017-02-10; current BlackRock filer may be a different CIK) is unaddressed — review only if a current BlackRock cross-section is required, and do not change the map without maintainer direction.
 - Precise next task: (1) if the workflow patch lands (live `gates.yml` sha256 becomes `62bd6f94…363b`) → run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) with the patch-verifier (expect **26 passed**), then the full suite and record actual counts (baseline excluding it: 5746 passed / 48 skipped / 0 failed); (2) if H202 is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`; (3) otherwise STOP/close, preserve the clean tree, and await maintainer action — do not re-commit the `e02f43e` fix, re-run the full suite unchanged, re-probe exhausted sources, or invent a family.
 
+## Cycle 1114 (2026-12-26) — prior assignment complete; one new data defect hardened in handoff (NOT applied; maintainer-gated)
+
+- The prior assignment (full-38-CIK 13F regression + EDGAR throttle/retry fix) is complete and committed in `e02f43e` (empty harness message, substantive content). Do NOT re-commit or re-litigate it.
+- Fresh first-hand at `e02f43e` == `origin/main`, clean tree before this edit:
+  - focused 13F + CIK-map → **53 passed / 0 failed** (0.74s).
+  - broader probe/schema/inventory/contract set → **498 passed / 0 failed** (2.34s); 498 + 53 = the previously recorded 551.
+  - `verify_hypothesis_inventory.py` → **IN SYNC H201** (101 documented H-IDs, max 201, high-water mark 201, README H201).
+  - `ruff check` / `ruff format --check` on the two changed files → clean; tree clean before this edit.
+  - No source/threshold/frozen-artifact/workflow/gate change this session; no marker/control commit counted as progress.
+- NEW, HARD-EVIDENCED data defect (read-only investigation; NOT applied — see constraint): `scripts/probe_sec_13f_holdings.py:107` maps `"0001003283": "BlackRock Inc"`, but CIK 0001003283 is **BlackRock Group LTD**, whose most recent 13F-HR is **2000-01-26** (79 filings, no later pages). The current BlackRock, Inc. 13F filer is **CIK 0002012383** ("BlackRock, Inc.", ticker BLK), latest 13F-HR **2026-11-13** (report 2026-09-30), with earlier pages back to 2024-11-13. So the map points the "BlackRock Inc" manager at a 2000-vintage entity and silently drops BlackRock's recent 13F positions from any cross-section. This supersedes the prior handoff's "last 13F 2017-02-10" (that figure was wrong; live data shows 2000-01-26).
+- Why not applied: the prior handoff explicitly deferred the map change ("do not change the map without maintainer direction") and the free-data equity/fund cross-section program is CLOSED (H1–H201), so no current cross-section requires it. The exact fix is prepared below for the next agent/maintainer if authorized.
+- Precise next task (maintainer-gated per the standing constraint): if authorized, change `scripts/probe_sec_13f_holdings.py` `"0001003283": "BlackRock Inc"` → `"0002012383": "BlackRock Inc"` (or add 2012383 and let it win), and add a regression test asserting the BlackRock manager's CIK resolves to a current 13F filer via a static fixture (2012383 = "BlackRock, Inc." with recent 13F; 0001003283 must not be treated as the current filer). Re-run focused 53 + broader 498 + inventory; commit only if the maintainer explicitly asks. If not authorized, do not change the map; record the defect durably only. Do not guess a CIK — the evidence-backed value is 0002012383.
+
+## Do NOT Repeat (added this cycle)
+- Do not re-commit the `e02f43e` throttle/retry fix, the `1a75876` tri-state fix, or the `9410b06` User-Agent fix; all are pushed.
+- Do not re-run the full suite unchanged (baseline excluding the maintainer-gated `tests/test_gates_workflow.py`: 5746 passed / 48 skipped / 0 failed at `e02f43e`).
+- Do not re-probe exhausted sources or invent a new equity cross-section; do not retry the blocked workflows push.
+- The BlackRock CIK map change is NOT to be applied without maintainer direction; do not change the map by guessing — the evidence-backed value is 0002012383.
+
 (End of file)
