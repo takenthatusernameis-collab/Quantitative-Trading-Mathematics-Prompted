@@ -144,7 +144,7 @@ def _fetch_with_documents(monkeypatch, module, index_items, documents, xml_by_na
     accession = "0001067983-26-000001"
     index = {"directory": {"item": [{"name": name} for name in index_items]}}
 
-    def fake_http_get(url, *, timeout=60.0):
+    def fake_http_get(url, *, timeout=60.0, user_agent=None):
         if url == module.filing_index_url("0001067983", accession):
             return json.dumps(index).encode()
         for name, document_url in documents.items():
@@ -198,7 +198,7 @@ def _stub_filing_index(items: list[str]) -> dict:
 def test_fetch_13f_holdings_unavailable_when_index_unreadable(monkeypatch):
     module = _load_script()
 
-    def fake_http_get(url, *, timeout=60.0):
+    def fake_http_get(url, *, timeout=60.0, user_agent=None):
         raise OSError("network down")
 
     monkeypatch.setattr(module, "_http_get", fake_http_get)
@@ -216,7 +216,7 @@ def test_fetch_13f_holdings_unavailable_when_no_xml_candidate_retrievable(monkey
         for name in ("primary_doc.html", "12345.xml")
     }
 
-    def fake_http_get(url, *, timeout=60.0):
+    def fake_http_get(url, *, timeout=60.0, user_agent=None):
         if url == module.filing_index_url("0001067983", accession):
             return json.dumps(_stub_filing_index(documents)).encode()
         raise OSError("candidate unreachable")
@@ -236,7 +236,7 @@ def test_fetch_13f_holdings_xml_unusable_when_candidate_retrieved_but_empty(monk
         for name in ("primary_doc.html", "12345.xml")
     }
 
-    def fake_http_get(url, *, timeout=60.0):
+    def fake_http_get(url, *, timeout=60.0, user_agent=None):
         if url == module.filing_index_url("0001067983", accession):
             return json.dumps(_stub_filing_index(documents)).encode()
         if url == documents["12345.xml"]:
@@ -257,7 +257,7 @@ def test_fetch_13f_holdings_text_only_when_no_xml_candidates(monkeypatch):
         "primary_doc.html": module.filing_document_url("0001067983", accession, "primary_doc.html")
     }
 
-    def fake_http_get(url, *, timeout=60.0):
+    def fake_http_get(url, *, timeout=60.0, user_agent=None):
         if url == module.filing_index_url("0001067983", accession):
             return json.dumps(_stub_filing_index(documents)).encode()
         raise AssertionError(f"unexpected URL: {url}")
@@ -277,7 +277,7 @@ def test_fetch_13f_holdings_holdings_state(monkeypatch):
         for name in ("primary_doc.html", "12345.xml")
     }
 
-    def fake_http_get(url, *, timeout=60.0):
+    def fake_http_get(url, *, timeout=60.0, user_agent=None):
         if url == module.filing_index_url("0001067983", accession):
             return json.dumps(_stub_filing_index(documents)).encode()
         if url == documents["12345.xml"]:
@@ -637,6 +637,53 @@ def test_load_cik_name_map_repairs_stale_cache(tmp_path):
 # --------------------------------------------------------------------------- #
 # CIK normalization and User-Agent
 # --------------------------------------------------------------------------- #
+
+
+def test_fetch_13f_holdings_forwards_custom_user_agent(monkeypatch):
+    module = _load_script()
+    captured: dict[str, str | None] = {}
+
+    def fake_http_get(url, *, timeout=30.0, user_agent=None):
+        captured["user_agent"] = user_agent
+        if url.endswith("index.json"):
+            return json.dumps({"directory": {"item": [{"name": "infotable.xml"}]}}).encode("utf-8")
+        return _stub_13f_xml(2).encode("utf-8")
+
+    monkeypatch.setattr(module, "_http_get", fake_http_get)
+    frame, state = module.fetch_13f_holdings_table_with_format(
+        "0001067983",
+        "0001067983-26-000001",
+        user_agent="custom-agent/1.0",
+    )
+
+    assert state == module.FETCH_HOLDINGS
+    assert len(frame) == 2
+    assert captured["user_agent"] == "custom-agent/1.0"
+
+
+def test_http_get_defaults_to_project_user_agent(monkeypatch):
+    module = _load_script()
+    captured: dict[str, str] = {}
+
+    class FakeResponse:
+        def read(self):
+            return b"ok"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_urlopen(request, timeout=None):
+        captured["user_agent"] = request.get_header("User-agent")
+        return FakeResponse()
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module, "_default_user_agent", lambda: "default-agent/9.9")
+
+    assert module._http_get("https://example.com/x", user_agent=None) == b"ok"
+    assert captured["user_agent"] == "default-agent/9.9"
 
 
 def test_normalize_cik_handles_various_formats():

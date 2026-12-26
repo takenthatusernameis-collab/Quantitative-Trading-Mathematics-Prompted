@@ -1,17 +1,18 @@
-# NEXT_TASK.md — state at HEAD `c6ef1bd` (2026-12-26), clean committed baseline
+# NEXT_TASK.md — state at HEAD `3a9cc8a` (2026-12-26); uncommitted 13F User-Agent fix in working tree
 
 ## What changed this session
 
-- HEAD is now the docs-only handoff commit `c6ef1bd` on top of `1a75876`; the working tree is clean (`git status --short` empty, `git fetch origin main` → `0  0`).
+- HEAD is now the docs-only handoff commit `3a9cc8a` on top of `c6ef1bd` on top of `1a75876`; the committed tree is clean, but the working tree contains an **uncommitted** 13F User-Agent fix (next bullet). `git fetch origin main` → `0  0` at `3a9cc8a`.
 - Previous agent's assigned task is DONE: the 13F probe enhancement is committed in `7195a33`, and its tri-state diagnostic fix is committed in `1a75876` (`scripts/probe_sec_13f_holdings.py` + `tests/test_probe_sec_13f_holdings.py`, 211 insertions / 46 deletions; empty commit message but substantive, not marker-only).
 - `fetch_13f_holdings_table_with_format(...)` now returns `(frame, xml_state)` with `xml_state` in `{"holdings","xml_unusable","text_only","unavailable"}`; `fetch_13f_holdings_table` remains a behaviour-unchanged wrapper. New `zero_position_filings_unavailable` per-CIK counter and `total_zero_position_filings_unavailable` aggregate; existing counts are strictly structural (never conflate a fetch failure with a legacy text-only filing). New tests pin both states at the fetch and coverage levels.
-- No source/threshold/frozen-artifact/workflow changes; H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted). The committed baseline is clean (HEAD `c6ef1bd` is docs-only).
+- No source/threshold/frozen-artifact/workflow changes were committed this session; H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted). The committed baseline is clean (HEAD `3a9cc8a` is docs-only).
+- **Uncommitted working-tree fix (not committed):** `fetch_13f_holdings_table_with_format(..., user_agent=...)` accepted a custom User-Agent but silently ignored it. `_http_get` now accepts `user_agent` with a fallback to `qtr.data.insider.user_agent`; `_load_filing_documents` and `fetch_13f_holdings_table_with_format` thread it through the filing-index and information-table requests; docstrings updated. Tests: two new tests (custom UA forwarding; default fallback) and five existing `_http_get` fakes updated to mirror the new signature. Files: `scripts/probe_sec_13f_holdings.py`, `tests/test_probe_sec_13f_holdings.py` (76 insertions / 14 deletions in the script, 60/14 in the test file).
 
 ## What was verified first-hand (this session)
 
-- `pytest -q -W error tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py` → **47 passed / 0 failed** (committed tree).
-- Broader probe/integration/schema/inventory set (`test_probe_script_coverage`, `test_script_test_coverage`, `test_experiment_artifact_schema`, `test_verify_hypothesis_inventory`, `test_probe_report_schema`, `test_verify_gates_workflow_patch`, `test_runner_import_contract`) → **498 passed / 0 failed**.
-- Full suite (excluding maintainer-gated `tests/test_gates_workflow.py`): **5734 passed / 48 skipped / 0 failed** (prior agent; unchanged tree since, focused reruns pass).
+- `pytest -q -W error tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py` → **49 passed / 0 failed** (working tree with the uncommitted fix).
+- Broader probe/integration/schema/inventory set (`test_probe_script_coverage`, `test_script_test_coverage`, `test_experiment_artifact_schema`, `test_verify_hypothesis_inventory`, `test_probe_report_schema`, `test_verify_gates_workflow_patch`, `test_runner_import_contract`) → **547 passed / 0 failed**.
+- Full suite (excluding maintainer-gated `tests/test_gates_workflow.py`): **5742 passed / 48 skipped / 0 failed** (8:00; with the uncommitted fix).
 - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**.
 - `python -m ruff check src tests run_*.py scripts` → **All checks passed**; `ruff format --check` → **410 files already formatted**.
 - `git fetch origin main` → `0  0` (local HEAD == origin/main).
@@ -31,9 +32,10 @@
 
 ## Precise next task for the next agent
 
-1. Await maintainer-gated items (workflow patch landing or H202 authorization). Do not re-run the full suite unchanged.
-2. If workflow patch lands: run `tests/test_gates_workflow.py` → expect 7 passed; full suite with patch → 5741/48/0 expected. (Patch already verified applyable and sufficient in a temp worktree: 26/26 with the patch-verifier.)
-3. If H202 authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
-4. Otherwise: preserve the clean tree; no implementation work available this cycle.
+1. If explicitly authorized, commit the uncommitted 13F User-Agent fix (`scripts/probe_sec_13f_holdings.py` + `tests/test_probe_sec_13f_holdings.py`), then re-run the focused set (expect 49 passed) and confirm the full suite excluding `tests/test_gates_workflow.py` (expect 5742/48/0). If not authorized, leave it uncommitted and preserve the working tree; do not commit without explicit authorization.
+2. Await maintainer-gated items (workflow patch landing or H202 authorization). Do not re-run the full suite unchanged.
+3. If workflow patch lands: run `tests/test_gates_workflow.py` → expect 7 passed; full suite with patch → 5741/48/0 expected. (Patch already verified applyable and sufficient in a temp worktree: 26/26 with the patch-verifier.)
+4. If H202 authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+5. Otherwise: do not re-run the full suite unchanged; preserve the uncommitted fix and the clean committed baseline.
 
 (End of file)

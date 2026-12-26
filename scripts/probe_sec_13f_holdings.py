@@ -55,10 +55,12 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 
 try:
-    from qtr.data.insider import normalize_cik, user_agent
+    from qtr.data.insider import normalize_cik
+    from qtr.data.insider import user_agent as _default_user_agent
 except ImportError:  # allow `python scripts/...` with no editable install
     sys.path.insert(0, str(ROOT / "src"))
-    from qtr.data.insider import normalize_cik, user_agent
+    from qtr.data.insider import normalize_cik
+    from qtr.data.insider import user_agent as _default_user_agent
 
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
 ARCHIVE_HOST = "https://www.sec.gov"
@@ -144,8 +146,10 @@ def filing_document_url(cik: str | int, accession_number: str, document: str) ->
     return f"{ARCHIVE_HOST}/Archives/edgar/data/{int(normalize_cik(cik))}/{accession}/{document}"
 
 
-def _http_get(url: str, *, timeout: float = 60.0) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": user_agent()})
+def _http_get(url: str, *, timeout: float = 60.0, user_agent: str | None = None) -> bytes:
+    request = urllib.request.Request(
+        url, headers={"User-Agent": user_agent or _default_user_agent()}
+    )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
 
@@ -310,6 +314,7 @@ def _load_filing_documents(
     accession_number: str,
     *,
     timeout: float = 30.0,
+    user_agent: str | None = None,
 ) -> tuple[dict[str, str], list[str]] | None:
     """Return the filing's document map and its XML information-table candidates.
 
@@ -319,7 +324,9 @@ def _load_filing_documents(
     """
     index_url = filing_index_url(cik, accession_number)
     try:
-        index = json.loads(_http_get(index_url, timeout=timeout).decode("utf-8"))
+        index = json.loads(
+            _http_get(index_url, timeout=timeout, user_agent=user_agent).decode("utf-8")
+        )
     except Exception:
         return None
 
@@ -364,8 +371,13 @@ def fetch_13f_holdings_table_with_format(
         The filing index could not be read, or no XML candidate could be
         retrieved (network/access failure). The filing's XML status is unknown
         and must not be reported as text-only.
+
+    ``user_agent``
+        Overrides the default project User-Agent used for the filing-index and
+        information-table requests. The default remains
+        :func:`qtr.data.insider.user_agent`.
     """
-    loaded = _load_filing_documents(cik, accession_number, timeout=timeout)
+    loaded = _load_filing_documents(cik, accession_number, timeout=timeout, user_agent=user_agent)
     if loaded is None:
         return pd.DataFrame(), FETCH_UNAVAILABLE
     documents, candidates = loaded
@@ -375,7 +387,9 @@ def fetch_13f_holdings_table_with_format(
     retrieved = 0
     for info_table_url in candidates:
         try:
-            xml_text = _http_get(info_table_url, timeout=timeout).decode("utf-8")
+            xml_text = _http_get(info_table_url, timeout=timeout, user_agent=user_agent).decode(
+                "utf-8"
+            )
         except Exception:
             continue
         retrieved += 1
@@ -415,7 +429,7 @@ def fetch_13f_holdings_table(
     (``60471.xml``, ``infotable.xml``, ``form13fInfoTable.xml``,
     ``XML_Infotable.xml``, ``Submit_this.xml``), so a single filename rule is
     not sufficient. See :func:`fetch_13f_holdings_table_with_format` for the
-    XML-availability flag.
+    XML-availability flag and the ``user_agent`` override.
     """
     return fetch_13f_holdings_table_with_format(
         cik, accession_number, user_agent=user_agent, timeout=timeout
