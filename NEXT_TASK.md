@@ -1,4 +1,4 @@
-# NEXT_TASK.md — state at HEAD `eac5744` (2026-12-26; docs-only handoff commit on top of `2419a9f`); 13F User-Agent fix committed and pushed; source tree clean, handoff docs updated
+# NEXT_TASK.md — state at HEAD `1285601` (2026-12-26; == `origin/main`; source tree clean; handoff docs updated)
 
 ## What changed this session
 
@@ -38,6 +38,16 @@
   - `git status --short` → clean before this handoff edit; this session's temp worktrees pruned (three pre-existing `/tmp` verification worktrees remain registered but are outside the repo and harmless); `git rev-parse HEAD origin/main` → both `eac5744`.
 - **Correction to prior handoff counts:** the "7 failed / 16 passed" and "expect 23 passed" figures were stale/incorrect. `tests/test_gates_workflow.py` has 7 tests (all currently failing on `gates.yml` content); `test_verify_gates_workflow_patch.py` has 19. Use the counts above. This does not change the verdict: the only failures are the maintainer-gated `gates.yml` content.
 - No source, runner, gate, threshold, or frozen-artifact changes; no marker/control commit counted as progress. No implementation work is possible this cycle without maintainer action (see blockers).
+
+## Cycle 1109 (2026-12-26) — re-verified at committed HEAD `1285601` (== `origin/main`)
+
+- No new assignment landed; no maintainer commit arrived (`git fetch origin main` → up to date; HEAD == `origin/main` == `1285601`). Source tree clean; HEAD docs-only commits touch only `HANDOFF_NEXT_SESSION.md` and `NEXT_TASK.md`.
+- Fresh first-hand re-verification:
+  - `git rev-parse HEAD origin/main` → both `1285601f0544096ff33b26226217d7d6269e9a6b`.
+  - `sha256sum .github/workflows/gates.yml` → `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` (unpatched, unchanged).
+  - `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed** (all 7 `gates.yml` content assertions).
+  - `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED**: patch applies cleanly to live gates.yml (blob a8126b8) and resolves all 7 violations; patched sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`; maintainer must land it with workflows-scoped credentials (agent cannot — no `workflows` permission; controller restores workflows from origin/main).
+- No implementation work is possible this cycle without maintainer action (see blockers).
 
 ## Do NOT Repeat
 
