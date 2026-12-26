@@ -61,31 +61,54 @@ SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
 ARCHIVE_HOST = "https://www.sec.gov"
 CACHE_DIR = Path(".cache") / "13f"
 
-# Major institutional 13F filers (CIKs) - fixed universe for reproducibility.
-# Every CIK below was resolved from the authoritative SEC company_tickers.json
-# (https://www.sec.gov/files/company_tickers.json) and verified to return HTTP 200
-# on its data.sec.gov/submissions index with at least one 13F-HR/13F-HR/A filing
-# (see scripts/rebuild_13f_cik_map.py and .cache/13f/cik_map_rebuild.json).
-# Entries that could not be resolved or that no longer return 200 were dropped
-# rather than kept stale (previous map: 52/57 stale). Survivorship bias
-# acknowledged: firms that ceased filing or were acquired are absent.
+# Major institutional 13F filers (CIKs) - curated universe for reproducibility.
+# Rebuilt 2026-12-26 by scripts/rebuild_13f_cik_map.py: every CIK is resolved
+# from SEC company_tickers.json and/or the EDGAR company browse feed, verified
+# to return HTTP 200 with >=1 13F-HR/13F-HR/A filing, and matched to its manager
+# name (corporate suffixes/generic tokens ignored; documented aliases for known
+# legal renames). 38 of 56 target managers verified; the other 18 (mostly
+# Canadian pension plans and foreign parents) returned no EDGAR 13F entity and
+# are omitted rather than kept stale. Survivorship bias acknowledged: firms that
+# ceased filing or were acquired are absent.
 INSTITUTIONAL_CIKS = {
-    "0001067983": "Berkshire Hathaway Inc.",
-    "0000093751": "State Street Corp.",
-    "0000073124": "Northern Trust Corp.",
-    "0000070858": "Bank of America Corp.",
-    "0000895421": "Morgan Stanley",
-    "0000886982": "Goldman Sachs Group Inc.",
-    "0000914208": "Invesco Ltd.",
-    "0001610520": "UBS Group AG",
+    "0000038777": "Franklin Resources Inc",
+    "0000070858": "Bank of America Corp",
+    "0000072971": "Wells Fargo & Company",
+    "0000073124": "Northern Trust Corp",
+    "0000093751": "State Street Corp",
     "0000312069": "Barclays PLC",
-    "0000831001": "Citigroup Inc.",
-    "0001390777": "Bank of New York Mellon Corp.",
-    "0001137774": "Prudential Financial Inc.",
-    "0001099219": "MetLife Inc.",
-    "0001097362": "Sun Life Financial Inc.",
-    "0000915191": "Fairfax Financial Holdings Ltd.",
+    "0000315066": "Fidelity Management & Research",
+    "0000354204": "Dimensional Fund Advisors",
+    "0000729056": "State Farm Mutual Automobile Insurance",
+    "0000801166": "Power Corp of Canada",
+    "0000831001": "Citigroup Inc",
+    "0000886982": "Goldman Sachs Group",
+    "0000895421": "Morgan Stanley",
+    "0000898427": "AXA SA",
+    "0000914208": "Invesco Ltd",
+    "0000915191": "Fairfax Financial Holdings",
+    "0000948046": "Deutsche Bank AG",
+    "0001001085": "Brookfield Asset Management",
+    "0001003283": "BlackRock Inc",
+    "0001034182": "Manulife Financial",
+    "0001067983": "Berkshire Hathaway Inc",
+    "0001097187": "Great-West Lifeco",
+    "0001097362": "Sun Life Financial",
+    "0001099219": "MetLife Inc",
     "0001103653": "MassMutual",
+    "0001127508": "Allianz SE",
+    "0001137774": "Prudential Financial",
+    "0001214717": "Geode Capital Management",
+    "0001321482": "Credit Suisse Group",
+    "0001389273": "Onex Corp",
+    "0001390777": "Bank of New York Mellon",
+    "0001422848": "Capital Research Global Investors",
+    "0001463559": "Alberta Investment Management",
+    "0001463807": "Charles Schwab Corp",
+    "0001577928": "BCI",
+    "0001610520": "UBS Group AG",
+    "0001711615": "TIAA",
+    "0002134013": "Wellington Management Group",
 }
 
 # Keep only unique CIKs
