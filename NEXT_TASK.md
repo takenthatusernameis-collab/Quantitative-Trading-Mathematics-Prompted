@@ -1,10 +1,11 @@
-# NEXT_TASK.md — state at HEAD `9410b06` (2026-12-26); 13F User-Agent fix committed and pushed; source tree clean, handoff docs updated (uncommitted)
+# NEXT_TASK.md — state at HEAD `75fcf4c` (2026-12-26; harness docs-only commit on top of `9410b06`); 13F User-Agent fix committed and pushed; source tree clean, handoff docs updated (uncommitted)
 
 ## What changed this session
 
 - Previous agent's assigned task is DONE: the 13F probe enhancement is committed in `7195a33`, and its tri-state diagnostic fix is committed in `1a75876` (`scripts/probe_sec_13f_holdings.py` + `tests/test_probe_sec_13f_holdings.py`, 211 insertions / 46 deletions; empty commit message but substantive, not marker-only).
 - Cycle 1105: the 13F custom User-Agent forwarding defect is now FIXED AND COMMITTED in `9410b06` (HEAD, == `origin/main`), together with handoff updates. `fetch_13f_holdings_table_with_format(..., user_agent=...)` now threads a custom User-Agent through `_http_get` (falling back to `qtr.data.insider.user_agent`), `_load_filing_documents`, and the information-table requests; docstrings updated. Two new tests (custom UA forwarding, default fallback) and five `_http_get` fakes updated. This commit was pushed by the harness with an empty commit message; its content is correct, but the handoff text inside it still described the fix as "uncommitted" — that is corrected by this handoff.
 - No source/threshold/frozen-artifact/workflow changes this cycle beyond that fix; H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted).
+- Cycle 1106: prior assignment re-verified complete at committed HEAD `75fcf4c` (harness docs-only commit on top of `9410b06`; source == `9410b06`). Fresh checks: gates unpatched **7 failed / 16 passed** (maintainer-gated `gates.yml`); 13F + CIK-map **49 passed**; broader probe/schema/inventory set **498 passed**; inventory **IN SYNC H201**; patch verifier **PATCH VERIFIED**; ruff clean (410 files); tree clean and == `origin/main`. No non-gated implementation work remains; only these handoff documents were edited (docs-only, uncommitted).
 
 ## What was verified first-hand (this session, at `9410b06`)
 
