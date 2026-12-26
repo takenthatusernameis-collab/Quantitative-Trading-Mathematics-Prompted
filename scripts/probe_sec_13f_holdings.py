@@ -45,7 +45,9 @@ import argparse
 import json
 import os
 import sys
+import threading
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -146,12 +148,65 @@ def filing_document_url(cik: str | int, accession_number: str, document: str) ->
     return f"{ARCHIVE_HOST}/Archives/edgar/data/{int(normalize_cik(cik))}/{accession}/{document}"
 
 
+# EDGAR allows 10 requests/second; stay just under that ceiling and retry
+# rate-limited responses with bounded backoff instead of aborting a large
+# multi-filer probe.
+_EDGAR_MIN_REQUEST_INTERVAL = 0.12
+_EDGAR_MAX_RETRIES = 3
+_EDGAR_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
+_rate_lock = threading.Lock()
+_last_request_at = 0.0
+
+
+def _throttle_request() -> None:
+    """Wait until the previous request is at least the minimum interval old."""
+    global _last_request_at
+    with _rate_lock:
+        elapsed = time.monotonic() - _last_request_at
+        if elapsed < _EDGAR_MIN_REQUEST_INTERVAL:
+            time.sleep(_EDGAR_MIN_REQUEST_INTERVAL - elapsed)
+        _last_request_at = time.monotonic()
+
+
+def _retry_delay(attempt: int, retry_after: str | None) -> float:
+    if retry_after is not None:
+        try:
+            return max(0.0, min(30.0, float(retry_after)))
+        except ValueError:
+            pass
+    return min(30.0, 0.5 * (2**attempt))
+
+
 def _http_get(url: str, *, timeout: float = 60.0, user_agent: str | None = None) -> bytes:
-    request = urllib.request.Request(
-        url, headers={"User-Agent": user_agent or _default_user_agent()}
-    )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read()
+    """GET ``url`` under the EDGAR request-rate limit with bounded retries.
+
+    Rate-limited (429) and transient server errors (500/502/503/504) are
+    retried up to ``_EDGAR_MAX_RETRIES`` times, honoring a numeric
+    ``Retry-After`` when present. Other HTTP errors and exhausted retries
+    propagate to the caller.
+    """
+    last_error: Exception | None = None
+    for attempt in range(_EDGAR_MAX_RETRIES + 1):
+        _throttle_request()
+        request = urllib.request.Request(
+            url, headers={"User-Agent": user_agent or _default_user_agent()}
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            last_error = error
+            if error.code not in _EDGAR_RETRY_STATUSES or attempt == _EDGAR_MAX_RETRIES:
+                raise
+            retry_after = error.headers.get("Retry-After") if error.headers else None
+            time.sleep(_retry_delay(attempt, retry_after))
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            last_error = error
+            if attempt == _EDGAR_MAX_RETRIES:
+                raise
+            time.sleep(_retry_delay(attempt, None))
+    assert last_error is not None
+    raise last_error
 
 
 def load_cik_name_map(

@@ -686,6 +686,119 @@ def test_http_get_defaults_to_project_user_agent(monkeypatch):
     assert captured["user_agent"] == "default-agent/9.9"
 
 
+def _fake_http_error(module, code: int, retry_after: str | None = None):
+    headers = {"Retry-After": retry_after} if retry_after is not None else {}
+
+    class FakeHTTPError(module.urllib.error.HTTPError):
+        def __init__(self):
+            self.code = code
+            self.msg = "HTTP Error"
+            self.hdrs = headers
+            self.filename = "https://example.com/test"
+            self.fp = None
+
+    return FakeHTTPError()
+
+
+def test_http_get_retries_rate_limited_response(monkeypatch):
+    module = _load_script()
+    calls: list[str] = []
+
+    class FakeResponse:
+        def read(self):
+            return b"ok"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_urlopen(request, timeout=None):
+        calls.append(request.full_url)
+        if len(calls) == 1:
+            raise _fake_http_error(module, 429, "0")
+        return FakeResponse()
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module, "_throttle_request", lambda: None)
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+
+    assert module._http_get("https://example.com/rate-limited") == b"ok"
+    assert len(calls) == 2
+
+
+def test_http_get_does_not_retry_client_errors(monkeypatch):
+    module = _load_script()
+    calls: list[str] = []
+
+    def fake_urlopen(request, timeout=None):
+        calls.append(request.full_url)
+        raise _fake_http_error(module, 404)
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module, "_throttle_request", lambda: None)
+
+    with pytest.raises(module.urllib.error.HTTPError) as excinfo:
+        module._http_get("https://example.com/missing")
+
+    assert excinfo.value.code == 404
+    assert len(calls) == 1
+
+
+def test_http_get_gives_up_after_bounded_rate_limit_retries(monkeypatch):
+    module = _load_script()
+    calls: list[str] = []
+
+    def fake_urlopen(request, timeout=None):
+        calls.append(request.full_url)
+        raise _fake_http_error(module, 429, "0")
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module, "_throttle_request", lambda: None)
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+
+    with pytest.raises(module.urllib.error.HTTPError) as excinfo:
+        module._http_get("https://example.com/always-limited")
+
+    assert excinfo.value.code == 429
+    assert len(calls) == module._EDGAR_MAX_RETRIES + 1
+
+
+def test_http_get_throttles_requests(monkeypatch):
+    module = _load_script()
+    clock = [1000.0]
+    sleeps: list[float] = []
+
+    class FakeResponse:
+        def read(self):
+            return b"ok"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_urlopen(request, timeout=None):
+        return FakeResponse()
+
+    def fake_sleep(seconds):
+        sleeps.append(seconds)
+        clock[0] += seconds
+
+    monkeypatch.setattr(module.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(module.time, "sleep", fake_sleep)
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    module._last_request_at = 0.0
+
+    assert module._http_get("https://example.com/one") == b"ok"
+    assert module._http_get("https://example.com/two") == b"ok"
+
+    assert sleeps == [pytest.approx(module._EDGAR_MIN_REQUEST_INTERVAL)]
+    assert clock[0] == pytest.approx(1000.0 + module._EDGAR_MIN_REQUEST_INTERVAL)
+
+
 def test_normalize_cik_handles_various_formats():
     module = _load_script()
     # The normalize_cik is imported from qtr.data.insider
