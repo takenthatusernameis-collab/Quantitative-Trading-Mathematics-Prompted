@@ -284,14 +284,19 @@ def test_coverage_for_cik_computes_lags_and_positions(monkeypatch):
     def fake_cached_submissions(cik, cache_dir, fetch=True, refresh=False, retries=3):
         return _stub_submissions_with_filings(2)
 
-    def fake_fetch_13f_holdings_table(cik, accession_number, user_agent=None, timeout=30.0):
-        # First filing has positions, second has zero
+    def fake_fetch_13f_holdings_table_with_format(
+        cik, accession_number, user_agent=None, timeout=30.0
+    ):
+        # First filing has positions, second has a legacy text-only filing
         if "000001" in accession_number:
-            return pd.DataFrame({"cusip": ["123456001", "123456002"], "value": [1000000, 2000000]})
-        return pd.DataFrame()
+            frame = pd.DataFrame({"cusip": ["123456001", "123456002"], "value": [1000000, 2000000]})
+            return frame, True
+        return pd.DataFrame(), False
 
     monkeypatch.setattr(module, "cached_submissions", fake_cached_submissions)
-    monkeypatch.setattr(module, "fetch_13f_holdings_table", fake_fetch_13f_holdings_table)
+    monkeypatch.setattr(
+        module, "fetch_13f_holdings_table_with_format", fake_fetch_13f_holdings_table_with_format
+    )
 
     result = module.coverage_for_cik("0001067983", "Berkshire Hathaway Inc.", fetch=False)
 
@@ -301,8 +306,42 @@ def test_coverage_for_cik_computes_lags_and_positions(monkeypatch):
     assert result["total_positions"] == 2
     assert result["quarters_covered"] == 2
     assert result["zero_position_filings"] == 1
+    assert result["zero_position_filings_text_only"] == 1
+    assert result["zero_position_filings_with_xml_info_table"] == 0
     # Filing lag: 2026-11-15 - 2026-09-30 = 46 days; 2025-11-15 - 2025-09-30 = 46 days
     assert result["median_filing_lag_days"] == 46.0
+
+
+def test_coverage_for_cik_distinguishes_xml_zero_from_text_only(monkeypatch):
+    """XML candidates that parse to zero must not be reported as text-only.
+
+    Regression guard: a parser/content failure on an XML filing is a different
+    diagnosis from a legacy SGML/text-only 13F-HR that never had an XML info
+    table. The summary must count the former separately.
+    """
+    module = _load_script()
+
+    def fake_cached_submissions(cik, cache_dir, fetch=True, refresh=False, retries=3):
+        return _stub_submissions_with_filings(2)
+
+    def fake_fetch_13f_holdings_table_with_format(
+        cik, accession_number, user_agent=None, timeout=30.0
+    ):
+        # XML candidates exist but parse to zero: a parser/content problem.
+        return pd.DataFrame(), True
+
+    monkeypatch.setattr(module, "cached_submissions", fake_cached_submissions)
+    monkeypatch.setattr(
+        module, "fetch_13f_holdings_table_with_format", fake_fetch_13f_holdings_table_with_format
+    )
+
+    result = module.coverage_for_cik("0001067983", "Berkshire Hathaway Inc.", fetch=False)
+
+    assert result["filings_downloaded"] == 2
+    assert result["filings_with_positions"] == 0
+    assert result["zero_position_filings"] == 2
+    assert result["zero_position_filings_text_only"] == 0
+    assert result["zero_position_filings_with_xml_info_table"] == 2
 
 
 def test_coverage_for_cik_handles_missing_submissions(monkeypatch):
@@ -350,6 +389,8 @@ def test_probe_records_bad_cik_without_crashing(monkeypatch):
             "last_acceptance_date": "2025-11-14",
             "median_filing_lag_days": 45.0,
             "zero_position_filings": 0,
+            "zero_position_filings_text_only": 0,
+            "zero_position_filings_with_xml_info_table": 0,
         }
 
     # Keep the test hermetic: ``probe`` resolves the CIK->name map through
@@ -387,11 +428,15 @@ def test_main_offline_integration_feasible(monkeypatch, capsys):
     def fake_cached_submissions(cik, cache_dir, fetch=True, refresh=False, retries=3):
         return _stub_submissions_with_filings(3)
 
-    def fake_fetch_13f_holdings_table(cik, accession_number, user_agent=None, timeout=30.0):
-        return pd.DataFrame({"cusip": ["123456001"], "value": [1000000]})
+    def fake_fetch_13f_holdings_table_with_format(
+        cik, accession_number, user_agent=None, timeout=30.0
+    ):
+        return pd.DataFrame({"cusip": ["123456001"], "value": [1000000]}), True
 
     monkeypatch.setattr(module, "cached_submissions", fake_cached_submissions)
-    monkeypatch.setattr(module, "fetch_13f_holdings_table", fake_fetch_13f_holdings_table)
+    monkeypatch.setattr(
+        module, "fetch_13f_holdings_table_with_format", fake_fetch_13f_holdings_table_with_format
+    )
 
     rc = module.main(["--limit", "1", "--download-only"])
     out = capsys.readouterr().out
@@ -407,14 +452,18 @@ def test_main_offline_integration_partial_coverage(monkeypatch, capsys):
     def fake_cached_submissions(cik, cache_dir, fetch=True, refresh=False, retries=3):
         return _stub_submissions_with_filings(2)
 
-    def fake_fetch_13f_holdings_table(cik, accession_number, user_agent=None, timeout=30.0):
-        # Alternate: one with positions, one without
+    def fake_fetch_13f_holdings_table_with_format(
+        cik, accession_number, user_agent=None, timeout=30.0
+    ):
+        # Alternate: one with positions, one without (legacy text-only)
         if "000001" in accession_number:
-            return pd.DataFrame({"cusip": ["123456001"]})
-        return pd.DataFrame()
+            return pd.DataFrame({"cusip": ["123456001"]}), True
+        return pd.DataFrame(), False
 
     monkeypatch.setattr(module, "cached_submissions", fake_cached_submissions)
-    monkeypatch.setattr(module, "fetch_13f_holdings_table", fake_fetch_13f_holdings_table)
+    monkeypatch.setattr(
+        module, "fetch_13f_holdings_table_with_format", fake_fetch_13f_holdings_table_with_format
+    )
 
     rc = module.main(["--limit", "1"])
     out = capsys.readouterr().out
@@ -425,6 +474,8 @@ def test_main_offline_integration_partial_coverage(monkeypatch, capsys):
     # This CIK has one filing with positions, so it's not in the zero-position list.
     assert rc["ciks_with_zero_position_filings"] == []
     assert rc["total_positions_extracted"] > 0
+    assert rc["total_zero_position_filings_text_only"] == 1
+    assert rc["total_zero_position_filings_with_xml_info_table"] == 0
 
 
 # --------------------------------------------------------------------------- #
