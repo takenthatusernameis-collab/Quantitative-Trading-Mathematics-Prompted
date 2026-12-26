@@ -34,6 +34,15 @@ observation with instant `end <= m - 90 days`, so the 10-Q/10-K filing is
 public before use. Only names with both a PIT shares series and a price series
 covering the rebalance are tradeable at that date.
 
+Execution guard. The runner fetches any number of SEC frame quarters. The
+historical 12-quarter window (`--frames 12`) is retained for reproducibility
+but is coverage-invalid for the pre-registered 2015-01-01 sample: with the
+90-day lag its first usable refresh is 2024-03-31, after both `TRAIN_END`
+(2021-12-31) and `VAL_END` (2023-12-31). Use `--frames 52
+--require-coverage` to fetch CY2013Q4-CY2026Q3; the guard raises unless the
+first PIT-usable refresh is on or before both pre-registered window ends. The
+guard is automatic for any frame count other than the default 12.
+
 Pre-registration (Cycle 272, written before any forward-return outcome is
 computed). Sample 2015-01-01 -> 2026-11-21; Train -> 2021-12-31; Val
 2022-01-01 -> 2023-12-31; Test protected 2024-01-01 -> 2026-11-21. At each
@@ -115,6 +124,17 @@ avail_probe = importlib.util.module_from_spec(_avail_probe_spec)  # type: ignore
 sys.modules[_avail_probe_spec.name] = avail_probe
 _avail_probe_spec.loader.exec_module(avail_probe)
 
+# Import the H199 coverage diagnostic (single source of truth for the PIT
+# frame-coverage calculation used by the runner guard).
+_H199_DIAGNOSTIC_PATH = ROOT / "scripts" / "diagnose_h199_feature_coverage.py"
+_h199_diagnostic_spec = importlib.util.spec_from_file_location(
+    "h199_coverage_diagnostic", _H199_DIAGNOSTIC_PATH
+)
+assert _h199_diagnostic_spec is not None and _h199_diagnostic_spec.loader is not None
+h199_diagnostic = importlib.util.module_from_spec(_h199_diagnostic_spec)  # type: ignore[arg-type]
+sys.modules[_h199_diagnostic_spec.name] = h199_diagnostic
+_h199_diagnostic_spec.loader.exec_module(h199_diagnostic)
+
 EXPERIMENT = "nf_20261122_04_size_premium"
 NF_ID = "NF-20261122-04"
 HYPOTHESIS = "H199"
@@ -130,6 +150,51 @@ SEED = 42
 VOL_LOOKBACK = 60
 DAYS_PER_YEAR = 252
 PIT_LAG_DAYS = 90  # ~1 quarter conservative lag
+DEFAULT_FRAMES_PERIODS = 12  # historical, coverage-invalid for the 2015-01-01 sample
+
+
+def resolve_frame_periods(n_quarters: int, *, require_coverage: bool) -> list[str]:
+    """Return the SEC frame quarters to fetch.
+
+    The default 12-quarter window is anchored to the run date to preserve the
+    historical behavior.  An explicit full-history request or a
+    coverage-enforced request is anchored to the experiment's fixed sample end
+    so the result is deterministic.
+    """
+    if n_quarters == DEFAULT_FRAMES_PERIODS and not require_coverage:
+        return shares_probe.frame_periods(n_quarters)
+    return shares_probe.frame_periods(n_quarters, dt.date.fromisoformat(END))
+
+
+def validate_frame_coverage(
+    periods: list[str],
+    *,
+    pit_lag_days: int = PIT_LAG_DAYS,
+) -> dict[str, object]:
+    """Raise unless the frame window covers both pre-registered windows.
+
+    H199 starts 2015-01-01, with train ending 2021-12-31 and validation
+    ending 2023-12-31.  A 12-quarter fetch reaches only CY2023Q4, whose first
+    PIT-usable refresh (90-day lag) is 2024-03-31, so both windows would be
+    empty and the grid would degenerate to zeros.  Fail loudly instead.
+    """
+    coverage = h199_diagnostic.assess_coverage(
+        periods,
+        data_start=pd.Timestamp(START),
+        data_end=pd.Timestamp(END),
+        train_end=pd.Timestamp(TRAIN_END),
+        val_end=pd.Timestamp(VAL_END),
+        pit_lag_days=pit_lag_days,
+    )
+    if coverage["coverage_insufficient"]:
+        raise RuntimeError(
+            "H199 frame coverage is insufficient: first usable refresh "
+            f"{coverage['first_usable_refresh_date']} is after train_end "
+            f"{TRAIN_END} and val_end {VAL_END}; fetch a full-history window "
+            "such as --frames 52 --require-coverage"
+        )
+    return coverage
+
 
 GATES = dict(h184.GATES)
 
@@ -547,6 +612,8 @@ def main(
     out: str | None = None,
     download_only: bool = False,
     refresh_data: bool = False,
+    n_quarters: int = DEFAULT_FRAMES_PERIODS,
+    require_coverage: bool = False,
 ) -> dict:
     started = time.time()
     calendar = pd.bdate_range(START, END)
@@ -562,10 +629,25 @@ def main(
     n_mapped = sum(1 for t in universe if t in ticker_to_cik)
     print(f"Ticker->CIK: {n_mapped}/{len(universe)} mapped")
 
-    periods = shares_probe.frame_periods(12)  # 12 quarters = 3 years
+    periods = resolve_frame_periods(n_quarters, require_coverage=require_coverage)
     frames = shares_probe.fetch_frames(periods)
     n_points = sum(len(points) for points in frames.values())
     print(f"SEC frames: {len(periods)} requests, {n_points} entity-observations")
+    coverage: dict[str, object] | None = None
+    if require_coverage or n_quarters != DEFAULT_FRAMES_PERIODS:
+        coverage = validate_frame_coverage(periods)
+        print(
+            "Frame coverage: "
+            f"{coverage['n_quarters']} quarters, first usable refresh "
+            f"{coverage['first_usable_refresh_date']} "
+            f"(train/val covered: {coverage['train_covered']}/{coverage['val_covered']})"
+        )
+    else:
+        print(
+            "Frame coverage: default 12-quarter window (historical, "
+            "coverage-invalid for the 2015-01-01 sample); use "
+            "--frames 52 --require-coverage for a full-history run"
+        )
 
     shares_daily = build_monthly_shares_panel(frames, calendar)
 
@@ -785,6 +867,9 @@ def main(
         "borrow_cost_modelled": False,
         "min_active_names": MIN_ACTIVE_NAMES,
     }
+    if coverage is not None:
+        data_meta["frames_coverage"] = coverage
+        data_meta["frames_coverage_enforced"] = True
     (artifact / "data_meta.json").write_text(json.dumps(data_meta, indent=2) + "\n")
 
     summary = {
@@ -873,6 +958,23 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", default=None, help="artifact directory")
     parser.add_argument(
+        "--frames",
+        type=int,
+        default=DEFAULT_FRAMES_PERIODS,
+        help=(
+            "SEC frame quarters to fetch (default 12, the historical "
+            "coverage-invalid window; use 52 for CY2013Q4-CY2026Q3)"
+        ),
+    )
+    parser.add_argument(
+        "--require-coverage",
+        action="store_true",
+        help=(
+            "enforce that the frame window covers both pre-registered train "
+            "and validation periods (automatic for any non-default --frames)"
+        ),
+    )
+    parser.add_argument(
         "--download-only",
         action="store_true",
         help="populate the shares/price cache and exit (resumable)",
@@ -887,4 +989,10 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 if __name__ == "__main__":
     args = _parse_args()
-    main(out=args.out, download_only=args.download_only, refresh_data=args.refresh_data)
+    main(
+        out=args.out,
+        download_only=args.download_only,
+        refresh_data=args.refresh_data,
+        n_quarters=args.frames,
+        require_coverage=args.require_coverage,
+    )

@@ -16,6 +16,7 @@ leak backwards into an earlier backtest bar.
 
 from __future__ import annotations
 
+import datetime as dt
 import glob
 import importlib.util
 import json
@@ -446,3 +447,62 @@ def test_artifact_has_data_meta_with_coverage():
     assert meta["borrow_cost_modelled"] is False
     assert meta["shares_source"].startswith("SEC XBRL")
     assert meta["price_source"].startswith("yfinance")
+
+
+# --------------------------------------------------------------------------- #
+# Frame-coverage guard for a corrected full-history H199 execution
+# --------------------------------------------------------------------------- #
+def test_main_defaults_preserve_legacy_12_quarter_window():
+    import inspect
+
+    signature = inspect.signature(mod.main)
+    assert signature.parameters["n_quarters"].default == 12
+    assert signature.parameters["require_coverage"].default is False
+    assert mod.DEFAULT_FRAMES_PERIODS == 12
+
+
+def test_cli_defaults_preserve_legacy_behavior():
+    args = mod._parse_args([])
+    assert args.frames == 12
+    assert args.require_coverage is False
+
+
+def test_cli_full_history_flags_parse():
+    args = mod._parse_args(["--frames", "52", "--require-coverage"])
+    assert args.frames == 52
+    assert args.require_coverage is True
+
+
+def test_resolve_frame_periods_full_history_is_deterministic():
+    periods = mod.resolve_frame_periods(52, require_coverage=False)
+    assert len(periods) == 52
+    assert periods[0] == "CY2026Q3I"
+    assert periods[-1] == "CY2013Q4I"
+    assert periods == mod.shares_probe.frame_periods(52, dt.date(2026, 11, 21))
+
+
+def test_coverage_guard_rejects_twelve_quarter_window():
+    periods = mod.resolve_frame_periods(12, require_coverage=True)
+    assert len(periods) == 12
+    assert periods[0] == "CY2026Q3I"
+    assert periods[-1] == "CY2023Q4I"
+    with pytest.raises(RuntimeError, match="coverage is insufficient"):
+        mod.validate_frame_coverage(periods)
+
+
+def test_coverage_guard_accepts_full_history_window():
+    periods = mod.resolve_frame_periods(52, require_coverage=False)
+    coverage = mod.validate_frame_coverage(periods)
+    assert coverage["n_quarters"] == 52
+    assert coverage["first_usable_refresh_date"] == "2014-03-31"
+    assert coverage["train_covered"] is True
+    assert coverage["val_covered"] is True
+    assert coverage["coverage_insufficient"] is False
+
+
+def test_main_enforces_coverage_guard_for_legacy_window(monkeypatch):
+    monkeypatch.setattr(mod, "load_constituents", lambda **kwargs: ["AAAA"])
+    monkeypatch.setattr(mod.shares_probe, "load_ticker_cik_map", lambda *args, **kwargs: {})
+    monkeypatch.setattr(mod.shares_probe, "fetch_frames", lambda periods: {})
+    with pytest.raises(RuntimeError, match="coverage is insufficient"):
+        mod.main(download_only=True, n_quarters=12, require_coverage=True)

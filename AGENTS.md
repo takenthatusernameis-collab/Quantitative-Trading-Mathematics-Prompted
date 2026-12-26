@@ -67,6 +67,17 @@ Coverage is enforced at 100% for `src/qtr` (see `pyproject.toml`). The editable 
   inf/0.0, worst-regime -1.359, benchmark p=0.575) and is dominated by the passive book
   (IR -0.250). The runner was **not** re-fixed — it was already correct; only the stale
   artifact was regenerated. See `NEXT_TASK.md` Cycle 278.
+- **H199 evidence status (Cycle 1122/1124, 2026-12-26).** The committed H199 artifact
+  (`nf_20261122_04_size_premium_20261123_004459`) is **coverage-invalid**, not a clean
+  walk-forward: the original runner fetched only `frame_periods(12)` (CY2023Q4–CY2026Q3),
+  so with the 90-day PIT lag the first usable refresh was 2024-03-31, after train_end
+  2021-12-31 and val_end 2023-12-31; both windows had zero market-cap observations and the
+  grid degenerated to zeros. Do not cite the committed OOS +0.529 / REJECT 3/8 as a clean
+  result. `scripts/diagnose_h199_feature_coverage.py` flags this (`--strict` exits 1). The
+  runner now supports `--frames 52 --require-coverage`, which anchors to the fixed sample end
+  and preflight-guards the train/val coverage before running; that enablement is present in
+  the working tree but uncommitted, and the corrected re-run itself remains unauthorized and
+  unexecuted. See `NEXT_TASK.md` Cycle 1124.
 - Preserve all existing statistical gates, protected-holdout rules, free-data preference, and 100% source coverage requirement.
 - **`-W error` runner-import contract (fixed 2026-11-23, Cycle 278).** `tests/test_runner_import_contract.py::test_runner_is_importable` failed under `-W error` (the CI gate) for 3 frozen runners (`run_nf_20261105_19_pead.py`, `run_nf_20261107_29_avg_beta_regime.py`, `run_nf_20261109_30_tip_ief_inflation_spy.py`) because importing them pulls in `yfinance`, whose third-party `google.protobuf` import emits a `datetime.utcfromtimestamp` DeprecationWarning. Root cause diagnosed: the existing `tests/conftest.py::pytest_collection` filter scopes on `module="google\\.protobuf"`, but the warning's origin module is `google.protobuf.internal.well_known_types` and pytest's `-W error` filter takes precedence over conftest filters applied before collection, so the ignore never matched. Fix is a `@pytest.mark.filterwarnings` mark on the test itself (applied inside `catch_warnings_for_item`, after `-W error`, so it wins): `"ignore::DeprecationWarning:google.protobuf"` plus `"ignore:datetime.datetime.utcfromtimestamp:DeprecationWarning"`. Verified: `python -m pytest -q -W error tests/test_runner_import_contract.py` → 314 passed (was 311 passed / 3 failed); full suite `-W error` (excluding the 7 agent-unreachable `tests/test_gates_workflow.py`) → 4939 passed / 51 skipped, zero new escapes. Project code stays subject to `-W error`; only the third-party `google.protobuf` warning is ignored. No runner, frozen artifact, `src/qtr`, or gate was changed.
 - **Workflow files are maintainer-managed and agent-unreachable.** `.github/workflows/**` is restored from `origin/main` after every session and excluded from staging (`.github/scripts/kilo-controller.sh`), and the repository GitHub App token has no `workflows` permission, so a committed workflow edit cannot reach `main`. Do not try to fix CI workflow content in a commit; capture it as an apply-ready patch under `patches/` and record the maintainer action in `NEXT_TASK.md`. Do not weaken the contract test that pins the workflow.
