@@ -1,4 +1,19 @@
-# HANDOFF_NEXT_SESSION.md — current state at HEAD `46b5965` (2026-12-26); clean tree; the BlackRock CIK map fix is committed and verified
+# HANDOFF_NEXT_SESSION.md — current state at HEAD `375ef68` (2026-12-26); working tree carries the uncommitted Cycle 1116 CIK-cache fix; the BlackRock CIK map fix is committed and verified
+
+## Cycle 1116 (2026-12-26) — stale-cache CIK resurrection fixed and verified (uncommitted source diff)
+
+- The prior assignment (13F probe / CIK-map work) is complete and committed. This session fixed a residual data-integrity defect documented in the prior handoff: `.cache/13f/institutional_ciks.json` still contained `0001003283` (BlackRock Group LTD, not the current BlackRock filer), and `load_cik_name_map` merged cached extras into the result, so a default-cache load returned 39 entries instead of the 38-entry fixed universe.
+- Fix (uncommitted, smallest reversible change): `scripts/probe_sec_13f_holdings.py::load_cik_name_map` now returns exactly `INSTITUTIONAL_CIKS` and rewrites the cache whenever it differs, including extra/removed CIKs; the extras merge was removed. Added `tests/test_probe_sec_13f_holdings.py::test_load_cik_name_map_drops_cik_removed_from_universe` using the actual stale CIK `0001003283`.
+- Reproduced before fix: default-cache load returned 39 entries including `0001003283: "BlackRock Inc"`. After fix: 38/38, equals the universe, and the gitignored cache was rewritten clean.
+- Verified first-hand at HEAD `375ef68` plus working-tree diff:
+  - focused 13F + CIK-map (`tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py`) → **55 passed / 0 failed** (was 54).
+  - broader probe/schema/inventory/contract set → **498 passed / 0 failed**.
+  - full suite excluding maintainer-gated `tests/test_gates_workflow.py` → **5748 passed / 48 skipped / 0 failed** (was 5747; +1 new test; 9:11).
+  - `ruff check` / `ruff format --check` on both changed files → clean.
+  - `git diff` is 2 files / 21 insertions, 10 deletions; no other changes.
+- Not committed by this session (standing rule: commit only when the maintainer explicitly asks). The harness auto-commit pattern may land it; content is verified either way.
+- Remaining blockers unchanged: (a) maintainer must land `patches/0001-gates-workflow-contract-fix.patch` with workflows-scoped credentials (live gates sha still `0ecc409b…`; patched sha `62bd6f94…363b`); (b) H202 paid/consensus authorization.
+- Precise next task: if the workflow patch lands, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) with `test_verify_gates_workflow_patch.py` (expect 26), then the full suite and record actual counts; if H202 is authorized, bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; otherwise preserve the tree, confirm the CIK-cache fix is in the working tree, and await maintainer action. Do not re-run the full suite unchanged, re-probe exhausted sources, re-add the extras merge, or revert the CIK map fix.
 
 ## Cycle 1115 (2026-12-26) — CIK map fix landed in `46b5965` and verified
 
@@ -9,12 +24,12 @@
 - Live spot check (fresh temp cache): `probe(["0002012383"])` → 4 filings (2025-12-31, 2026-03-31, 2026-06-30, 2026-09-30), 201,746 positions, last acceptance 2026-11-13, last report 2026-09-30. `0001003283` is absent from `INSTITUTIONAL_CIKS` and `UNIQUE_CIKS`.
 - `verify_hypothesis_inventory.py` → **IN SYNC H201**; `ruff check` / `ruff format --check` on both changed files → clean.
 - Unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (maintainer-gated `gates.yml` content; live sha `0ecc409b…`); `verify_gates_workflow_patch.py` → **PATCH VERIFIED**, 0 violations; patch applies clean.
-- Residual caveat (not changed): gitignored `.cache/13f/institutional_ciks.json` still contains `0001003283`, and `load_cik_name_map` merges cached extras not in the universe, so that local file can still surface it; the default probe iterates `UNIQUE_CIKS` and never fetches it. No code/cache change without maintainer direction.
+- Residual caveat (fixed this session, uncommitted): the gitignored `.cache/13f/institutional_ciks.json` no longer carries `0001003283`, and `load_cik_name_map` now returns exactly the 38-entry universe and rewrites the cache when it differs, so removed CIKs cannot be resurrected (Cycle 1116). The default probe still iterates `UNIQUE_CIKS`.
 - No commit was made by this session (standing rule: commit only when the maintainer explicitly asks). The handoff documents are the only edits (uncommitted).
 
 ## State
 
-HEAD `46b5965` == `origin/main`; source tree == `46b5965`; the working tree was clean before this handoff edit. Committed: `7195a33` (13F probe enhancement), `1a75876` (tri-state diagnostic fix), `9410b06` (13F custom User-Agent forwarding fix), `e02f43e` (full-38 CIK 13F regression + EDGAR throttle/retry fix), `46b5965` (BlackRock CIK map fix: `0001003283` → `0002012383` + regression test), plus harness docs-only commits. H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted).
+HEAD `375ef68` == `origin/main` (harness docs-only commit on top of `46b5965`); the working tree additionally carries the uncommitted Cycle 1116 CIK-cache fix (2 files / 21 insertions, 10 deletions) verified by the full suite above. Committed: `7195a33` (13F probe enhancement), `1a75876` (tri-state diagnostic fix), `9410b06` (13F custom User-Agent forwarding fix), `e02f43e` (full-38 CIK 13F regression + EDGAR throttle/retry fix), `46b5965` (BlackRock CIK map fix: `0001003283` → `0002012383` + regression test), plus harness docs-only commits. H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted).
 
 ## What changed (committed)
 - `scripts/probe_sec_13f_holdings.py` / `tests/test_probe_sec_13f_holdings.py`: CIK map fix — `"0001003283": "BlackRock Inc"` → `"0002012383": "BlackRock Inc"` plus `test_blackrock_cik_maps_to_current_filer`. Committed in `46b5965` (empty harness message; substantive, not marker-only).

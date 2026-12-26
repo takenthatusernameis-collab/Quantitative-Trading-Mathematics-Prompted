@@ -634,6 +634,19 @@ def test_load_cik_name_map_repairs_stale_cache(tmp_path):
     assert json.loads(target.read_text())[first_cik] == first_name
 
 
+def test_load_cik_name_map_drops_cik_removed_from_universe(tmp_path):
+    module = _load_script()
+    target = tmp_path / "institutional_ciks.json"
+    stale_cik, stale_name = "0001003283", "BlackRock Inc"
+    target.write_text(json.dumps({**module.INSTITUTIONAL_CIKS, stale_cik: stale_name}, indent=2))
+
+    loaded = module.load_cik_name_map(target)
+
+    assert loaded == dict(module.INSTITUTIONAL_CIKS)
+    assert stale_cik not in loaded
+    assert stale_cik not in json.loads(target.read_text())
+
+
 # --------------------------------------------------------------------------- #
 # CIK normalization and User-Agent
 # --------------------------------------------------------------------------- #
