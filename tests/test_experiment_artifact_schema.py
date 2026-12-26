@@ -247,8 +247,17 @@ def test_incomplete_runs_match_audit_inventory():
 # H200/H201 summaries introduce one new distinct key over the corpus, so
 # EXPECTED_DISTINCT_KEYS increments (158 -> 159); the >=50% / >=80% key sets
 # are unchanged.
-EXPECTED_TOTAL_DIRS = 131
-EXPECTED_SUMMARY_COUNT = 119
+# Cycle 1127 (2026-12-26) added one complete H199 correction directory
+# (`nf_20261122_04_size_premium_h199_correction_20261226`): the guarded
+# full-history (52-frame) re-run that supersedes the coverage-invalid 12-frame
+# artifact. It adds one directory and one summary, so
+# EXPECTED_TOTAL_DIRS increments (131 -> 132) and EXPECTED_SUMMARY_COUNT
+# increments (119 -> 120); the distinct-key count (159) is unchanged because
+# the summary uses the same top-level schema. The new summary's `ablations`
+# key moves into the >=80% set (it was below that threshold before); the
+# >=50% set is unchanged.
+EXPECTED_TOTAL_DIRS = 132
+EXPECTED_SUMMARY_COUNT = 120
 EXPECTED_CACHE_ONLY_DIRS = 11
 EXPECTED_DISTINCT_KEYS = 159
 EXPECTED_KEYS_GE_50_PCT = frozenset(
@@ -264,7 +273,7 @@ EXPECTED_KEYS_GE_50_PCT = frozenset(
         "verdict",
     }
 )
-EXPECTED_KEYS_GE_80_PCT = frozenset({"data", "gates", "verdict"})
+EXPECTED_KEYS_GE_80_PCT = frozenset({"ablations", "data", "gates", "verdict"})
 
 
 def _key_counts():
