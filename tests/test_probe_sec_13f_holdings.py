@@ -112,14 +112,83 @@ def test_find_information_table_document_prefers_numeric_xml():
     assert result == "https://example.com/60471.xml"
 
 
-def test_find_information_table_document_none_when_no_numeric_xml():
+def test_find_information_table_document_prefers_infotable_over_other_xml():
     module = _load_script()
     documents = {
         "primary_doc.xml": "https://example.com/primary_doc.xml",
         "exhibit.xml": "https://example.com/exhibit.xml",
+        "infotable.xml": "https://example.com/infotable.xml",
     }
     result = module.find_information_table_document(documents)
+    assert result == "https://example.com/infotable.xml"
+
+
+def test_find_information_table_document_accepts_submission_named_info_table():
+    module = _load_script()
+    documents = {
+        "primary_doc.xml": "https://example.com/primary_doc.xml",
+        "Submit_this.xml": "https://example.com/Submit_this.xml",
+    }
+    result = module.find_information_table_document(documents)
+    assert result == "https://example.com/Submit_this.xml"
+
+
+def test_find_information_table_document_returns_none_when_only_primary_doc():
+    module = _load_script()
+    documents = {"primary_doc.xml": "https://example.com/primary_doc.xml"}
+    result = module.find_information_table_document(documents)
     assert result is None
+
+
+def _fetch_with_documents(monkeypatch, module, index_items, documents, xml_by_name):
+    accession = "0001067983-26-000001"
+    index = {"directory": {"item": [{"name": name} for name in index_items]}}
+
+    def fake_http_get(url, *, timeout=60.0):
+        if url == module.filing_index_url("0001067983", accession):
+            return json.dumps(index).encode()
+        for name, document_url in documents.items():
+            if url == document_url:
+                return xml_by_name[name].encode()
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr(module, "_http_get", fake_http_get)
+    return module.fetch_13f_holdings_table("0001067983", accession)
+
+
+def test_fetch_13f_holdings_table_falls_back_to_infotable_when_numeric_is_empty(monkeypatch):
+    module = _load_script()
+    accession = "0001067983-26-000001"
+    documents = {
+        name: module.filing_document_url("0001067983", accession, name)
+        for name in ("primary_doc.xml", "60471.xml", "infotable.xml")
+    }
+    frame = _fetch_with_documents(
+        monkeypatch,
+        module,
+        ["primary_doc.xml", "60471.xml", "infotable.xml"],
+        documents,
+        {"60471.xml": _stub_13f_xml(0), "infotable.xml": _stub_13f_xml(3)},
+    )
+    assert len(frame) == 3
+    assert list(frame["cusip"]) == ["123456000", "123456001", "123456002"]
+
+
+def test_fetch_13f_holdings_table_prefers_numeric_info_table(monkeypatch):
+    module = _load_script()
+    accession = "0001067983-26-000001"
+    documents = {
+        name: module.filing_document_url("0001067983", accession, name)
+        for name in ("primary_doc.xml", "60471.xml", "infotable.xml")
+    }
+    frame = _fetch_with_documents(
+        monkeypatch,
+        module,
+        ["primary_doc.xml", "60471.xml", "infotable.xml"],
+        documents,
+        {"60471.xml": _stub_13f_xml(2), "infotable.xml": _stub_13f_xml(5)},
+    )
+    assert len(frame) == 2
 
 
 # --------------------------------------------------------------------------- #

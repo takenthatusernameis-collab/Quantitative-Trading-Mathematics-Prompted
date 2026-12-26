@@ -237,19 +237,61 @@ def extract_13f_filings(submissions: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def find_information_table_document(documents: dict[str, str]) -> str | None:
-    """Find the 13F information table XML document URL.
+def information_table_candidates(documents: dict[str, str]) -> list[str]:
+    """Return 13F information-table XML URLs in discovery preference order.
 
-    The information table is in a separate XML file with a numeric name
-    (e.g., '60471.xml'), not in the primary_doc.xml which is an HTML cover page.
+    Filers name the information table differently: a numeric accession suffix
+    (e.g. ``60471.xml``), ``infotable.xml``, ``form13fInfoTable.xml``,
+    ``XML_Infotable.xml``, or a submission filename such as
+    ``Submit_this.xml``. ``primary_doc.xml`` is the cover page and is excluded;
+    the remaining XML candidates are validated by content in the fetch path.
     """
-    for name, url in documents.items():
-        if name.endswith(".xml") and name != "primary_doc.xml":
-            # Check if it's a numeric-named XML file (the information table)
-            basename = name[:-4]  # remove .xml
-            if basename.isdigit():
-                return url
-    return None
+
+    def preference(name: str) -> tuple[int, str]:
+        lower = name.lower()
+        if name[:-4].isdigit():
+            return (0, lower)
+        if "infotable" in lower:
+            return (1, lower)
+        if "13f" in lower and "info" in lower:
+            return (2, lower)
+        return (3, lower)
+
+    xml_documents = [
+        (name, url)
+        for name, url in documents.items()
+        if name.lower().endswith(".xml") and name != "primary_doc.xml"
+    ]
+    return [url for _, url in sorted(xml_documents, key=lambda item: preference(item[0]))]
+
+
+def find_information_table_document(documents: dict[str, str]) -> str | None:
+    """Return the highest-priority information-table candidate URL, if any."""
+    candidates = information_table_candidates(documents)
+    return candidates[0] if candidates else None
+
+
+def _parse_info_table(root: ET.Element) -> list[dict[str, str]]:
+    """Parse ``<infoTable>`` elements from a 13F information-table XML document."""
+    ns = "{*}"
+    holdings: list[dict[str, str]] = []
+    for info_table in root.findall(f".//{ns}infoTable"):
+        holding: dict[str, str] = {}
+        for child in info_table:
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag == "shrsOrPrnAmt":
+                for subchild in child:
+                    subtag = subchild.tag.rsplit("}", 1)[-1]
+                    holding[subtag] = subchild.text or ""
+            elif tag == "votingAuthority":
+                for subchild in child:
+                    subtag = subchild.tag.rsplit("}", 1)[-1]
+                    holding[subtag] = subchild.text or ""
+            else:
+                holding[tag] = child.text or ""
+        if holding:
+            holdings.append(holding)
+    return holdings
 
 
 def fetch_13f_holdings_table(
@@ -261,10 +303,14 @@ def fetch_13f_holdings_table(
 ) -> pd.DataFrame:
     """Fetch and parse the 13F-HR information table from the filing.
 
-    First fetches the filing index to find the information table XML document,
-    then parses the <infoTable> entries for each holding.
+    First fetches the filing index to find the information-table XML documents,
+    then tries them in discovery preference order and returns the first document
+    that yields holdings. Filers use varying names for the information table
+    (``60471.xml``, ``infotable.xml``, ``form13fInfoTable.xml``,
+    ``XML_Infotable.xml``, ``Submit_this.xml``), so a single filename rule is
+    not sufficient.
     """
-    # Get filing index to find the information table document
+    # Get filing index to find the information table documents
     index_url = filing_index_url(cik, accession_number)
     try:
         index = json.loads(_http_get(index_url, timeout=timeout).decode("utf-8"))
@@ -284,50 +330,27 @@ def fetch_13f_holdings_table(
             continue
         documents[name] = filing_document_url(cik, accession_number, name)
 
-    info_table_url = find_information_table_document(documents)
-    if not info_table_url:
-        return pd.DataFrame()
+    for info_table_url in information_table_candidates(documents):
+        try:
+            xml_text = _http_get(info_table_url, timeout=timeout).decode("utf-8")
+        except Exception:
+            continue
+        try:
+            root = ET.fromstring(xml_text)
+        except ET.ParseError:
+            continue
 
-    try:
-        xml_text = _http_get(info_table_url, timeout=timeout).decode("utf-8")
-    except Exception:
-        return pd.DataFrame()
+        holdings = _parse_info_table(root)
+        if not holdings:
+            continue
 
-    try:
-        root = ET.fromstring(xml_text)
-    except ET.ParseError:
-        return pd.DataFrame()
-
-    # Find infoTable elements (namespace-agnostic)
-    ns = "{*}"
-    holdings = []
-    for info_table in root.findall(f".//{ns}infoTable"):
-        holding = {}
-        for child in info_table:
-            tag = child.tag.rsplit("}", 1)[-1]  # strip namespace
-            if tag == "shrsOrPrnAmt":
-                # Nested element with sshPrnamt and sshPrnamtType
-                for subchild in child:
-                    subtag = subchild.tag.rsplit("}", 1)[-1]
-                    holding[subtag] = subchild.text or ""
-            elif tag == "votingAuthority":
-                for subchild in child:
-                    subtag = subchild.tag.rsplit("}", 1)[-1]
-                    holding[subtag] = subchild.text or ""
-            else:
-                holding[tag] = child.text or ""
-        if holding:
-            holdings.append(holding)
-
-    if not holdings:
-        return pd.DataFrame()
-
-    df = pd.DataFrame(holdings)
-    # Standardize column names
-    df.columns = [c.lower() for c in df.columns]
-    df["cik"] = normalize_cik(cik)
-    df["accession_number"] = accession_number
-    return df
+        df = pd.DataFrame(holdings)
+        # Standardize column names
+        df.columns = [c.lower() for c in df.columns]
+        df["cik"] = normalize_cik(cik)
+        df["accession_number"] = accession_number
+        return df
+    return pd.DataFrame()
 
 
 def parse_acceptance_datetime(value: object) -> pd.Timestamp:

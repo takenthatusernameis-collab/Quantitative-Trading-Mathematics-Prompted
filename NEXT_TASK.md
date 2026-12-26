@@ -1,3 +1,42 @@
+# Cycle 1111 (2026-12-26T09:1xZ; HEAD == origin/main == 0335c5a; content tip 40ffd9d; clean tree before this handoff; H-ID still **H201**; no maintainer commit, no paid/consensus authorization, no workflows-scoped credential)
+
+## What changed (working tree, uncommitted — no commit made)
+
+- Live 13F probe reproduced a real defect the offline tests missed: `find_information_table_document` only accepted numeric-named XML, but real filers use `infotable.xml` (Franklin), `form13fInfoTable.xml` (BlackRock), `XML_Infotable.xml` (State Street), or `Submit_this.xml` (Goldman). Before the fix, Franklin's live probe reported 25 filings / 24 quarters / **0 positions** despite `infotable.xml` holding 14,954 `<infoTable>` elements.
+- Fixed by adding `information_table_candidates` (numeric > infotable-named > 13F-info-named > other non-primary XML), extracting `_parse_info_table`, and making `fetch_13f_holdings_table` try candidates in order and return the first with holdings (content-based fallback, not just name-based). `find_information_table_document` remains a compatibility wrapper. Added 4 regression tests; replaced the old `none_when_no_numeric_xml` test that encoded the buggy name-only behavior.
+- Files: `scripts/probe_sec_13f_holdings.py`, `tests/test_probe_sec_13f_holdings.py`. No `src/qtr`, threshold, frozen artifact, or workflow change.
+
+## What was verified first-hand
+
+- Focused 13F: `pytest -q -W error tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py` → **40 passed / 0 failed** (was 36; +4 new, 1 replaced).
+- Live after fix, Franklin fresh cache: 25 filings, **25 with positions**, 0 zero-position filings, **270,447 total positions**, 24 quarters, median lag 43.0 days (before: 0 positions / 0 with positions).
+- Targeted real filings after fix: Franklin 14,954 rows, BlackRock 15,646, State Street 4,310, Goldman 14,139.
+- `ruff check` + `ruff format --check` on the two changed files → clean.
+- Full suite excluding `tests/test_gates_workflow.py` → **5733 passed / 48 skipped / 0 failed** (479.87s), including the 4 new tests. The 7 maintainer-gated workflow assertions still fail unpatched (exactly the known list).
+- `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (0 violations); `scripts/verify_hypothesis_inventory.py` → IN SYNC H201. No H202 fabricated; no new H-ID.
+- Environment: the fresh container had no numpy/pytest; `pip install -r requirements.txt && pip install -e . --no-deps` was required before the suite ran. After that, all measurements above held.
+
+## Status
+
+- Real agent-executable bug fixed and verified, but **uncommitted** (working tree: the two files above). Per the standing no-commit rule, no `git commit`/`git push` was made. The committed content tip `40ffd9d` baseline is 5729/48/7; this working tree measures 5733/48/0 excluding the 7 gated assertions. With the workflow patch, expected full suite 5740/48/0.
+- The 13F research program remains CLOSED (H200 REJECT 2/8); this is an infrastructure/parser fix, not a new hypothesis or re-run of an exhausted cross-section.
+
+## Do NOT Repeat
+
+- Do not retain the numeric-only rule or weaken the replaced test; the live evidence is authoritative.
+- Do not re-run the full suite as ritual on the unchanged tree; the 5733/48/0 measurement is fresh for this diff.
+- Do not commit/push the workflow patch (no `workflows` scope; controller restores `.github/workflows/**`); do not fabricate H202 or run another equity cross-section (program closed).
+- Do not commit anything unless the maintainer explicitly asks.
+
+## Precise next task for the next agent
+
+1. If the maintainer explicitly authorizes a commit: commit the two-file diff (e.g. `fix(13f): parse non-numeric information-table documents`), re-run the focused 40 and the full suite excluding gates (already 5733/48/0), and record the commit in `NEXT_TASK.md`/`HANDOFF_NEXT_SESSION.md`.
+2. If no commit is authorized: preserve the working-tree diff exactly; start with `git diff` + the focused 40, not a re-litigation.
+3. If a maintainer commit/authorization landed: (a) workflow patch landed → verifier CONTRACT SATISFIED, `test_gates_workflow.py` 7 passed, full suite with patch 5740/48/0; (2) H202 authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per the register.
+4. Otherwise: the next bounded work is a live multi-filer 13F regression over a sample of the 38 CIKs with a fresh cache (confirm every filer with known 13F history reports positions), or await the maintainer-gated items. Do not re-probe exhausted sources or re-run the full suite unchanged.
+
+---
+
 # Cycle 1110 (2026-12-26 ~08:50Z; re-anchored: local was stale at `3f8eb7e` (behind origin/main by 12); `git fetch` + `git merge --ff-only` → HEAD == origin/main == `c5c9a9d`; clean tree; H-ID still **H201**; no maintainer commit, no paid/consensus authorization, no workflows-scoped credential)
 
 ## What changed (committed, already in-tree — no new project code this cycle)
