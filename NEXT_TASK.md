@@ -149,3 +149,21 @@
 - Fresh first-hand: focused 13F + CIK-map → **49 passed**; broader probe/schema/inventory/contract set → **498 passed**; patched gates + patch-verifier in a temp worktree → **26 passed**; unpatched `test_gates_workflow.py` alone → **7 failed / 0 passed** (7 tests); unpatched combined with the 19-test verifier → **7 failed / 19 passed**; patch applies clean (10 insertions / 2 deletions); live sha `0ecc409b…`; patched sha `62bd6f94…`; inventory **IN SYNC H201**; ruff clean (410 files); `git rev-parse HEAD origin/main` → both `eac5744`.
 - **Correction to prior handoff counts:** the "7 failed / 16 passed" and "expect 23 passed" figures were stale/incorrect. `tests/test_gates_workflow.py` has 7 tests (all failing on `gates.yml` content); `test_verify_gates_workflow_patch.py` has 19. The only failures are the maintainer-gated `gates.yml` content.
 - Housekeeping: pruned two stray detached temp worktrees and a stale worktree lock; three pre-existing `/tmp` verification worktrees from earlier sessions remain registered but are outside the repo and harmless. No source, runner, gate, threshold, or frozen-artifact changes; no marker/control commit counted as progress.
+
+## Cycle 1121 (2026-12-26) — fresh verification at committed HEAD `c17820d` (== `origin/main`); no new assignment, no source change
+
+- No new assignment or maintainer commit arrived (`git fetch origin main` → up to date; HEAD == `origin/main` == `c17820d`). `c17820d` is a harness docs-only commit on top of code HEAD `4b0b003`. Working tree clean (`git status --short` empty).
+- The prior assignment (13F probe / tri-state / custom-User-Agent / full-38 regression + throttle-retry / BlackRock CIK map / CIK cache) is COMPLETE and committed (`7195a33`, `1a75876`, `9410b06`, `e02f43e`, `46b5965`, `4b0b003`). No source/threshold/frozen-artifact/workflow/gate change this session; no marker/control commit counted as progress.
+- Fresh first-hand at `c17820d`:
+  - focused 13F + CIK-map → **55 passed / 0 failed** (0.81s).
+  - `verify_hypothesis_inventory.py` → **IN SYNC H201**.
+  - `verify_gates_workflow_patch.py` (live unpatched) → **PATCH VERIFIED**, 0 violations; live `gates.yml` sha256 still `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` → patch NOT landed (maintainer-gated); unpatched `tests/test_gates_workflow.py` → **7 failed / 0 passed** (all `gates.yml` content).
+  - CIK cache `.cache/13f/institutional_ciks.json` → 38 entries, no `0001003283`, has `0002012383` (clean).
+  - `ruff check` / `ruff format --check` on `src tests run_*.py scripts` → clean (410 files already formatted).
+- No commit made (standing rule: commit only when the maintainer explicitly asks); this handoff edit is the only uncommitted change.
+
+## Precise next task for the next agent (Cycle 1121)
+
+1. If the workflow patch lands (live `gates.yml` sha256 becomes `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) with `test_verify_gates_workflow_patch.py` (expect **26 passed**), then the full suite and record actual counts (expected **5755 passed / 48 skipped / 0 failed**, matching the temp-copy proof at `86547af`).
+2. If H202 is authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+3. Otherwise: preserve the clean tree, start with `git status`/`git diff` and the focused 55, and await maintainer action. Do not re-run the full suite unchanged (the patched full-suite result is recorded), re-probe exhausted sources, re-add the cache extras merge, revert the CIK map fix, or invent a family. Do not change the CIK map further without maintainer direction; the source map is fixed and verified and the gitignored cache is clean (38 entries, no `0001003283`).
