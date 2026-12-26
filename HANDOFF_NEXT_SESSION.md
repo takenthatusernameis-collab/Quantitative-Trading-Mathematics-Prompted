@@ -1,35 +1,42 @@
-# HANDOFF_NEXT_SESSION.md — 13F probe tri-state fix committed (HEAD `3a9cc8a`); uncommitted 13F User-Agent fix in working tree (2026-12-26)
+# HANDOFF_NEXT_SESSION.md — 13F probe fixes committed and pushed (HEAD `9410b06`); clean tree (2026-12-26)
 
 ## State
-HEAD `3a9cc8a` (docs-only handoff commit on top of `c6ef1bd` on top of `1a75876`); the committed tree is clean, but the working tree now contains an **uncommitted** 13F User-Agent fix (see addendum). The tri-state probe fix is committed in `1a75876`. H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted).
+HEAD `9410b06` == `origin/main`; source tree clean, with only the two handoff documents modified in the working tree (uncommitted). Committed: `7195a33` (13F probe enhancement), `1a75876` (tri-state diagnostic fix), `9410b06` (13F custom User-Agent forwarding fix + handoff docs). H-ID still **H201**; H202 not fabricated; free-data equity/fund cross-section program CLOSED (Cycle 313; H1–H201 exhausted).
 
-## What changed (committed in `1a75876`, building on `7195a33`)
-- `scripts/probe_sec_13f_holdings.py` / `tests/test_probe_sec_13f_holdings.py`: fixed a diagnostic defect where network/access failures were misclassified as "text-only" or "XML zero" positions. `fetch_13f_holdings_table_with_format(...)` now returns `(frame, xml_state)` with `xml_state` in `{"holdings","xml_unusable","text_only","unavailable"}`; `fetch_13f_holdings_table` unchanged wrapper. New `zero_position_filings_unavailable` per-CIK counter and `total_zero_position_filings_unavailable` aggregate; existing counts are now strictly structural. New tests pin both states at fetch and coverage levels.
+## What changed (committed)
+- `scripts/probe_sec_13f_holdings.py` / `tests/test_probe_sec_13f_holdings.py`: `fetch_13f_holdings_table_with_format(..., user_agent=...)` now forwards a custom User-Agent through `_http_get` (fallback to `qtr.data.insider.user_agent`), `_load_filing_documents`, and the information-table requests; docstrings updated. Two new tests (custom UA forwarding; default fallback); five existing `_http_get` fakes updated. Committed in `9410b06` (pushed by the harness with an empty commit message; content correct).
+- Earlier committed: `fetch_13f_holdings_table_with_format(...)` returns `(frame, xml_state)` with `xml_state` in `{"holdings","xml_unusable","text_only","unavailable"}`; `fetch_13f_holdings_table` remains a behaviour-unchanged wrapper; `zero_position_filings_unavailable` per-CIK counter and aggregate; existing counts strictly structural (never conflate fetch failure with legacy text-only). Committed in `1a75876`.
 
-## What was verified first-hand (this session)
-- `pytest -q -W error tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py` → **47 passed / 0 failed** (on the committed tree).
-- Broader probe/integration/schema/inventory set → **498 passed / 0 failed**.
-- Full suite (excluding maintainer-gated `tests/test_gates_workflow.py`): **5734 passed / 48 skipped / 0 failed** (prior agent; tree content since then is only the already-committed probe fix, and focused reruns pass).
-- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**; `ruff check`/`format --check` clean on the probe + tests; `git apply --check patches/0001-...patch` clean.
-- `tests/test_gates_workflow.py` baseline (unpatched): **7 failed / 16 passed**, all `gates.yml` content.
-- Patch landing verified independently in a clean temp worktree at HEAD: apply `patches/0001-gates-workflow-contract-fix.patch` → `pytest -q -W error tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py` → **26 passed / 0 failed** (7 workflow assertions + 19 patch-verifier assertions); patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` (matches the value recorded in the handoff). Worktree removed afterward; main tree untouched.
+## Verified first-hand (this session, at `9410b06`)
+- Focused 13F tests (`tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py`) → **49 passed / 0 failed**.
+- Broader probe/integration/schema/inventory set (`test_probe_script_coverage`, `test_script_test_coverage`, `test_experiment_artifact_schema`, `test_verify_hypothesis_inventory`, `test_probe_report_schema`, `test_verify_gates_workflow_patch`, `test_runner_import_contract`) → **498 passed / 0 failed**.
+- Full suite excluding maintainer-gated `tests/test_gates_workflow.py` → **5742 passed / 48 skipped / 0 failed** (7:56).
+- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (documented max 201; recorded high-water mark 201; README H-range H201).
+- `ruff check` / `ruff format --check` on the two changed files → clean.
+- `git status --short` clean; `git rev-parse HEAD origin/main` → both `9410b06`; `git fetch origin main` → `0  0`.
+- `tests/test_gates_workflow.py` unpatched → **7 failed / 16 passed**, all `gates.yml` content (maintainer-gated). Patch `patches/0001-gates-workflow-contract-fix.patch` verified applyable/sufficient in a temp worktree at `3a9cc8a` and re-verified at `9410b06` this session: apply → `pytest -q -W error tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py` → **26 passed / 0 failed**; patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`. Worktree removed; main tree untouched.
 
 ## Remaining blockers (maintainer-gated only)
-- Landing `patches/0001-gates-workflow-contract-fix.patch` (patched `gates.yml` sha256 `62bd6f94...363b`) → clears 7 workflow assertions. Patch verified applyable and sufficient; only the maintainer workflow-write permission / controller restore blocks landing it.
+- Landing `patches/0001-gates-workflow-contract-fix.patch` (patched `gates.yml` sha256 `62bd6f94...363b`) → clears the 7 workflow assertions. Patch verified applyable and sufficient; only the maintainer workflow-write permission / controller restore blocks landing it.
 - H202 paid/consensus data-source authorization.
 
 ## Do NOT Repeat
-- Do not re-commit the probe fix (already in `1a75876`); do not commit unless explicitly asked. Do not loop `git fetch`. Do not run another cross-section; do not re-run the full suite unchanged; do not retry the blocked workflows push.
+- Do not re-commit the tri-state fix (`1a75876`) or the User-Agent fix (`9410b06`); both are pushed. Do not commit source changes unless explicitly asked; this session's handoff is docs-only.
+- Do not re-declare PIT shares / broad universe as blocked (Cycle 272 correction).
+- Do not run another equity cross-section or re-probe exhausted sources; do not retry the blocked workflows push; do not re-run the full suite unchanged.
 
 ## Precise next task
-Await maintainer-gated items (workflow patch landing → run `test_gates_workflow.py` and expect 7 passed, then full suite with patch → expect 5741/48/0; H202 authorized → bump H201→H202 + open family per `NEW_FAMILY_RESEARCH_REGISTER.md`). Otherwise: preserve clean tree, no implementation work this cycle.
+1. If the workflow patch lands (maintainer applies `patches/0001-gates-workflow-contract-fix.patch` with `workflows` scope): run `pytest -q -W error tests/test_gates_workflow.py` → expect **23 passed**; then run the full suite including it and record actual counts (baseline excluding it: 5742 passed / 48 skipped / 0 failed).
+2. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+3. Otherwise: preserve the clean tree; no implementation work this cycle. Await maintainer-gated items; do not re-run the full suite unchanged. If neither gated item lands, the next task is to wait for maintainer action (or re-check whether the workflow patch was applied) rather than inventing a new family.
 
 (End of file)
 
-## Cycle 1105 Addendum (2026-12-26 — 13F custom User-Agent fix, uncommitted; HEAD `3a9cc8a`)
+## Cycle 1105 Final Addendum (2026-12-26 — verified at committed `9410b06`)
 
-- **Assigned prior task verified complete:** the tri-state 13F probe fix is committed in `1a75876`; do not re-commit it.
-- **New defect found and fixed in the working tree (uncommitted):** `fetch_13f_holdings_table_with_format(..., user_agent=...)` accepted a custom User-Agent but silently ignored it. `_http_get` now accepts `user_agent` and falls back to `qtr.data.insider.user_agent`; `_load_filing_documents` and `fetch_13f_holdings_table_with_format` thread it through the filing-index and information-table requests; docstrings updated. `tests/test_probe_sec_13f_holdings.py` gains two tests (custom UA forwarding; default fallback) and the five existing `_http_get` fakes now mirror the new signature.
-- **Verified first-hand:** focused `tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py` → **49 passed / 0 failed**; broader probe/integration/schema/inventory set (incl. `test_runner_import_contract`) → **547 passed / 0 failed**; full suite excluding maintainer-gated `tests/test_gates_workflow.py` → **5742 passed / 48 skipped / 0 failed** (8:00); `ruff check`/`format --check` clean on changed files and repo-wide (410 files); inventory IN SYNC H201; `tests/test_gates_workflow.py` baseline still **7 failed / 16 passed**, the same 7 maintainer-gated contract assertions.
-- **Uncommitted:** the code/test fix is in the working tree only; HEAD is `3a9cc8a` (docs-only on `c6ef1bd`). The next agent should commit it only if explicitly authorized, then re-run the focused set. No commit was made (no explicit authorization; the prior handoff says do not commit unless asked).
-- **Unchanged blockers:** workflow patch landing (maintainer token lacks `workflows` scope) and H202 paid-source authorization.
+- The prior addendum's "uncommitted" language was stale: `9410b06` is HEAD and == `origin/main`, and the 13F User-Agent fix is included. This addendum supersedes it.
+- Re-verified first-hand at `9410b06`: focused 13F + CIK-map tests **49 passed**; broader probe/schema/inventory set **498 passed**; full suite excluding `tests/test_gates_workflow.py` **5742 passed / 48 skipped / 0 failed**; inventory IN SYNC H201; ruff clean on changed files; source tree clean with only the handoff docs modified; HEAD == origin/main.
+- `tests/test_gates_workflow.py` unpatched remains **7 failed / 16 passed** (maintainer-gated `gates.yml` assertions); the prepared patch remains verified sufficient in a temp worktree (26 passed).
+- No source or artifact changes were made this session; the only updates are these handoff documents (working tree, uncommitted by design of the no-commit rule).
+
+(End of file)
