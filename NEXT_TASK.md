@@ -9,9 +9,13 @@
 ## What was verified first-hand (this session)
 
 - `pytest -q -W error tests/test_probe_sec_13f_holdings.py tests/test_rebuild_13f_cik_map.py` → **41 passed / 0 failed**.
+- Broader probe/integration/schema/inventory set (`test_probe_script_coverage`, `test_script_test_coverage`, `test_experiment_artifact_schema`, `test_verify_hypothesis_inventory`, `test_probe_report_schema`) → **163 passed / 0 failed**.
+- Combined focused run (probe + CIK map + `test_verify_gates_workflow_patch` + `test_runner_import_contract`) → **376 passed / 0 failed**.
+- New counters and their `total_*` aggregates are covered by `test_coverage_for_cik_distinguishes_xml_zero_from_text_only` and `test_main_offline_integration_partial_coverage` — no coverage gap.
 - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**.
-- `python -m ruff check scripts/probe_sec_13f_holdings.py tests/test_probe_sec_13f_holdings.py` + `ruff format --check` → **clean**.
+- `python -m ruff check`/`format --check` on the probe + tests → **clean**.
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → **clean** (patched `gates.yml` sha256 `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`).
+- `pytest -q -W error tests/test_gates_workflow.py` (unpatched baseline) → **7 failed / 16 passed**, all 7 `gates.yml` content; patch resolves all 7 but is maintainer-gated.
 - (Prior full-suite run, committed tree: 5734 passed / 48 skipped / 0 failed excluding `tests/test_gates_workflow.py`.)
 
 ## What remains unresolved
