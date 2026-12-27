@@ -52,6 +52,11 @@ def _num(text: str) -> float:
     return float(text.replace("\u2212", "-").replace(",", ""))
 
 
+def _rounding_tolerance(token: str) -> float:
+    decimals = len(token.split(".")[1]) if "." in token else 0
+    return 0.5 * 10 ** (-decimals)
+
+
 def _close(actual: float, expected: float, tolerance: float) -> bool:
     assert abs(actual - expected) <= tolerance, (
         f"actual={actual} expected={expected} tolerance={tolerance}"
@@ -208,7 +213,11 @@ def test_h201_header_matches_committed_artifact():
     _close(_num(header_pf.group(1)), float(oos["profit_factor"]), TOLERANCES["pf"])
     header_maxdd = re.search(r"maxDD ([+\u2212-]?[\d.]+)%", section)
     assert header_maxdd is not None
-    _close(_num(header_maxdd.group(1)), float(oos["max_drawdown"]) * 100.0, TOLERANCES["maxdd"])
+    _close(
+        _num(header_maxdd.group(1)),
+        float(oos["max_drawdown"]) * 100.0,
+        _rounding_tolerance(header_maxdd.group(1)),
+    )
     header_trades = re.search(r",\s*(\d[\d,]*)\s*trades", section)
     assert header_trades is not None
     assert int(header_trades.group(1).replace(",", "")) == int(oos["trades"])
