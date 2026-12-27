@@ -1,0 +1,147 @@
+{
+  "experiment": "nf_20261125_01_institutional_flow",
+  "nf_id": "NF-20261125-01",
+  "hypothesis": "H200",
+  "timestamp_utc": "2026-12-27T11:25:17Z",
+  "runtime_sec": 45.745,
+  "data": {
+    "source": "SEC EDGAR Form 13F-HR (free/PIT via acceptanceDateTime)",
+    "institutions": {
+      "0001067983": "Berkshire Hathaway Inc.",
+      "0001610520": "UBS Group AG",
+      "0001103653": "MassMutual"
+    },
+    "start": "2015-01-01",
+    "end": "2026-11-25",
+    "train_end": "2021-12-31",
+    "val_end": "2023-12-31",
+    "train_rows": 1827,
+    "val_rows": 520,
+    "test_rows": 758,
+    "oos_rows": 1278,
+    "calendar": "business days; monthly refresh with ~45-day PIT lag",
+    "unique_tickers": 224,
+    "map_cusips": 226,
+    "map_tickers": 224,
+    "first_signal_date": "2015-07-31",
+    "train_signal_days": 1676,
+    "grid_all_zero": false,
+    "best_train_sharpe": -0.26688641614064734,
+    "coverage_enforced": true
+  },
+  "grid_size": 8,
+  "selected": {
+    "entry_z": 1.0,
+    "exit_z": 0.0,
+    "k": 20,
+    "vol_target": 0.1
+  },
+  "wf_train_sharpe": -0.26688641614064734,
+  "train_selected_sharpe": -0.1886113645704454,
+  "full_sample": {
+    "sharpe": -0.5869661898989897,
+    "profit_factor": 0.898521266578618,
+    "max_drawdown": -0.5584233702085177,
+    "trades": 12291,
+    "periods": 3105,
+    "total_return": -0.49685939281272284,
+    "worst_regime_rolling252_sharpe": -3.7908105227564475
+  },
+  "oos_val_test": {
+    "sharpe": -1.2444700365613173,
+    "profit_factor": 0.8057236865329781,
+    "max_drawdown": -0.4544159607597916,
+    "trades": 4637,
+    "periods": 1278,
+    "total_return": -0.41338748269063885,
+    "worst_regime_rolling252_sharpe": -3.7908105227564475
+  },
+  "val": {
+    "sharpe": -1.353170032596274,
+    "profit_factor": 0.7944969261110973,
+    "max_drawdown": -0.2444005462199157,
+    "trades": 514,
+    "periods": 520,
+    "total_return": -0.2402613606344549,
+    "worst_regime_rolling252_sharpe": -1.7178574818597163
+  },
+  "test": {
+    "sharpe": -1.1700207853643094,
+    "profit_factor": 0.8163357294478206,
+    "max_drawdown": -0.3220914659812928,
+    "trades": 730,
+    "periods": 758,
+    "total_return": -0.22787589453231039,
+    "worst_regime_rolling252_sharpe": -3.7908105227564475
+  },
+  "benchmark_passive_equal_weight_long_oos": {
+    "sharpe": 1.013584799102424,
+    "profit_factor": 1.1883781263528066,
+    "max_drawdown": -0.12006761442961089,
+    "trades": 263424,
+    "periods": 1278,
+    "total_return": 0.6846944036471807,
+    "worst_regime_rolling252_sharpe": -0.6999044476040995
+  },
+  "benchmark_comparison": {
+    "information_ratio": -1.4256767017695773,
+    "alpha_annualized": -0.08474120250718618,
+    "beta": -0.1571239133829539,
+    "alpha_t_stat": -3.2093437073409135,
+    "alpha_p_value": 0.0013634729774614246,
+    "alpha_p_value_one_sided": 0.9993182635112693,
+    "win_rate": 0.45774647887323944,
+    "excess_return_annual": -0.21042272463461284,
+    "excess_vol_annual": 0.1475949802458244
+  },
+  "ablations": {
+    "random_ranking_oos": {
+      "sharpe": -1.026554450940272,
+      "profit_factor": 0.8185711898416644,
+      "max_drawdown": -0.5454675031151336,
+      "trades": 44500,
+      "periods": 1278,
+      "total_return": -0.4731979688639052,
+      "worst_regime_rolling252_sharpe": -3.2027244991435864
+    },
+    "inverse_signal_oos": {
+      "sharpe": 1.1958578942252824,
+      "profit_factor": 1.2306877580808826,
+      "max_drawdown": -0.08049264030346737,
+      "trades": 4637,
+      "periods": 1278,
+      "total_return": 0.6148330412475806,
+      "worst_regime_rolling252_sharpe": -0.7415826304672513
+    }
+  },
+  "wf_stability_oos_over_train": 6.59806496493754,
+  "benchmark_pvalue_two_sided": 0.0013634729774614246,
+  "information_ratio_vs_passive_equal_weight": -1.4256767017695773,
+  "perturbation": {
+    "min_ratio": 1.016382453372161,
+    "n_points": 6,
+    "min_sharpe": -1.2648575089083345
+  },
+  "gates": {
+    "sharpe_ge_1": false,
+    "trades_ge_50": true,
+    "pf_ge_1_3": false,
+    "maxdd_le_15pct": false,
+    "wf_stability_ge_0_7": true,
+    "worst_regime_ge_0_3": false,
+    "benchmark_p_le_0_05_and_ir_ge_0": false,
+    "perturbation_min_ratio_ge_0_5": true
+  },
+  "gates_passed": 3,
+  "gates_total": 8,
+  "verdict": "REJECT",
+  "integrity": {
+    "src_qtr_unchanged": true,
+    "gate_weakening": false,
+    "published_artifacts_modified": false,
+    "selection_holdout_feedback": false,
+    "real_data": true,
+    "cost_one_way_bps": 5.0,
+    "benchmark_pvalue_statistic": "two-sided (published gate statistic)"
+  }
+}

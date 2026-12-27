@@ -256,8 +256,20 @@ def test_incomplete_runs_match_audit_inventory():
 # the summary uses the same top-level schema. The new summary's `ablations`
 # key moves into the >=80% set (it was below that threshold before); the
 # >=50% set is unchanged.
-EXPECTED_TOTAL_DIRS = 132
-EXPECTED_SUMMARY_COUNT = 120
+# Cycle 321 (2026-12-27) added one complete H200 correction directory
+# (`nf_20261125_01_institutional_flow_h200_correction_20261227`): the guarded
+# coverage-enforced re-run that supersedes the coverage-invalid 2026-11-25 H200
+# artifact, whose train grid was all zeros (the selected parameter row was an
+# arbitrary tie-break and the OOS number was not selection-validated). The
+# guarded run enforces a valid train window (first signal <= train_end,
+# >= 252 active train days, finite nonzero best train Sharpe) and writes
+# data_meta.json. It adds one directory and one summary, so EXPECTED_TOTAL_DIRS
+# increments (132 -> 133) and EXPECTED_SUMMARY_COUNT increments (120 -> 121);
+# all summary keys are already present in the corpus, so EXPECTED_DISTINCT_KEYS
+# (159) and the >=50% / >=80% key sets are unchanged. The new summary's
+# `data` block gains coverage sub-keys (top-level key set unchanged).
+EXPECTED_TOTAL_DIRS = 133
+EXPECTED_SUMMARY_COUNT = 121
 EXPECTED_CACHE_ONLY_DIRS = 11
 EXPECTED_DISTINCT_KEYS = 159
 EXPECTED_KEYS_GE_50_PCT = frozenset(

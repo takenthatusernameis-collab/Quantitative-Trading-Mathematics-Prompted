@@ -149,16 +149,18 @@ GRID = {
 CACHE_DIR = Path(".cache") / "13f_flow"
 CUSIP_TICKER_MAP_FILE = CACHE_DIR / "cusip_ticker_map.json"
 PRICE_CACHE_DIR = Path(".cache") / "13f_flow_prices"
+MIN_TRAIN_SIGNAL_DAYS = 252
 
 
 def cache_dir_for(cache_dir: Path | str | None) -> Path:
     return Path(cache_dir) if cache_dir is not None else CACHE_DIR
 
 
-def load_cusip_ticker_map() -> dict[str, str]:
+def load_cusip_ticker_map(map_path: Path | str | None = None) -> dict[str, str]:
     """Load CUSIP to ticker mapping."""
-    if CUSIP_TICKER_MAP_FILE.exists():
-        return json.loads(CUSIP_TICKER_MAP_FILE.read_text())
+    path = Path(map_path) if map_path is not None else CUSIP_TICKER_MAP_FILE
+    if path.exists():
+        return json.loads(path.read_text())
     return {}
 
 
@@ -381,6 +383,65 @@ def build_flow_signal_panel(
     valid_tickers = list(signal_panel.columns)
 
     return signal_panel, valid_tickers
+
+
+def assess_signal_coverage(
+    signal_panel: pd.DataFrame,
+    train_index: pd.DatetimeIndex,
+    grid: pd.DataFrame,
+) -> dict[str, object]:
+    """Measure whether the train window can support a walk-forward selection.
+
+    The original H200 artifact (2026-11-25) had every one of its eight
+    ``wf_train_sharpe`` grid values equal to exactly 0.0: the 13F holdings
+    cache used for that run contained no pre-2022 signal, so the "selected"
+    parameter row was the first grid row by tie-break and the OOS number was
+    not selection-validated.  This makes that failure mode detectable and
+    refuses to emit a walk-forward verdict when the train window is empty or
+    degenerate.
+    """
+    active = signal_panel.notna().any(axis=1)
+    first_signal = active.idxmax() if bool(active.any()) else pd.NaT
+    train_signal_days = int(active.reindex(train_index, fill_value=False).sum())
+    values = grid["wf_train_sharpe"].to_numpy(dtype=float)
+    finite = values[np.isfinite(values)]
+    best = float(np.max(finite)) if finite.size else float("nan")
+    return {
+        "first_signal_date": first_signal.strftime("%Y-%m-%d") if pd.notna(first_signal) else None,
+        "train_signal_days": train_signal_days,
+        "train_rows": int(len(train_index)),
+        "grid_rows": int(len(grid)),
+        "grid_all_zero": bool(np.all(values == 0)),
+        "best_train_sharpe": best,
+    }
+
+
+def validate_signal_coverage(coverage: dict[str, object]) -> None:
+    """Raise unless the train window has signal and a non-degenerate grid.
+
+    The guard requires the first signal on/before train_end, at least
+    ``MIN_TRAIN_SIGNAL_DAYS`` active train days, and a finite, nonzero best
+    train Sharpe.  It does not require a particular sign: the H200 direct
+    signal is negative by construction of the inverse ablation, but the
+    selection itself must be estimable.
+    """
+    problems: list[str] = []
+    first_signal = coverage["first_signal_date"]
+    if first_signal is None:
+        problems.append("no signal dates at all")
+    elif pd.Timestamp(first_signal) > pd.Timestamp(TRAIN_END):
+        problems.append(f"first signal {first_signal} is after train_end {TRAIN_END}")
+    if int(coverage["train_signal_days"]) < MIN_TRAIN_SIGNAL_DAYS:
+        problems.append(
+            f"only {coverage['train_signal_days']} active train days (< {MIN_TRAIN_SIGNAL_DAYS})"
+        )
+    if bool(coverage["grid_all_zero"]):
+        problems.append("all grid train Sharpe values are exactly 0.0")
+    best = coverage["best_train_sharpe"]
+    if not np.isfinite(float(best)) or float(best) == 0.0:
+        problems.append(f"best train Sharpe is not finite/nonzero ({best})")
+    if problems:
+        raise RuntimeError("H200 signal coverage validation failed: " + "; ".join(problems))
 
 
 # ---------------------------------------------------------------------------
@@ -649,13 +710,21 @@ def artifact_dir(out: str | None) -> Path:
 def main(
     out: str | None = None,
     download_only: bool = False,
+    require_coverage: bool = False,
+    map_path: Path | str | None = None,
 ) -> dict:
     started = time.time()
     calendar = pd.bdate_range(START, END)
 
     # Load CUSIP->ticker mapping
-    cusip_ticker_map = load_cusip_ticker_map()
-    print(f"Loaded CUSIP->ticker mapping: {len(cusip_ticker_map)} entries")
+    map_file = Path(map_path) if map_path is not None else CUSIP_TICKER_MAP_FILE
+    cusip_ticker_map = load_cusip_ticker_map(map_file)
+    print(f"Loaded CUSIP->ticker mapping: {len(cusip_ticker_map)} entries from {map_file}")
+    if not cusip_ticker_map:
+        raise FileNotFoundError(
+            f"H200 CUSIP->ticker map is empty or missing at {map_file}; "
+            "rebuild it with `python scripts/rebuild_13f_ticker_map.py`"
+        )
 
     # Load 13F holdings
     holdings = load_all_13f_holdings(INSTITUTIONS)
@@ -702,6 +771,16 @@ def main(
     if valid.empty:
         raise RuntimeError("no valid grid rows: train selection produced no finite score")
     best = valid.iloc[0].to_dict()
+
+    coverage = assess_signal_coverage(signal_panel, train_index, grid)
+    if require_coverage:
+        validate_signal_coverage(coverage)
+        print(
+            "Signal coverage: "
+            f"first {coverage['first_signal_date']}, "
+            f"{coverage['train_signal_days']}/{coverage['train_rows']} active train days, "
+            f"best train Sharpe {float(coverage['best_train_sharpe']):.4f}"
+        )
 
     selected = {
         "entry_z": float(best["entry_z"]),
@@ -824,6 +903,19 @@ def main(
             "oos_rows": int(len(oos_index)),
             "calendar": "business days; monthly refresh with ~45-day PIT lag",
             "unique_tickers": len(tickers),
+            **(
+                {
+                    "map_cusips": int(len(cusip_ticker_map)),
+                    "map_tickers": int(len(tickers)),
+                    "first_signal_date": coverage["first_signal_date"],
+                    "train_signal_days": int(coverage["train_signal_days"]),
+                    "grid_all_zero": bool(coverage["grid_all_zero"]),
+                    "best_train_sharpe": float(coverage["best_train_sharpe"]),
+                    "coverage_enforced": True,
+                }
+                if require_coverage
+                else {}
+            ),
         },
         "grid_size": int(len(grid)),
         "selected": selected,
@@ -871,6 +963,21 @@ def main(
             "benchmark_pvalue_statistic": "two-sided (published gate statistic)",
         },
     }
+    if require_coverage:
+        data_meta = {
+            "map_path": str(map_file),
+            "map_cusips": int(len(cusip_ticker_map)),
+            "map_tickers": int(len(tickers)),
+            "first_signal_date": coverage["first_signal_date"],
+            "train_signal_days": int(coverage["train_signal_days"]),
+            "train_rows": int(coverage["train_rows"]),
+            "grid_rows": int(coverage["grid_rows"]),
+            "grid_all_zero": bool(coverage["grid_all_zero"]),
+            "best_train_sharpe": float(coverage["best_train_sharpe"]),
+            "min_train_signal_days": MIN_TRAIN_SIGNAL_DAYS,
+            "coverage_enforced": True,
+        }
+        (artifact / "data_meta.json").write_text(json.dumps(data_meta, indent=2) + "\n")
     (artifact / "summary.json").write_text(json.dumps(summary, indent=2, default=str) + "\n")
     print(
         json.dumps(
@@ -894,9 +1001,28 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="populate the 13F holdings cache and exit (resumable)",
     )
+    parser.add_argument(
+        "--require-coverage",
+        action="store_true",
+        help=(
+            "refuse to run unless the train window has signal and a non-degenerate "
+            "grid (first signal <= train_end, >= 252 active train days, finite "
+            "nonzero best train Sharpe); writes data_meta.json"
+        ),
+    )
+    parser.add_argument(
+        "--map",
+        default=None,
+        help=f"path to the CUSIP->ticker map JSON (default: {CUSIP_TICKER_MAP_FILE})",
+    )
     return parser.parse_args(argv)
 
 
 if __name__ == "__main__":
     arguments = _parse_args()
-    main(arguments.out, download_only=arguments.download_only)
+    main(
+        arguments.out,
+        download_only=arguments.download_only,
+        require_coverage=arguments.require_coverage,
+        map_path=arguments.map,
+    )

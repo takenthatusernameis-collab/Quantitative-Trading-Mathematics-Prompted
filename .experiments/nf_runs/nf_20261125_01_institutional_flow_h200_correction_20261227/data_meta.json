@@ -1,0 +1,13 @@
+{
+  "map_path": ".cache/13f_flow/cusip_ticker_map.json",
+  "map_cusips": 226,
+  "map_tickers": 224,
+  "first_signal_date": "2015-07-31",
+  "train_signal_days": 1676,
+  "train_rows": 1827,
+  "grid_rows": 8,
+  "grid_all_zero": false,
+  "best_train_sharpe": -0.26688641614064734,
+  "min_train_signal_days": 252,
+  "coverage_enforced": true
+}

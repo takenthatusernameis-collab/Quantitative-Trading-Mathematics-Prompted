@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
@@ -75,6 +76,65 @@ def test_walk_forward_score_short_train_returns_sentinel():
     )
     params = {"entry_z": 1.0, "exit_z": 0.0, "k": 1, "vol_target": 0.10}
     assert mod.walk_forward_score(signal, params, returns, products, calendar) == -999.0
+
+
+def test_assess_signal_coverage_flags_degenerate_train():
+    calendar = pd.bdate_range("2015-01-01", periods=10)
+    train = calendar[:6]
+    signal = pd.DataFrame({"A": [np.nan] * 6 + [1.0] * 4}, index=calendar)
+    grid = pd.DataFrame({"wf_train_sharpe": [0.0] * 8})
+    cov = mod.assess_signal_coverage(signal, train, grid)
+    assert bool(cov["grid_all_zero"]) is True
+    assert int(cov["train_signal_days"]) == 0
+    assert cov["first_signal_date"] is not None
+
+
+def test_assess_signal_coverage_valid_train():
+    calendar = pd.bdate_range("2015-01-01", periods=1000)
+    train = calendar[:600]
+    signal = pd.DataFrame({"A": np.random.default_rng(0).normal(size=len(calendar))}, index=calendar)
+    grid = pd.DataFrame({"wf_train_sharpe": [0.3, -0.1, 0.05]})
+    cov = mod.assess_signal_coverage(signal, train, grid)
+    assert bool(cov["grid_all_zero"]) is False
+    assert int(cov["train_signal_days"]) == len(train)
+    assert np.isfinite(float(cov["best_train_sharpe"]))
+
+
+def test_validate_signal_coverage_raises_on_degenerate_train():
+    base = {
+        "first_signal_date": "2015-01-01",
+        "train_signal_days": 1676,
+        "train_rows": 1827,
+        "grid_rows": 8,
+        "grid_all_zero": False,
+        "best_train_sharpe": -0.26,
+    }
+    mod.validate_signal_coverage(base)  # valid: no raise
+
+    bad = dict(base)
+    bad["first_signal_date"] = "2022-01-01"
+    with pytest.raises(RuntimeError):
+        mod.validate_signal_coverage(bad)
+
+    bad = dict(base)
+    bad["train_signal_days"] = 0
+    with pytest.raises(RuntimeError):
+        mod.validate_signal_coverage(bad)
+
+    bad = dict(base)
+    bad["grid_all_zero"] = True
+    with pytest.raises(RuntimeError):
+        mod.validate_signal_coverage(bad)
+
+    bad = dict(base)
+    bad["best_train_sharpe"] = 0.0
+    with pytest.raises(RuntimeError):
+        mod.validate_signal_coverage(bad)
+
+
+def test_main_missing_map_raises_without_network(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        mod.main(out=str(tmp_path / "out"), map_path=tmp_path / "absent.json")
 
 
 def test_artifact_summary_exists_and_verdict():
