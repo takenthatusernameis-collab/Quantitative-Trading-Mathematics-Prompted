@@ -161,3 +161,52 @@ def test_artifact_summary_exists_and_verdict():
     assert summary["gates_total"] == 8
     assert summary["integrity"]["src_qtr_unchanged"] is True
     assert summary["integrity"]["gate_weakening"] is False
+
+
+def test_artifact_coverage_meta_passes_guard():
+    import glob
+
+    metas = glob.glob(
+        str(
+            ROOT
+            / ".experiments"
+            / "nf_runs"
+            / "nf_20261125_01_institutional_flow_h200_correction_*"
+            / "data_meta.json"
+        )
+    )
+    if not metas:
+        pytest.skip("H200 coverage-corrected artifact not yet generated")
+    with open(max(metas)) as handle:
+        meta = json.load(handle)
+    assert meta["coverage_enforced"] is True
+    assert meta["grid_rows"] == 8
+    assert meta["map_tickers"] >= 200
+
+    grids = glob.glob(
+        str(
+            ROOT
+            / ".experiments"
+            / "nf_runs"
+            / "nf_20261125_01_institutional_flow_h200_correction_*"
+            / "grid.csv"
+        )
+    )
+    assert len(grids) == 1
+    grid = pd.read_csv(grids[0])
+    assert len(grid) == 8
+    assert np.isfinite(grid["wf_train_sharpe"]).all()
+    assert (grid["wf_train_sharpe"] != 0).any()
+    assert float(grid["wf_train_sharpe"].max()) == pytest.approx(
+        meta["best_train_sharpe"], rel=1e-6
+    )
+
+    coverage = {
+        "first_signal_date": meta["first_signal_date"],
+        "train_signal_days": meta["train_signal_days"],
+        "train_rows": meta["train_rows"],
+        "grid_rows": meta["grid_rows"],
+        "grid_all_zero": meta["grid_all_zero"],
+        "best_train_sharpe": meta["best_train_sharpe"],
+    }
+    mod.validate_signal_coverage(coverage)
