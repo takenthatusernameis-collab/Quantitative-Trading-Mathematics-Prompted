@@ -353,14 +353,26 @@ def test_experiment_audit_doc_matches_corpus():
     assert stat("Keys appearing in ≥50% of summaries") == len(EXPECTED_KEYS_GE_50_PCT)
     assert stat("Keys appearing in ≥80% of summaries") == len(EXPECTED_KEYS_GE_80_PCT)
 
-    # Top Keys table: first column key, second column frequency.
+    # Top Keys table: first column key, second column frequency, third percentage.
     top_section = text.split("## Top Keys by Frequency", 1)[1].split("##", 1)[0]
-    rows = re.findall(r"\| `(\w+)` \| (\d+) \|", top_section)
+    rows = re.findall(r"\| `(\w+)` \| (\d+) \| ([\d.]+)%", top_section)
     assert len(rows) == 10, f"expected 10 top-key rows, got {len(rows)}"
 
-    # Frequencies must match the computed corpus counts.
+    # Frequencies and percentages must match the computed corpus counts.
     counts, total = _key_counts()
-    for key, freq in rows:
+    for key, freq, pct in rows:
         assert counts.get(key, 0) == int(freq), (
             f"top-key frequency mismatch for {key}: doc {freq} vs corpus {counts.get(key, 0)}"
         )
+        expected_pct = round(int(freq) / total * 100, 1)
+        assert float(pct) == expected_pct, (
+            f"top-key percentage mismatch for {key}: doc {pct} vs computed {expected_pct}"
+        )
+
+    # >=80 parenthetical key names must match the computed corpus.
+    ge80_row = re.search(r"\| Keys appearing in ≥80% of summaries \| \d+ \(([^)]*)\)", text)
+    assert ge80_row is not None, ">=80% row parenthetical not found"
+    doc_ge80 = [k.strip().strip("`") for k in ge80_row.group(1).split(",")]
+    assert sorted(doc_ge80) == sorted(EXPECTED_KEYS_GE_80_PCT), (
+        f">=80% key names mismatch: doc {doc_ge80} vs expected {sorted(EXPECTED_KEYS_GE_80_PCT)}"
+    )
