@@ -5418,7 +5418,7 @@ Ablations: equal-weight universe benchmark OOS Sharpe 0.518 (DD -27.4%, PF 1.103
 **Verdict rationale.** Cross-sectional IVOL timing does not survive OOS gates. The signal is indistinguishable from random-side assignment (Sharpe 0.339 vs 0.343) and underperforms the equal-weight universe benchmark (Sharpe 0.518) and the long-only low-IVOL slice (Sharpe 0.574). Train→OOS decay (0.648 train / 0.347 val / 0.345 test) and catastrophic worst-regime Sharpe (-1.711) indicate no persistent IVOL premium in this liquid ETF universe after costs. Consistent with the known crowding/decay of the low-IVOL/lottery-demand premium post-publication (Ang et al. 2006). No gate was weakened; no published/certified artifact was modified.
 
 
-## H94 — NF-20261105-14: Credit risk-premium / flight-to-quality regime timing (pre-registered 2026-11-05)
+## H94 — NF-20261105-14: Credit risk-premium / flight-to-quality regime timing (pre-registered 2026-11-05; EXECUTED REJECT 2026-11-10)
 
 **Temporary lineage ID:** NF-20261105-14 (cycle 8, post H93 REJECT). H-ID: H94 (next unused after H93; H24/H68-H73/H76-H79 remain unassigned and are not recycled per directive §3).
 
@@ -5446,7 +5446,26 @@ Ablations: equal-weight universe benchmark OOS Sharpe 0.518 (DD -27.4%, PF 1.103
 
 **Confounders / falsifiers.** HYG embeds equity beta and spread-duration; the signal may proxy equity momentum or general risk-off rather than credit-specific stress. Falsifiers: (1) random-exposure-matched ablation; (2) SPY buy-hold benchmark; (3) perturbation min ratio; (4) subperiod stability (Val vs Test); (5) worst-regime rolling-252 Sharpe. No claim of profit/robustness from backtest mechanics alone.
 
-**Status.** Pre-registered 2026-11-05 (cycle 8). Runner + focused tests written; lint/format clean; focused tests 10/10 passed. Execution pending (compute budget small; execute as next bounded step when decision-ready).
+**Status.** EXECUTED and rejected on the pre-registered OOS Val+Test window (2026-11-10; artifact
+`.experiments/nf_runs/nf_20261105_14_credit_regime/summary.json`, recorded by
+`exp_2026-11-10T17-24-06-550812Z`). Runner + focused tests were written and 10/10 passed at
+pre-registration (2026-11-05); the 2026-11-05 `experiments.jsonl` record carries identical
+metrics but no saved artifact, while the 2026-11-10 record is the one bound to the committed
+summary. The execution was run 2026-11-10 and recorded 3/9 gates. No gate was weakened; no
+published/certified artifact was modified.
+
+**Executed outcome (2026-11-10, REAL): REJECT (3/9).** Data SPY/HYG/IEF via yfinance, 4233 rows
+2010-01-01→2026-10-31 (train 2516 / val 756 / test 961); selected
+`lookback=21, vol_target=0.10, signal_mode=sign` (train WF Sharpe 1.2770). OOS Val+Test:
+Sharpe 0.9254 (fail ≥1.0), PF 1.2140 (fail ≥1.3), maxDD -13.19% (pass ≤15%), trades 318
+(pass ≥200), WF stability 1.7145 (pass ≥0.7), worst-regime -1.3956 (fail ≥0.3), benchmark
+p 0.05011 / IR -0.4782 (fail), perturbation min ratio 0.3189 (fail ≥0.5). Ablations:
+buy-hold SPY 0.7981/1.1651/DD -17.97%; random-exposure-matched 0.1531/1.0485/DD -12.04%.
+Verdict: fails 6/9 gates; the strategy underperforms buy-hold on Sharpe/PF/IR, has a negative
+worst-regime and a fragile perturbation. The three passes (trades, maxDD, WF stability) are not
+economically decisive given benchmark failure and perturbation/drawdown fragility. Honest
+adjacency to H95 (USD strength) and the other credit/vol families is unchanged. No gate
+weakened; no published/certified artifact modified.
 
 ## H95 — NF-20261105-16: USD strength macro risk timing (pre-registered 2026-11-05; EXECUTED REJECT 2026-11-05)
 
