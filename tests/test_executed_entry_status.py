@@ -117,9 +117,8 @@ def test_no_stale_preregistration_status_with_execution_record():
             status = _status_paragraph(section)
             if STALE_PREREGISTRATION not in status:
                 continue
-            has_execution = (
-                ".experiments/nf_runs/" in section
-                or re.search(r"\*\*(?:Result|Verdict)[^*]*\*\*[^\n]*REJECT", section)
+            has_execution = ".experiments/nf_runs/" in section or re.search(
+                r"\*\*(?:Result|Verdict)[^*]*\*\*[^\n]*REJECT", section
             )
             assert not has_execution, (
                 f"{hid} keeps stale pre-registration status despite an execution record: "

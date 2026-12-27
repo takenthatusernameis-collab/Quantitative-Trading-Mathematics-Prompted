@@ -1,4 +1,21 @@
-# NEXT_TASK.md — state at HEAD `b816f01` (2026-12-27; origin/main at `6b8c4d4` with one unpushed local commit `b816f01`; both maintainer-gated triggers re-checked and still unfired; Cycle 1173 below)
+# NEXT_TASK.md — state at HEAD `e957543` (2026-12-27; origin/main == HEAD, clean tree; both maintainer-gated triggers re-checked and still unfired; Cycle 1174 below)
+
+## Cycle 1174 (2026-12-27) — committed second execution-record guard for H168/H169/H170/H174/H175/H191/H198; tree green
+
+- HEAD `e957543` (on origin/main, pushed; no local/unpushed work) added `tests/test_executed_entry_status.py` (7 tests) and corrected `HYPOTHESIS_SPEC.md` entries:
+  - H168/H169/H170 headings now say "PRE-REGISTERED (pre-execution record; REAL EXECUTION follows below)" (no stale bare pre-registration heading while a later execution section exists).
+  - H174 status → "REJECT (2/8 gates) — REAL execution 2026-11-09", artifact `nf_20261109_26_etf_nav_arbitrage_20261109_234241/summary.json`, OOS metrics `0.074 / 1.019 / -18.95% / 484`.
+  - H175 status → "REJECT — 1/8 gates pass (only maxDD) — REAL execution 2026-11-10", artifact `nf_20261109_03_macro_regime_20261110_004316/summary.json`, OOS metrics `-0.005 / 0.998 / -9.7% / 123`.
+  - H191 status → "REJECT (4/8 gates) — REAL execution 2026-11-21T14:41:29Z", artifact `nf_20261121_01_equity_value_20261121_144056/summary.json`, OOS metrics `0.853 / 1.159 / -13.11% / 1430`.
+  - H198 status → "REJECT (1/8 gates) — REAL execution 2026-11-22", artifact `nf_20261122_03_sp500_membership_event_drift_20261122_181520/summary.json`, OOS metrics `0.166 / 1.032 / -24.97% / 6869`.
+- No gate threshold, verdict, or frozen artifact changed; `src/qtr` unchanged; no H-ID fabricated (still H201); no new family.
+- Verification (first-hand):
+  - `pytest -q -W error tests/test_executed_entry_status.py tests/test_correction_amendments.py tests/test_stale_execution_status.py tests/test_h94_execution_record.py tests/test_verify_hypothesis_inventory.py` → **51 passed / 0 failed**.
+  - Full suite `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → **5816 passed / 48 skipped / 0 failed** (7:50); 5809→5816 reflects the 7 new guard tests.
+  - `ruff check` / `ruff format --check` → clean (421 files formatted).
+  - `scripts/verify_hypothesis_inventory.py` → **IN SYNC** (H201).
+  - `tests/test_gates_workflow.py` → still **7 failed by design** (live `gates.yml` sha256 `0ecc409b…` = UNPATCHED; patched would be `62bd6f94…`).
+- Triggers re-checked: `git fetch origin main` → up to date (HEAD == origin/main == `e957543`); live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` = UNPATCHED; H202 paid/consensus authorization still absent. Neither fired.
 
 ## Cycle 1172 (2026-12-27) — new guard for the seven detailed execution-result sections; audit found no drift
 
