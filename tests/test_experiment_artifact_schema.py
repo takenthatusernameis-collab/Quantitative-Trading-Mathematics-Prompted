@@ -257,8 +257,9 @@ def test_incomplete_runs_match_audit_inventory():
 # key moves into the >=80% set (it was below that threshold before); the
 # >=50% set is unchanged.
 # Cycle 321 (2026-12-27) added one complete H200 correction directory
-# (`nf_20261125_01_institutional_flow_h200_correction_20261227`): the guarded
-# coverage-enforced re-run that supersedes the coverage-invalid 2026-11-25 H200
+# (`nf_20261125_01_institutional_flow_h200_correction_20261227`), guarded by
+# `tests/test_h200_correction_record.py`: the coverage-enforced re-run that
+# supersedes the coverage-invalid 2026-11-25 H200 artifact, whose train grid was all zeros
 # artifact, whose train grid was all zeros (the selected parameter row was an
 # arbitrary tie-break and the OOS number was not selection-validated). The
 # guarded run enforces a valid train window (first signal <= train_end,

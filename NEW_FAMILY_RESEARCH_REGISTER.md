@@ -2579,7 +2579,7 @@ N-CEN reachable but flow not bounded; N-PORT holdings-only); `src/qtr` unchanged
 **Do NOT Repeat / precise next task (Cycle 1127).** Do not re-run H199 with the 12-quarter window; do not modify the frozen H199 artifacts/verdicts; do not fabricate H202 or a new equity cross-section; do not edit `.github/workflows/**` in a commit; do not re-probe exhausted sources; do not revert the CIK map fix; do not re-run the full suite unchanged (the temp patched 5770/50/0 at `5ebd1e5` and the main-tree 5764/48/0 baseline are recorded). If the workflow patch lands, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) and `tests/test_verify_gates_workflow_patch.py` (expect 26 passed), then the full suite (expected ~5771/48/0). If H202 is authorized, bump H201→H202 in spec/AGENTS together.
 Otherwise preserve the tree and await maintainer action.
 
-## H200 correction (2026-12-27; labeled Cycle 321 in `tests/test_experiment_artifact_schema.py`) — coverage-valid re-run executed and committed; current H200 verdict is REJECT 3/8
+## H200 correction (2026-12-27; labeled Cycle 321 in `tests/test_h200_correction_record.py`) — coverage-valid re-run executed and committed; current H200 verdict is REJECT 3/8
 
 **Context.** The committed 2026-11-25 H200 artifact was coverage-invalid: all eight `wf_train_sharpe` grid values were exactly `0.0`, so the "selected" row was the first grid row by tie-break and the OOS number was not selection-validated (train 0.000). The runner had no coverage guard, and the CUSIP→ticker map was stale/incomplete (235 tickers from 18169 CUSIPs in the old holdings cache). The H200 family was recorded as REJECT 2/8 without a valid walk-forward.
 
