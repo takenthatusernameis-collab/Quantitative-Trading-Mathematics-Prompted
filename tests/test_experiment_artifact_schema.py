@@ -326,3 +326,41 @@ def test_total_directory_inventory_matches_audit():
     assert total_dirs == EXPECTED_TOTAL_DIRS, (
         f"total artifact directories changed: {total_dirs} vs expected {EXPECTED_TOTAL_DIRS}"
     )
+
+
+def test_experiment_audit_doc_matches_corpus():
+    """The EXPERIMENT_ARTIFACT_AUDIT.md headline inventory matches the corpus.
+
+    Parses the Coverage Statistics rows and Top Keys rows of the audit doc and
+    asserts the headline counts (132/120/159/9/4/11/12) plus the top-10 key
+    frequencies, so the doc cannot silently drift from the computed corpus.
+    """
+    import re
+
+    AUDIT = ROOT / "EXPERIMENT_ARTIFACT_AUDIT.md"
+    text = AUDIT.read_text()
+
+    def stat(label):
+        m = re.search(rf"\| {re.escape(label)} \| (\d+)", text)
+        assert m is not None, f"Coverage Statistics row not found: {label}"
+        return int(m.group(1))
+
+    assert stat("Total artifact directories") == EXPECTED_TOTAL_DIRS
+    assert stat("Directories with `summary.json`") == EXPECTED_SUMMARY_COUNT
+    assert stat("Directories without `summary.json` (incomplete, top-level)") == 12
+    assert stat("Cache-only subdirectories") == EXPECTED_CACHE_ONLY_DIRS
+    assert stat("Distinct keys across all summaries") == EXPECTED_DISTINCT_KEYS
+    assert stat("Keys appearing in ≥50% of summaries") == len(EXPECTED_KEYS_GE_50_PCT)
+    assert stat("Keys appearing in ≥80% of summaries") == len(EXPECTED_KEYS_GE_80_PCT)
+
+    # Top Keys table: first column key, second column frequency.
+    top_section = text.split("## Top Keys by Frequency", 1)[1].split("##", 1)[0]
+    rows = re.findall(r"\| `(\w+)` \| (\d+) \|", top_section)
+    assert len(rows) == 10, f"expected 10 top-key rows, got {len(rows)}"
+
+    # Frequencies must match the computed corpus counts.
+    counts, total = _key_counts()
+    for key, freq in rows:
+        assert counts.get(key, 0) == int(freq), (
+            f"top-key frequency mismatch for {key}: doc {freq} vs corpus {counts.get(key, 0)}"
+        )
