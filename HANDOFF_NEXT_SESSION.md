@@ -362,6 +362,6 @@ HEAD `86547af` == `origin/main` (harness docs-only commit on top of code HEAD `4
 - H202: paid/consensus authorization still absent; free-data equity/fund cross-section program CLOSED; no H-ID fabricated (high-water H201).
 - Precise next task (see NEXT_TASK.md Cycle 1141): 1. Re-check `git fetch origin main` + live `gates.yml` sha256 BEFORE any work. If patched → `pytest -q -W error tests/test_gates_workflow.py` (expect 7) + `tests/test_verify_gates_workflow_patch.py` (expect 26) + full suite (expect 5775/48/0). 2. If H202 authorized → bump H201→H202 in `AGENTS.md`+`HYPOTHESIS_SPEC.md` and open family per register. 3. Otherwise preserve tree at `da1735b` and await maintainer action; do not re-commit or re-run unchanged checks.
 
-Cycle 1142–1144 are recorded in `NEXT_TASK.md` (authoritative); this file remains at Cycle 1141. At Cycle 1144: HEAD `ad06463` == `origin/main`, clean tree, live `gates.yml` sha still `0ecc409b…` (patch not landed), H202 not authorized, no implementation work; see `NEXT_TASK.md` Cycle 1144 for the precise next task.
+Cycle 1142–1145 are recorded in `NEXT_TASK.md` (authoritative); this file remains at Cycle 1141. At Cycle 1145: HEAD `b949af3` == `origin/main`, clean tree, live `gates.yml` sha still `0ecc409b…` (patch not landed), H202 not authorized, no implementation work; see `NEXT_TASK.md` Cycle 1145 for the precise next task.
 
 (End of file)
