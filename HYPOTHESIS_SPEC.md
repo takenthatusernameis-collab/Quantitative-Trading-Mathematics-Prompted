@@ -6112,7 +6112,7 @@ Train/Val/Test Sharpe: 1.213 / 0.587 / 0.893 — train→OOS decay. SPY buy-hold
 
 ## H110 (NF-20261106-20): XLY/XLP consumer cyclical-vs-defensive leadership timing for SPY
 
-**Status:** Pre-registered and executed 2026-11-06 (Cycle 24 discovery, NF-20261106-20). **PENDING EXECUTION** in spec pre-registration; outcome recorded below after execution. Free/public yfinance, no `src/qtr` change.
+**Status:** Pre-registered and executed 2026-11-06 (Cycle 24 discovery, NF-20261106-20). **REJECT (4/8)** — `exp_2026-11-06T15-41-44-600009Z`. Free/public yfinance, no `src/qtr` change.
 
 **Statement.** Trailing XLY/XLP (consumer discretionary vs staples) ratio momentum provides a point-in-time consumer demand-cycle leadership signal for SPY exposure. A vol-targeted, continuously scaled long SPY position reduced when trailing XLY/XLP ratio momentum z-score is abnormally weak (`z <= -entry_scale`, defensives leading / demand-cycle stress) earns net pooled OOS (Val+Test) Sharpe >= 1.0 with >= 200 trades, PF >= 1.3, max DD <= 15%, WF stability >= 0.7×train, worst-regime rolling-252 Sharpe >= 0.3, benchmark p <= 0.05 vs buy-hold SPY with IR >= 0, and perturbation min ratio >= 0.5.
 
@@ -6244,7 +6244,7 @@ Train/Val/Test Sharpe: 1.213 / 0.587 / 0.893 — train→OOS decay. SPY buy-hold
 
 ## H113 (NF-20261106-26): VIX9D/VIX short-term volatility term-structure timing for SPY
 
-**Status:** Pre-registered (Cycle 27 discovery, NF-20261106-26). Free/public yfinance, no `src/qtr` change. Not yet executed in this session.
+**Status:** Pre-registered and executed 2026-11-06 (Cycle 27 discovery, NF-20261106-26). **REJECT (3/8)** — `exp_2026-11-06T21-57-20-802037Z`. Free/public yfinance, no `src/qtr` change.
 
 **Statement.** The ratio of short-dated volatility (^VIX9D, 9-day) to spot volatility (^VIX) measures the slope of the very near-term equity volatility term structure. When front-end fear is abnormally elevated relative to the spot VIX (ratio high / front-end inversion/stress), reduce vol-targeted long SPY exposure; otherwise maintain normal exposure. Net pooled OOS (Val+Test) Sharpe >= 1.0 with >= 200 trades, PF >= 1.3, max DD <= 15%, WF stability >= 0.7×train, worst-regime rolling-252 Sharpe >= 0.3, benchmark p <= 0.05 vs buy-hold SPY with IR >= 0, and perturbation min ratio >= 0.5.
 
@@ -6289,7 +6289,7 @@ Train/Val/Test Sharpe: 1.213 / 0.587 / 0.893 — train→OOS decay. SPY buy-hold
 
 ## H114 (NF-20261106-27): SPHB/SPLV high-beta vs low-volatility style leadership timing for SPY
 
-**Status:** Pre-registered (Cycle 28 discovery, NF-20261106-27). Free/public yfinance, no `src/qtr` change. Not yet executed in this session.
+**Status:** Pre-registered and executed 2026-11-06 (Cycle 28 discovery, NF-20261106-27). **REJECT (2/8)** — `exp_2026-11-06T23-06-21-278809Z`. Free/public yfinance, no `src/qtr` change.
 
 **Statement.** The ratio of high-beta equities (SPHB) to low-volatility equities (SPLV) measures style/volatility-preference leadership. When low-volatility leads high-beta (ratio weakens / SPHB underperforms SPLV, risk aversion / rotation into defensives), reduce vol-targeted long SPY exposure; otherwise maintain normal exposure. Net pooled OOS (Val+Test) Sharpe >= 1.0 with >= 200 trades, PF >= 1.3, max DD <= 15%, WF stability >= 0.7×train, worst-regime rolling-252 Sharpe >= 0.3, benchmark p <= 0.05 vs buy-hold SPY with IR >= 0, and perturbation min ratio >= 0.5.
 
@@ -8499,7 +8499,7 @@ Benchmark buy-hold SPY OOS: Sharpe 0.810, total return +83.7%. Inverse-regime di
 ---
 ## H179 (NF-20261110-06): Short Interest / Securities Lending Flow Timing (Cycle 93)
 
-**Status:** Pre-registered (Cycle 93 discovery, NF-20261110-06). Free/public FINRA short interest CSV + yfinance, no `src/qtr` change. Not yet executed in this session.
+**Status:** Pre-registered and executed 2026-11-10 (Cycle 93 discovery, NF-20261110-06). **REJECT (2/8)** — `.experiments/nf_runs/nf_20261110_06_short_interest_20261110_cycle93/summary.json`. Free/public FINRA short interest CSV + yfinance, no `src/qtr` change.
 
 **Statement.** FINRA bi-weekly short interest data reveals crowded short positioning and securities lending supply constraints. Elevated short interest (or rising short interest) indicates overvaluation/crowded shorts; extremely low short interest indicates lack of bearish conviction. A vol-targeted SPY/sector ETF position scaled by trailing z-score of short interest (or short interest change) targets net pooled OOS (Val+Test) Sharpe ≥ 1.0 with ≥ 50 trades, PF ≥ 1.3, max DD ≤ 15%, WF stability ≥ 0.7, worst-regime rolling-252 Sharpe ≥ 0.3, benchmark p ≤ 0.05 vs buy-hold SPY with IR ≥ 0, and perturbation min ratio ≥ 0.5.
 
