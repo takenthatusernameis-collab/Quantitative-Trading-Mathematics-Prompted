@@ -11,8 +11,14 @@ executed; artifact `.experiments/nf_runs/nf_20261125_02_short_interest_20261125_
 — OOS Sharpe +0.813 (train 0.308), passive equal-weight benchmark +0.558, 1499 tradeable
 names; direction correct (inverse anti-pressure OOS -0.825) but fails Sharpe<1.0, PF<1.3,
 worst-regime<0.3 and benchmark p=0.914/IR-0.048. Prior executed: H200 institutional flow /
-13F holdings-change cross-section REJECT 2/8 (Cycle 308; artifact
-`.experiments/nf_runs/nf_20261125_01_institutional_flow_20261125_071915/`). Next unused
+13F holdings-change cross-section — REJECT 2/8 on the coverage-invalid 2026-11-25
+artifact (Cycle 308; `.experiments/nf_runs/nf_20261125_01_institutional_flow_20261125_071915/`;
+train grid all zeros → arbitrary tie-break), superseded by the 2026-12-27 coverage-valid
+re-run REJECT 3/8 (OOS Sharpe -1.2445, 224 names, first signal 2015-07-31,
+1676/1827 train days, best train Sharpe -0.2669,
+`.experiments/nf_runs/nf_20261125_01_institutional_flow_h200_correction_20261227/`,
+`coverage_enforced true`, `data_meta.json`; the old artifact remains coverage-invalid/superseded,
+not deleted). Next unused
 H-ID: H202 (requires maintainer-authorized paid/consensus data source; see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313). When you execute a new hypothesis, bump the marker above and the spec together.
 
 ## Quick start
