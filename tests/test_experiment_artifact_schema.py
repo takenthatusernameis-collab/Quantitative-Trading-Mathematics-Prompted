@@ -331,9 +331,11 @@ def test_total_directory_inventory_matches_audit():
 def test_experiment_audit_doc_matches_corpus():
     """The EXPERIMENT_ARTIFACT_AUDIT.md headline inventory matches the corpus.
 
-    Parses the Coverage Statistics rows and Top Keys rows of the audit doc and
-    asserts the headline counts (132/120/159/9/4/11/12) plus the top-10 key
-    frequencies, so the doc cannot silently drift from the computed corpus.
+    Parses the Coverage Statistics rows, Top Keys rows, Identity field table,
+    and all per-key field tables (Timing, Selected Parameters, Selection
+    Diagnostics, OOS Metrics, Benchmark Comparison, Worst-Regime,
+    Walk-Forward Stability) of the audit doc and asserts they match the
+    computed corpus, so the doc cannot silently drift from the artifacts.
     """
     import re
 
@@ -376,3 +378,32 @@ def test_experiment_audit_doc_matches_corpus():
     assert sorted(doc_ge80) == sorted(EXPECTED_KEYS_GE_80_PCT), (
         f">=80% key names mismatch: doc {doc_ge80} vs expected {sorted(EXPECTED_KEYS_GE_80_PCT)}"
     )
+
+    # Every Identity row's presence count must match the computed corpus.
+    identity_section = text.split("### Identity Fields", 1)[1].split("### Timing Fields", 1)[0]
+    identity_rows = re.findall(
+        r"^\| `([^`]+)` \| (\d+) \(\d+\.\d%\) \| \d+ \|", identity_section, re.M
+    )
+    assert len(identity_rows) == 11, f"expected 11 Identity rows, got {len(identity_rows)}"
+    for field, present in identity_rows:
+        assert counts.get(field, 0) == int(present), (
+            f"Identity presence mismatch for {field}: doc {present} vs corpus {counts.get(field, 0)}"
+        )
+
+    # Every per-key field table (Timing, Selected Parameters, Selection
+    # Diagnostics, OOS Metrics, Benchmark Comparison, Worst-Regime,
+    # Walk-Forward Stability) must match the computed corpus, so no table in
+    # the audit doc - not just the headline and top-10 - can silently drift.
+    per_key_sections = re.findall(
+        r"^### (.+?) \((\d+) distinct keys?[^\n]*\n((?:\|.*\n?)*)", text, re.M
+    )
+    assert len(per_key_sections) == 7, f"expected 7 per-key tables, got {len(per_key_sections)}"
+    for name, declared, block in per_key_sections:
+        table_rows = re.findall(r"^\| `([^`]+)` \| (\d+) \|", block, re.M)
+        assert len(table_rows) == int(declared), (
+            f"{name}: {len(table_rows)} rows vs declared {declared} distinct keys"
+        )
+        for key, n in table_rows:
+            assert counts.get(key, 0) == int(n), (
+                f"{name} count mismatch for {key}: doc {n} vs corpus {counts.get(key, 0)}"
+            )
