@@ -92,7 +92,9 @@ def test_assess_signal_coverage_flags_degenerate_train():
 def test_assess_signal_coverage_valid_train():
     calendar = pd.bdate_range("2015-01-01", periods=1000)
     train = calendar[:600]
-    signal = pd.DataFrame({"A": np.random.default_rng(0).normal(size=len(calendar))}, index=calendar)
+    signal = pd.DataFrame(
+        {"A": np.random.default_rng(0).normal(size=len(calendar))}, index=calendar
+    )
     grid = pd.DataFrame({"wf_train_sharpe": [0.3, -0.1, 0.05]})
     cov = mod.assess_signal_coverage(signal, train, grid)
     assert bool(cov["grid_all_zero"]) is False
