@@ -7905,7 +7905,7 @@ Lineage reconciled to H167: **H85–H167 all rejected/recorded**. Next unused H-
 
 **Selection:** **NF-20261109-11 → H168** (highest expected-information *feasible* decisive test; genuinely new structural-flow mechanism, deterministic free calendar, quarterly rebalance = lowest turnover/cost risk, clean falsifiers). Pre-registered below before validation outcomes.
 
-## H168 — Cycle 82 (NF-20261109-11: S&P 500 index rebalance flow timing) — PRE-REGISTERED
+## H168 — Cycle 82 (NF-20261109-11: S&P 500 index rebalance flow timing) — PRE-REGISTERED (pre-execution record; REAL EXECUTION follows below)
 
 **Status:** PRE-REGISTERED (Cycle 82, to be executed REAL). `src/qtr` unchanged; no gate weakening; no published/certified artifact, verdict, threshold, or frozen number modified; no commit/push. Free/public yfinance data only.
 
@@ -7999,7 +7999,7 @@ Lineage reconciled to H167: **H85–H167 all rejected/recorded**. Next unused H-
 
 **Selection:** **NF-20261109-14 → H169** (highest expected-information *feasible* decisive test; genuinely new cross-market information transmission mechanism, single-instrument SPY/ES or QQQ/NQ pair, daily free data, lowest turnover/cost risk, clean falsifiers). Pre-registered below before validation outcomes.
 
-### H169 — Cycle 83 (NF-20261109-14: Overnight futures lead-lag to cash session) — PRE-REGISTERED
+### H169 — Cycle 83 (NF-20261109-14: Overnight futures lead-lag to cash session) — PRE-REGISTERED (pre-execution record; REAL EXECUTION follows below)
 
 **NF-ID (execution key):** NF-20261109-14 (verified unused as an executed NF/H root; no `nf_20261109_14`/overnight-futures-leadlag execution pre-existed). **Hypothesis ID:** H169 (next unused after H168; H24/H68–H73/H76–H79 unassigned, not recycled). NF-root collision/integrity check: no executed NF/H/runner/artifact uses *overnight futures (ES/NQ) return* as a cross-market lead-lag signal for *daytime cash (SPY/QQQ) return* (verified pre-execution). H18 (overnight/intraday REJECT 4/9) tests same-asset overnight sign → next-day intraday direction; H85 (cross-asset lead-lag REJECT 2/8) tests sector ETF → constituent; H169 tests *derivative futures overnight return → underlying cash daytime return* — distinct mechanism and instrument class.
 
@@ -8065,7 +8065,7 @@ Lineage reconciled to H167: **H85–H167 all rejected/recorded**. Next unused H-
 
 **Selection:** **NF-20261109-17 → H170** (highest expected-information *feasible* decisive test among repo-new candidates in a *materially different* mechanism category — structural derivative hedging — not previously tested; daily frequency enables adequate trade count; clean falsifiers: inverse leveraged ETF flow, random flow control, buy-hold benchmark). Pre-registered below before validation outcomes.
 
-### H170 — Cycle 84 (NF-20261109-17: Leveraged ETF Daily Rebalancing Flows) — PRE-REGISTERED
+### H170 — Cycle 84 (NF-20261109-17: Leveraged ETF Daily Rebalancing Flows) — PRE-REGISTERED (pre-execution record; REAL EXECUTION follows below)
 
 **NF-ID (execution key):** NF-20261109-17 (verified unused as an executed NF/H root; no `nf_20261109_17`/leveraged-etf-rebalancing execution pre-existed). **Hypothesis ID:** H170 (next unused after H169; H24/H68–H73/H76–H79 unassigned, not recycled). NF-root collision/integrity check: no executed NF/H/runner/artifact uses *net daily rebalancing flow from major leveraged ETFs (SSO/UPRO/SDS/SPXL/SPXS)* as a pro-cyclical flow signal for *next-day SPY returns* (verified pre-execution). H168 (S&P 500 index rebalance flow timing REJECT 4/8) tests quarterly index-fund rebalancing calendar windows; H170 tests *daily derivative hedging flow from leveraged ETF issuers* — distinct mechanism (daily pro-cyclical hedging vs quarterly index-fund calendar), distinct frequency, distinct causal channel.
 
@@ -8238,7 +8238,7 @@ Lineage reconciled to H167: **H85–H167 all rejected/recorded**. Next unused H-
 
 ## H174 — NF-20261109-26: ETF Creation/Redemption Premium-Discount Mean Reversion (Cycle 88)
 
-**NF-ID:** NF-20261109-26 (H174). **Status:** Pre-registered; decision-ready before validation outcomes. `src/qtr` unchanged. Free/public yfinance + public NAV data only.
+**NF-ID:** NF-20261109-26 (H174). **Status:** REJECT (2/8 gates) — REAL execution 2026-11-09 (Cycle 88), experiment `exp_2026-11-09T23-42-41-758123Z`, artifact `.experiments/nf_runs/nf_20261109_26_etf_nav_arbitrage_20261109_234241/summary.json`. `src/qtr` unchanged. Free/public yfinance + public NAV data only.
 
 **Broad mechanism category:** Market structure / ETF arbitrage (repo-new root family; distinct from all directional, vol, macro, calendar, dispersion, and relmom families tested in H1–H173).
 
@@ -8282,7 +8282,7 @@ Lineage reconciled to H167: **H85–H167 all rejected/recorded**. Next unused H-
 
 ## H175 — NF-20261109-03: Cross-Asset Macro Regime Timing (Growth/Inflation Proxies → SPY) (Cycle 89)
 
-**NF-ID:** NF-20261109-03 (H175). **Status:** Pre-registered; decision-ready before validation outcomes. `src/qtr` unchanged. Free/public yfinance data only.
+**NF-ID:** NF-20261109-03 (H175). **Status:** REJECT — 1/8 gates pass (only maxDD) — REAL execution 2026-11-10 (Cycle 89), artifact `.experiments/nf_runs/nf_20261109_03_macro_regime_20261110_004316/summary.json`. `src/qtr` unchanged. Free/public yfinance data only.
 
 **Broad mechanism category:** Macro factor regime / growth-inflation regime timing (repo-new root family; distinct from yield-level H154/H155/H171, yield-curve-slope H171/H11r, ERP H173, credit H94/H94/H108, USD H95, realized-correlation H96, rates-vol H100, copper-gold single-ratio H101, and all directional/vol/dispersion/calendar families).
 
@@ -9530,7 +9530,7 @@ parameter/timeframe/universe/market variants. `src/qtr` unchanged.
 
 ## H191 (NF-20261121-01): Equity value / book-to-price & cash-flow-yield cross-section (Cycle 245: pre-registered)
 
-**Status:** pre-registered 2026-11-21 (Cycle 245) before any forward-return outcome was computed; execution result recorded post-run below.
+**Status:** REJECT (4/8 gates) — REAL execution 2026-11-21T14:41:29Z (Cycle 245), experiment `nf_20261121_01_equity_value`, artifact `.experiments/nf_runs/nf_20261121_01_equity_value_20261121_144056/summary.json`. The pre-registration text below was written before the run.
 
 **Mechanism separation from H187/H188/H189 and all prior H-IDs.** The free-data SEC XBRL family (H187 accruals/asset-growth, H188 net-share-issuance, H189 gross profitability) scales a fundamental by another *fundamental* (assets) — earnings quality, corporate investment, external financing, profitability. H191 scales a fundamental by *PRICE* (market capitalisation), which is the definitional boundary of the value/valuation family (Fama & French 1993 HML; Lakonishok, Shleifer & Vishny 1994). No executed H-ID (H1–H190) trades a price-scaled (valuation) fundamental: H2 is cross-sectional *momentum* (prior returns), H187/H188/H189 are accounting-stock/quality/financing mechanisms, H190 is crypto funding carry. Value is therefore a genuinely distinct mechanism per directive §6, not a parameter/universe/market variant of any prior family.
 
@@ -9547,6 +9547,31 @@ parameter/timeframe/universe/market variants. `src/qtr` unchanged.
 **Data availability (verified before pre-registration, 2026-11-21).** SEC XBRL `companyfacts` is free, public and point-in-time (AGENTS.md durable correction; probe `scripts/probe_sec_xbrl_fundamentals.py`). The 100-name universe was downloaded (99 unique CIK bundles; GOOG/GOOGL share a CIK) and measured: 98/98 names have a 10-K StockholdersEquity (93 via `StockholdersEquity`, 5 via `…IncludingPortionAttributableToNoncontrollingInterest`); 98/98 have a share count; **97/98 have a clean same-`end` equity+shares pairing** (72 CommonStockSharesOutstanding, 25 WeightedAverageNumberOfSharesOutstandingBasic). The runner's `value_observations` load yields **96/98** usable symbols (well above the 40-name minimum). Value is therefore *executable*, not data-blocked.
 
 **Disclosure.** This pre-registration (Cycle 245 spec text) is written before the run artifact; the runner's grid/features/splits are frozen in `run_nf_20261121_01_equity_value.py`. The test window (2024-01-01 →) is not used for selection or debugging.
+
+**Execution (REAL, 2026-11-21T14:41:29Z).** Experiment `nf_20261121_01_equity_value`, artifact `.experiments/nf_runs/nf_20261121_01_equity_value_20261121_144056/summary.json` (+ `grid.csv`, `data_meta.json`). Data: SEC XBRL `companyfacts` for the 98-name S&P 100 universe (minus XOM/BKNG), point-in-time 10-K/10-Q fundamentals; yfinance daily prices, calendar-aligned ffilled before `pct_change`. Selected (train-only 4-fold WF): `book_to_price`, `entry_z=0.5`, `exit_z=0.0`, `k=10`, `vol_target=0.15` (train WF Sharpe 0.354; train-selected 0.326).
+
+| Gate (OOS) | Value | Threshold | Result |
+|------------|-------|-----------|--------|
+| Net Sharpe | 0.853 | ≥ 1.0 | FAIL |
+| Trades | 1430 | ≥ 50 | PASS |
+| Profit factor | 1.159 | ≥ 1.3 | FAIL |
+| Max drawdown | -13.11% | ≤ 15% | PASS |
+| Walk-forward stability (OOS/train) | 2.612 | ≥ 0.7 | PASS |
+| Worst-regime rolling-252 Sharpe | -0.683 | ≥ 0.3 | FAIL |
+| Benchmark p ≤ 0.05 & IR ≥ 0 | p=0.756 / IR=-0.138 | p≤0.05 & IR≥0 | FAIL |
+| ±20% perturbation min ratio | 1.129 | ≥ 0.5 | PASS |
+
+**Result — REJECT (4/8 gates).** OOS Val+Test (1272 periods, 1430 trades, total return +76.11%): Sharpe **0.853** (fail ≥1.0), PF **1.159** (fail ≥1.3), max DD **-13.11%** (pass ≤15%), trades **1430** (pass ≥50), WF stability **2.612** (pass ≥0.7; train 0.354), worst-regime rolling-252 Sharpe **-0.683** (fail ≥0.3), benchmark p **0.756** / IR **-0.138** vs passive equal-weight long book (pass p≤0.05 & IR≥0), perturbation min ratio **1.129** (pass ≥0.5). 4/8 pass.
+
+**Benchmark (passive equal-weight long book, same 98 names).** OOS Sharpe **1.075**, PF **1.207**, max DD **-19.28%**, trades 37479, total return **+98.17%**. The strategy's OOS Sharpe (0.853) is below the passive book (1.075); IR **-0.138**, alpha **+6.98%/yr** with t-stat **-0.311** (two-sided p **0.756**, one-sided 0.622) — no statistically significant alpha, and the sign of the excess return is negative (-2.21%/yr).
+
+**Ablations (OOS).** Random ranking **-1.018** / PF 0.833 / DD -74.87% / 6360 trades; inverse signal (anti-value) **-0.862** / PF 0.861 / DD -51.93% / 1430 trades. The inverse-signal ablation outperforms the primary construction directionally, so the value direction is not supported on this sample; random ranking is much worse, so the signal is not pure noise, but it does not clear the decisive return/benchmark gates.
+
+**Verdict rationale.** Value/book-to-price and cash-flow-yield scaling does not produce a validated edge on free/public SEC XBRL fundamentals: fails Sharpe, PF, worst-regime and the benchmark (4/8 genuine passes are trades, maxDD, WF stability and perturbation only). OOS Sharpe 0.853 < passive 1.075, IR -0.138 with no significant alpha, and the inverse-signal ablation beats the primary direction. No gate weakened; no published/certified artifact modified; `src/qtr` unchanged.
+
+**Lineage map (H191 REJECT):**
+
+| Value / book-to-price & cash-flow-yield cross-section | H191 (NF-20261121-01) | Cross-sectional z-score of trailing book-to-price / cash-flow-yield (fundamental ÷ market cap) on the 98-name S&P 100; top-k long / bottom-k short, gross-normalized, 1-bar delay | SEC XBRL `companyfacts` (PIT) + yfinance daily, 98 names, 2011-2026 | **REJECT** (4/8; `.experiments/nf_runs/nf_20261121_01_equity_value_20261121_144056/summary.json`) | Fails Sharpe 0.853/PF 1.159/worst-regime -0.683/benchmark p 0.756/IR -0.138 vs passive 1.075/1.207/-19.28%; inverse-signal -0.862 beats primary; 4 genuine passes (trades 1430/maxDD -13.11%/WF 2.612/perturbation 1.129) |
 
 ---
 
@@ -9710,6 +9735,8 @@ return-generating mechanisms (per directive §6) or escalate the universe/benchm
 ---
 
 ## H198 (NF-20261122-03): S&P 500 index-membership inclusion/deletion event drift (Cycle 265: pre-registered and executed)
+
+**Status:** REJECT (1/8 gates) — REAL execution 2026-11-22 (Cycle 265), experiment `exp_2026-11-22T18-15-30-000000Z`, artifact `.experiments/nf_runs/nf_20261122_03_sp500_membership_event_drift_20261122_181520/summary.json`.
 
 **Broad mechanism category.** Index-membership discrete-event price pressure (stock-level
 demand/supply shock at index reconstitution). Repo-new root family relative to executed H1-H197: no
