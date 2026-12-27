@@ -1,7 +1,8 @@
 # Experiment Artifact Schema Audit
 
 **Date:** 2026-11-11
-**Scope:** All 116 top-level directories under `.experiments/nf_runs/`
+**Last refreshed:** 2026-12-27 (full re-audit; corpus 132 directories / 120 summaries / 159 distinct keys)
+**Scope:** All 132 top-level directories under `.experiments/nf_runs/` (original audit: 116)
 **Trigger:** Handoff directive to shift to auditing/infrastructure (free-data family discovery exhausted)
 
 > **Re-verified 2026-11-13:** the summary statistics below were recomputed directly from the
@@ -27,13 +28,22 @@
 > The ≥50% and ≥80% key sets are unchanged. The pins in
 > `tests/test_experiment_artifact_schema.py` were updated to the Cycle 236 values.
 
+> **Re-verified 2026-12-27 (full re-audit):** the corpus is now **132 directories / 120 summaries /
+> 159 distinct keys / 9 keys ≥50% / 4 keys ≥80% / 11 cache-only subdirectories / 12 top-level
+> directories without `summary.json`**. The 12-entry incomplete set adds the three Cycle 256
+> SP500-membership price-leg coverage-only probes (`nf_20261122_03_sp500_membership_priceleg_*`)
+> and the Cycle 308 SEC 13F availability probe (`nf_20261125_01_sec13f_availability_*`), all
+> `coverage.json`-only by design. The ≥80% set gained `ablations` (96/120 = 80.0%). All per-key
+> tables below were regenerated from the corpus; the schema test pins the corpus counts
+> (132/120/159) and the incomplete set, and these tables are kept in sync with it.
+
 ---
 
 ## Executive Summary
 
-Audit of 116 experiment artifact directories reveals **severe schema inconsistency** across `summary.json` files. 108 directories contain a `summary.json`; 8 top-level directories have only `grid.csv`/`auctions.csv` (incomplete runs), and 11 nested cache-only subdirectories exist.
+Audit of 132 experiment artifact directories reveals **severe schema inconsistency** across `summary.json` files. 120 directories contain a `summary.json`; 12 top-level directories have only `grid.csv`/`auctions.csv`/`coverage.json` (incomplete runs), and 11 nested cache-only subdirectories exist.
 
-**Key finding:** No two experiment summaries share an identical schema. There are 150 distinct keys across 108 files, with only 1 key (`verdict`) appearing in >90% of files. Critical fields like `hypothesis`, `nf_id`, `timestamp_utc`, `selected` parameters, and OOS metrics are missing from 30–80% of artifacts.
+**Key finding:** No two experiment summaries share an identical schema. There are 159 distinct keys across 120 files, with only 1 key (`verdict`) appearing in >90% of files. Critical fields like `hypothesis`, `nf_id`, `timestamp_utc`, `selected` parameters, and OOS metrics are missing from 30–80% of artifacts.
 
 This inconsistency prevents programmatic analysis of the experiment corpus and undermines reproducibility guarantees.
 
@@ -43,13 +53,13 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 
 | Metric | Count |
 |--------|-------|
-| Total artifact directories | 116 |
-| Directories with `summary.json` | 108 |
-| Directories without `summary.json` (incomplete, top-level) | 8 |
+| Total artifact directories | 132 |
+| Directories with `summary.json` | 120 |
+| Directories without `summary.json` (incomplete, top-level) | 12 |
 | Cache-only subdirectories | 11 |
-| Distinct keys across all summaries | 150 |
+| Distinct keys across all summaries | 159 |
 | Keys appearing in ≥50% of summaries | 9 |
-| Keys appearing in ≥80% of summaries | 3 (`data`, `gates`, `verdict`) |
+| Keys appearing in ≥80% of summaries | 4 (`ablations`, `data`, `gates`, `verdict`) |
 
 ---
 
@@ -57,16 +67,16 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 
 | Key | Frequency | % of Summaries |
 |-----|-----------|----------------|
-| `verdict` | 103 | 95.4% |
-| `data` | 101 | 93.5% |
-| `gates` | 96 | 88.9% |
-| `ablations` | 84 | 77.8% |
-| `hypothesis` | 78 | 72.2% |
-| `nf_id` | 76 | 70.4% |
-| `experiment` | 68 | 63.0% |
-| `gates_passed` | 65 | 60.2% |
-| `oos_val_test` | 59 | 54.6% |
-| `selected_params` | 49 | 45.4% |
+| `verdict` | 115 | 95.8% |
+| `data` | 113 | 94.2% |
+| `gates` | 108 | 90.0% |
+| `ablations` | 96 | 80.0% |
+| `hypothesis` | 90 | 75.0% |
+| `nf_id` | 88 | 73.3% |
+| `experiment` | 80 | 66.7% |
+| `gates_passed` | 77 | 64.2% |
+| `oos_val_test` | 71 | 59.2% |
+| `selected_params` | 49 | 40.8% |
 
 ---
 
@@ -75,71 +85,114 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 ### Identity Fields
 | Field | Present In | Missing From | Notes |
 |-------|------------|--------------|-------|
-| `experiment` | 68 (63.0%) | 40 | Often replaced by `name` or `experiment_name` |
-| `nf_id` | 76 (70.4%) | 32 | Sometimes `nf_id_exec`, `nf_id_prereg_lineage` |
-| `hypothesis` | 78 (72.2%) | 30 | Sometimes `hypothesis_id`, `h_id`, `family_id` |
-| `family` | 2 (1.9%) | 106 | |
+| `hypothesis` | 90 (75.0%) | 30 | Sometimes `hypothesis_id`, `h_id`, `family_id` |
+| `nf_id` | 88 (73.3%) | 32 | Sometimes `nf_id_exec`, `nf_id_prereg_lineage` |
+| `experiment` | 80 (66.7%) | 40 | Often replaced by `name` or `experiment_name` |
+| `experiment_id` | 21 (17.5%) | 99 | Numeric/alt identifier |
+| `nf_id_exec` | 18 (15.0%) | 102 | Execution-scoped NF id |
+| `hypothesis_id` | 10 (8.3%) | 110 | Alternative hypothesis label |
+| `family_id` | 5 (4.2%) | 115 | Alternative family label |
+| `name` | 5 (4.2%) | 115 | Short experiment name |
+| `experiment_name` | 2 (1.7%) | 118 | Human-readable name |
+| `family` | 2 (1.7%) | 118 | Direct family label |
+| `nf_id_prereg_lineage` | 1 (0.8%) | 119 | Preregistration lineage id |
 
 ### Timing Fields (9 distinct keys for the same concept)
 | Key | Count | Example Value |
 |-----|-------|---------------|
-| `timestamp_utc` | 32 | `"2026-11-10T13:09:48Z"` |
-| `timestamp` | 9 | `"2026-11-10T13:09:48Z"` |
+| `runtime_sec` | 48 | `10.319` |
+| `timestamp_utc` | 44 | `"2026-11-10T13:09:48Z"` |
 | `elapsed_s` | 20 | `10.319` |
-| `runtime_sec` | 36 | `10.319` |
-| `timing_seconds` | 29 | `10.319` |
-| `elapsed_seconds` | 5 | `10.319` |
+| `timestamp` | 9 | `"2026-11-10T13:09:48Z"` |
 | `runtime_s` | 8 | `10.319` |
 | `duration_seconds` | 5 | `10.319` |
+| `elapsed_seconds` | 5 | `10.319` |
 | `runtime_seconds` | 2 | `10.319` |
 | `elapsed_sec` | 1 | `10.319` |
 
-### Selected Parameters Fields (5 distinct keys)
+### Selected Parameters Fields (6 distinct keys)
 | Key | Count |
 |-----|-------|
-| `selected` | 35 |
 | `selected_params` | 49 |
+| `selected` | 47 |
+| `selection` | 17 |
 | `best_params` | 3 |
 | `params` | 1 |
-| `selection` | 17 |
+| `selection_score` | 1 |
 
-### OOS Metrics Fields (7+ distinct keys)
+### Selection Diagnostics Fields (5 distinct keys)
 | Key | Count |
 |-----|-------|
-| `oos_val_test` | 59 |
-| `oos_val_test_metrics` | 7 |
+| `train_selected_sharpe` | 25 |
+| `selection_wf_train_mean_sharpe` | 23 |
+| `selection_table_top10` | 11 |
+| `selection_wf_mean_sharpe` | 11 |
+| `selection_score_wf_mean_sharpe` | 4 |
+
+### OOS Metrics Fields (23 distinct keys)
+| Key | Count |
+|-----|-------|
+| `oos_val_test` | 71 |
+| `wf_stability_oos_over_train` | 40 |
+| `benchmark_buy_hold_spy_oos` | 31 |
+| `benchmark_passive_equal_weight_long_oos` | 16 |
 | `oos_metrics` | 12 |
+| `benchmark_oos_metrics` | 11 |
 | `oos_diagnostics` | 9 |
+| `benchmark_buy_hold_oos` | 7 |
+| `oos_val_test_metrics` | 7 |
+| `benchmark_equal_weight_oos` | 6 |
 | `oos` | 6 |
 | `gate_eval_oos_val_test` | 5 |
 | `gate_evaluation` | 4 |
+| `yearly_regime_oos` | 4 |
+| `ablations_oos` | 3 |
 | `gate_eval` | 3 |
+| `benchmark_always_on_carry_oos` | 2 |
+| `benchmark_passive_front_month_long_oos` | 2 |
+| `wf_stability_ratio_oos_to_train` | 2 |
+| `worst_regime_rolling252_sharpe_oos` | 2 |
+| `worst_yearly_sharpe_oos` | 2 |
+| `subperiod_oos` | 1 |
+| `worst_regime_yearly_sharpe_oos` | 1 |
 
-### Benchmark Comparison Fields (6+ distinct keys)
+### Benchmark Comparison Fields (14 distinct keys)
 | Key | Count |
 |-----|-------|
 | `benchmark_buy_hold_spy_oos` | 31 |
-| `benchmark_buy_hold_oos` | 7 |
+| `benchmark_p` | 23 |
+| `benchmark_pvalue_one_sided` | 22 |
+| `benchmark_comparison` | 18 |
+| `benchmark_pvalue_two_sided` | 18 |
+| `benchmark_passive_equal_weight_long_oos` | 16 |
 | `benchmark_oos_metrics` | 11 |
-| `benchmark_vs_buy_hold_spy` | 2 |
 | `benchmark` | 9 |
+| `benchmark_buy_hold_oos` | 7 |
+| `benchmark_equal_weight_oos` | 6 |
+| `benchmark_always_on_carry_oos` | 2 |
+| `benchmark_passive_front_month_long_oos` | 2 |
+| `benchmark_vs_buy_hold_spy` | 2 |
 | `benchmarks` | 2 |
 
-### Worst-Regime Fields (4 distinct keys)
+### Worst-Regime Fields (6 distinct keys)
 | Key | Count |
 |-----|-------|
 | `worst_regime_rolling252_sharpe` | 39 |
 | `worst_regime_sharpe` | 4 |
-| `worst_regime_yearly_sharpe` | 1 |
 | `worst_regime_rolling252_sharpe_oos` | 2 |
 | `worst_yearly_sharpe_oos` | 2 |
+| `worst_regime_yearly_sharpe` | 1 |
 | `worst_regime_yearly_sharpe_oos` | 1 |
 
-### Walk-Forward Stability Fields (5 distinct keys)
+### Walk-Forward Stability Fields (9 distinct keys)
 | Key | Count |
 |-----|-------|
+| `wf_stability_oos_over_train` | 40 |
+| `wf_train_sharpe` | 40 |
+| `selection_wf_train_mean_sharpe` | 23 |
 | `wf_stability_ratio` | 23 |
-| `wf_stability_oos_over_train` | 28 |
+| `selection_wf_mean_sharpe` | 11 |
+| `selection_score_wf_mean_sharpe` | 4 |
 | `wf_stability` | 3 |
 | `wf_stability_ratio_oos_to_train` | 2 |
 | `wf_stability_train` | 2 |
@@ -158,6 +211,10 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 | `nf_20261109_26_etf_nav_arbitrage_20261109_234200/` | `grid.csv` only | Early termination |
 | `nf_20261110_01_treasury_auction_20261110_045905/` | `auctions.csv`, `grid.csv` | Early termination |
 | `nf_20261110_01_treasury_auction_20261110_045929/` | `auctions.csv`, `grid.csv` | Early termination |
+| `nf_20261122_03_sp500_membership_priceleg_20261122_073618/` | `coverage.json` only | Coverage probe (Cycle 256), incomplete by design |
+| `nf_20261122_03_sp500_membership_priceleg_20261122_142922/` | `coverage.json` only | Coverage probe (Cycle 256), incomplete by design |
+| `nf_20261122_03_sp500_membership_priceleg_20261122_180103/` | `coverage.json` only | Coverage probe (Cycle 256), incomplete by design |
+| `nf_20261125_01_sec13f_availability_20261125_055740/` | `coverage.json` only | EDGAR availability probe (Cycle 308), incomplete by design |
 
 ---
 
@@ -214,7 +271,7 @@ These are data cache directories, not experiment runs:
 1. **Add schema validation test** in `tests/test_experiment_artifact_schema.py` that validates every `summary.json` against the required schema
 2. **Update all experiment runners** to emit the standardized schema (using a shared `emit_summary()` helper in `qtr.tracking.experiment`)
 3. **Backfill missing fields** for existing artifacts where data is recoverable (from `grid.csv`, experiment logs, or re-running)
-4. **Archive incomplete runs** (8 directories without `summary.json`) to a separate location with a `_incomplete` suffix
+4. **Archive incomplete runs** (12 directories without `summary.json`) to a separate location with a `_incomplete` suffix
 
 ---
 
