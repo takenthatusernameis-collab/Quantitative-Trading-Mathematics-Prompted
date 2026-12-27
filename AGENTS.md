@@ -84,13 +84,17 @@ Coverage is enforced at 100% for `src/qtr` (see `pyproject.toml`). The editable 
   `scripts/diagnose_h199_feature_coverage.py` reports `walk_forward_invalid: false`.
   The 12-frame artifact remains coverage-invalid and is superseded for validation, not
   deleted. See `NEXT_TASK.md` Cycle 1127.
-- **H199 price-panel loader resumability (Cycle 1126, committed in `66110d8`).** The loader documented a
+- **H199 price-panel loader resumability (Cycle 1126; committed in `75dac1e`, the same commit that carries the corrected H199 artifact — `66110d8` is not an object in this clone).** The loader documented a
   "resumable cache" but wrote the panel only after all ~1501 tickers and refetched everything
   when any name was missing. It now checkpoints atomically every 25 tickers and on any exception,
   reuses a partial cache only when it spans the requested window, fetches only missing tickers,
-  and reconciles coverage with the panel; +5 offline tests. Focused H199 39 passed, broader
-  1307/1/0. The price cache is now populated (1494/1501 tickers) and the corrected re-run is
-  complete (Cycle 1127); do not cite the 12-frame artifact as a clean REJECT.
+  and reconciles coverage with the panel; +5 offline tests. Focused H199 42 passed (Cycle 1146);
+  broader probe/schema/inventory/contract set 1304 passed / 4 skipped / 0 failed in this
+  environment (skips: 1 known constant-position test + 3 manifest-contract skips for the
+  missing generated manifest / ignored editable egg-info; 0 failures). No price-panel cache is
+  present on disk (`.cache/size_premium/` is absent; `.cache/` contains only `data/`), so an
+  authorized re-run must refetch the ~1494-ticker panel; the corrected re-run itself is complete
+  (Cycle 1127); do not cite the 12-frame artifact as a clean REJECT.
 - **Workflow patch sufficiency re-verified on the current tree (Cycle 1128, 2026-12-26).** With `patches/0001-gates-workflow-contract-fix.patch` applied in a temp worktree at HEAD `5ebd1e5`, the patched focused gate tests pass (26/26) and the full suite passes **5770 passed / 50 skipped / 0 failed** (7:58); the 2 extra skips vs the main-tree 48 are the two `tests/test_generated_manifest_contract.py` tests, which skip in a detached worktree lacking the ignored `src/qtr.egg-info/SOURCES.txt` (they pass in the main tree: 11/11). The live `gates.yml` sha is still `0ecc409b…` (patch NOT landed); the maintainer must land the patch with workflows-scoped credentials. Expected main-tree patched result ~5771/48/0.
 - Preserve all existing statistical gates, protected-holdout rules, free-data preference, and 100% source coverage requirement.
 - **`-W error` runner-import contract (fixed 2026-11-23, Cycle 278).** `tests/test_runner_import_contract.py::test_runner_is_importable` failed under `-W error` (the CI gate) for 3 frozen runners (`run_nf_20261105_19_pead.py`, `run_nf_20261107_29_avg_beta_regime.py`, `run_nf_20261109_30_tip_ief_inflation_spy.py`) because importing them pulls in `yfinance`, whose third-party `google.protobuf` import emits a `datetime.utcfromtimestamp` DeprecationWarning. Root cause diagnosed: the existing `tests/conftest.py::pytest_collection` filter scopes on `module="google\\.protobuf"`, but the warning's origin module is `google.protobuf.internal.well_known_types` and pytest's `-W error` filter takes precedence over conftest filters applied before collection, so the ignore never matched. Fix is a `@pytest.mark.filterwarnings` mark on the test itself (applied inside `catch_warnings_for_item`, after `-W error`, so it wins): `"ignore::DeprecationWarning:google.protobuf"` plus `"ignore:datetime.datetime.utcfromtimestamp:DeprecationWarning"`. Verified: `python -m pytest -q -W error tests/test_runner_import_contract.py` → 314 passed (was 311 passed / 3 failed); full suite `-W error` (excluding the 7 agent-unreachable `tests/test_gates_workflow.py`) → 4939 passed / 51 skipped, zero new escapes. Project code stays subject to `-W error`; only the third-party `google.protobuf` warning is ignored. No runner, frozen artifact, `src/qtr`, or gate was changed.
