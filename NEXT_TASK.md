@@ -1,4 +1,4 @@
-# NEXT_TASK.md — Cycle 1186 (2026-12-28) — closed the ablation-binding gap: H102 schema fix + four-field ablation guards (uncommitted; full suite 5907/48/0 excluding the maintainer-gated workflow file; triggers unfired; working tree dirty by design)
+# NEXT_TASK.md — Cycle 1187 (2026-12-28) — triggers re-checked, both unfired; HEAD == origin/main; tree clean; awaiting maintainer action
 
 - What changed (working tree, **uncommitted** per the no-unrequested-commits rule; only two files):
   - `tests/test_legacy_executed_entries.py`:
