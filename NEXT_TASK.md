@@ -1,3 +1,19 @@
+# NEXT_TASK.md — Cycle 1181 (2026-12-28) — both maintainer triggers re-checked, both unfired; tree clean; HEAD == origin/main; no implementable work without maintainer action
+
+- What changed: nothing. Working tree clean; HEAD `3a30ef2` == origin/main `3a30ef2` (`git rev-list --left-right --count origin/main...HEAD` → `0 0`). No spec, runner, `src/qtr`, gate, threshold, frozen-artifact, workflow, or test change. No H-ID fabricated (still H201); no new family.
+- Trigger re-check (first-hand this session):
+  - `git fetch origin main` → up to date, `0 0` relative to HEAD `3a30ef2`.
+  - live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` = UNPATCHED (patched would be `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`).
+  - H202 paid/consensus authorization still absent.
+  - Neither fired.
+- Verification (no-ritual rule — no unchanged re-run as substitute for work; prior full-suite result 5855 passed / 48 skipped / 0 failed at content-identical tip transfers; only the 7 `tests/test_gates_workflow.py` assertions are known-failing by design, unpatched `gates.yml`). `scripts/verify_hypothesis_inventory.py` → IN SYNC (H201; 146 documented / max H201 / marker H201 / README H201).
+- Precise next task for the next agent:
+  1. Re-check the two maintainer triggers before any work: `git fetch origin main` → expect `0 0`; live `gates.yml` sha256 (`0ecc409b…` = UNPATCHED; patched → `62bd6f94…`); H202 paid/consensus authorization.
+  2. If the workflow patch landed (sha256 → `62bd6f94…`): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) and `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED / 0 violations, then the full suite with CI coverage flags.
+  3. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open the family per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+  4. If neither fires: **STOP** — preserve the clean tree, do NOT re-run unchanged checks as a substitute for work, do NOT fabricate H202 or a new equity cross-section, do NOT re-probe exhausted sources (H199 12-frame / H189 frames < 40-name minimum), do NOT modify frozen H199/H200 artifacts/verdicts, do NOT edit `.github/workflows/**` or `tests/test_gates_workflow.py` in a commit, do NOT push/land the workflow patch, do NOT revert the CIK map fix, and await maintainer action.
+- Do NOT Repeat: do not re-run unchanged focused/full suites as a substitute for work; do not weaken the inventory full-set equality; do not re-run H199 with the 12-quarter window; do not re-probe H189 frames (39/32 < 40); do not modify frozen H199/H200 artifacts/verdicts; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py` in a commit; do not push/land the workflow patch; do not fabricate H202 or a new equity cross-section; do not revert the CIK map fix.
+
 # NEXT_TASK.md — Cycle 1180 (2026-12-28) — completed the Cycle 1179 inventory ratchet (H18/H19/H20/H25 hole); full suite green; content committed in c79ac23 (HEAD may be one or more docs-only commits ahead of origin/main and is unpushed; this header does not assert equality)
 
 - What changed (committed in c79ac23; at commit time the working tree was clean and HEAD == origin/main — the only modified files were): `tests/test_verify_hypothesis_inventory.py` and the docstring in `scripts/verify_hypothesis_inventory.py`.
