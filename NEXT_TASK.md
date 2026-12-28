@@ -1,3 +1,30 @@
+# NEXT_TASK.md — Cycle 1186 (2026-12-28) — closed the ablation-binding gap: H102 schema fix + four-field ablation guards (uncommitted; full suite 5907/48/0 excluding the maintainer-gated workflow file; triggers unfired; working tree dirty by design)
+
+- What changed (working tree, **uncommitted** per the no-unrequested-commits rule; only two files):
+  - `tests/test_legacy_executed_entries.py`:
+    - `_ablations` now reads `gate_eval["ablations"]` in addition to the top-level and `gate_eval_oos_val_test` schemas. This fixes H102, whose committed artifact stores its ablation block under `gate_eval`; the old helper returned `{}` and the general test silently skipped H102, leaving its spec ablation claims unbound.
+    - The general parametrized ablation test now binds **all four** fields (Sharpe, profit factor, max drawdown, trade count) for every non-benchmark ablation, and **fails closed** (no `pytest.skip`) when the summary has no readable ablation block.
+    - The dedicated H98 test now binds the random-exposure-matched max drawdown, the inverse-signal trade count and max drawdown, and the equal-weight buy-hold profit factor (the benchmark's zero trade count is intentionally not asserted).
+  - `HYPOTHESIS_SPEC.md`: additive truthful values copied from the committed artifacts only — H96 adds (511 trades, DD -10.73%) / (216 trades, DD -8.38%); H97 adds DD -11.83% / DD -6.57%; H98 adds random DD -37.29%, inverse 942 trades / DD -14.08%, and equal-weight PF 1.189. No verdict, gate threshold, OOS metric, runner, or frozen artifact was modified.
+- Root finding: H102's ablations were present in `.experiments/nf_runs/nf_20261106_05_btc_bond/summary.json` under `gate_eval["ablations"]` but the test helper did not read that schema, so the H102 skip was a helper gap, not a spec gap. H96/H97/H98 paragraphs reported only a subset of ablation fields, leaving DD/trades unbound. All are now bound; H102 is no longer skipped.
+- Verification (first-hand):
+  - Mutation checks (spec backed up and restored; final diff limited to the three intended spec hunks): H96 `DD -10.73`→`-10.74` fails `[H96]`; H102 `558 trades`→`559 trades` fails `[H102]`; H98 `(942 trades, DD -14.08%`→`943` fails `test_h98_ablations_match_committed_artifact`. A first H98 attempt mutated the OOS "942 trades" instead of the ablation and passed; the mutation was redone on the ablation substring and failed as intended.
+  - `pytest -q -W error tests/test_legacy_executed_entries.py` → **52 passed / 0 failed** (H102 no longer skipped).
+  - Focused set (10 guard files) → **139 passed / 0 failed**.
+  - Full suite excluding the maintainer-gated workflow file → **5907 passed / 48 skipped / 0 failed** (7:51).
+  - `tests/test_gates_workflow.py` → still **7 failed by design** (live `gates.yml` sha256 `0ecc409b…` = UNPATCHED; patched would be `62bd6f94…`).
+  - `scripts/verify_hypothesis_inventory.py` → **IN SYNC** (146 documented / max H201 / marker H201 / README H201).
+  - `ruff check` / `ruff format --check` clean on the modified test and repo.
+- Triggers re-checked: live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` = UNPATCHED (patched → `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`); H202 paid/consensus authorization still absent; `git fetch origin main` → up to date (snapshot HEAD `ac1eae1` == origin/main `ac1eae1`). Working tree is dirty with the two uncommitted files above — that is intentional and must not be reverted.
+- Precise next task for the next agent:
+  1. If commit authorization is granted: commit only `tests/test_legacy_executed_entries.py` and the H96/H97/H98 spec additions (no artifact/runner/gate/threshold/frozen-workflow change), then re-run the focused file and the full suite excluding `tests/test_gates_workflow.py`. If commit authorization is not granted: preserve the working tree and pass this diff to the next agent.
+  2. Re-check the two maintainer triggers before any work: `git fetch origin main` → `0 0`; live `gates.yml` sha256; H202 authorization.
+  3. If the workflow patch landed (sha256 → `62bd6f94…`): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) and `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED / 0 violations, then the full suite with CI coverage flags.
+  4. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`.
+  5. If neither fires: preserve the clean/documented state, do NOT fabricate H202 or a new equity cross-section, do NOT re-probe exhausted sources (H199 12-frame / H189 frames < 40-name minimum), do NOT modify frozen H199/H200 artifacts/verdicts, do NOT edit `.github/workflows/**` or `tests/test_gates_workflow.py`, do NOT push/land the workflow patch, and await maintainer action.
+- Residual (not a task): the pre-existing deliberate skip of `buy_hold_spy` ablations means buy-hold benchmark numbers remain unbound even where the spec reports them (e.g. H102's 0.662/1.165/DD -17.97%). Binding benchmarks would require spec text for every entry and is out of scope; the current guard covers all strategy ablations.
+- Do NOT Repeat: do not re-run unchanged focused/full suites as a substitute for work; do not modify frozen H199/H200 artifacts/verdicts; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py` in a commit; do not push/land the workflow patch; do not revert the CIK map fix; do not re-probe exhausted sources; do not fabricate H202 or a new equity cross-section; do not "fix" the first mistaken H98 mutation target (OOS vs ablation "942 trades") — the ablation substring is the correct target.
+
 # NEXT_TASK.md — Cycle 1185 (2026-12-28) — H98 spec/artifact drift closed and committed (d4feb0e); full suite 5880/48/0 at 100% source coverage; both maintainer triggers unfired; tree clean; awaiting maintainer action
 
 - What changed (committed in d4feb0e == HEAD == origin/main; working tree clean):

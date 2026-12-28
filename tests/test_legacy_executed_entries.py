@@ -167,6 +167,9 @@ def test_h98_ablations_match_committed_artifact() -> None:
     The H98 execution block drifted after its OOS block was corrected: the
     ablation sentence still carried numbers from an earlier run.  The values are
     derived from ``summary.json`` so a stale ablation (or a re-run) fails closed.
+    The equal-weight buy-hold benchmark is bound for Sharpe/DD/PF; its trade
+    count is not asserted because a buy-hold benchmark has no trades by
+    construction.
     """
     summary = _load("nf_20261105_19_pead")
     ablations = summary["gate_eval_oos_val_test"]["ablations"]
@@ -175,23 +178,30 @@ def test_h98_ablations_match_committed_artifact() -> None:
     random_matched = ablations["random_exposure_matched"]
     assert (
         f"{random_matched['sharpe']:.3f}/PF {random_matched['profit_factor']:.3f}"
-        f" ({int(random_matched['trades'])} trades)"
+        f" ({int(random_matched['trades'])} trades, DD {random_matched['max_drawdown'] * 100:.2f}%"
     ) in section, "H98 random-exposure-matched ablation is stale"
 
     equal_weight = ablations["equal_weight_buy_hold_universe"]
     assert (
         f"Sharpe {equal_weight['sharpe']:.3f}/DD {equal_weight['max_drawdown'] * 100:.2f}%"
+        f"/PF {equal_weight['profit_factor']:.3f}"
     ) in section, "H98 buy-hold ablation is stale"
 
     inverse = ablations["inverse_surprise_sign"]
-    assert (f"Sharpe {inverse['sharpe']:.3f}/PF {inverse['profit_factor']:.3f}") in section, (
-        "H98 inverse-signal ablation is stale"
-    )
+    assert (
+        f"Sharpe {inverse['sharpe']:.3f}/PF {inverse['profit_factor']:.3f}"
+        f" ({int(inverse['trades'])} trades, DD {inverse['max_drawdown'] * 100:.2f}%"
+    ) in section, "H98 inverse-signal ablation is stale"
 
 
 def _ablations(summary: dict) -> dict:
-    """Return the ablation block from either summary schema."""
-    for blob in (summary, summary.get("gate_eval_oos_val_test")):
+    """Return the ablation block from any of the summary schemas in use."""
+    blobs = (
+        summary,
+        summary.get("gate_eval_oos_val_test"),
+        summary.get("gate_eval"),
+    )
+    for blob in blobs:
         if isinstance(blob, dict) and isinstance(blob.get("ablations"), dict):
             return blob["ablations"]
     return {}
@@ -228,22 +238,26 @@ def test_legacy_executed_entry_ablations_match_committed_artifact(hid: str) -> N
 
     H98 has a dedicated test because its ablation layout omits PF/trades for
     the equal-weight buy-hold benchmark.  For the others, every non-benchmark
-    ablation's Sharpe/PF must appear on an ablation line, plus drawdown and
-    trade counts when the paragraph reports them.
+    ablation's Sharpe/PF/max-drawdown/trade count must appear on an ablation
+    line.  H102 stores its ablations under ``gate_eval["ablations"]``; the
+    helper below covers all three summary schemas.
     """
     summary = _load(ENTRIES[hid])
     ablations = _ablations(summary)
     if not ablations:
-        pytest.skip(f"{hid} summary has no ablation block")
+        # Every entry in this guard has an ablation block in its committed
+        # artifact (H102 nests it under ``gate_eval``).  A silent skip would
+        # hide a schema/helper regression, so fail closed instead.
+        pytest.fail(f"{hid} summary has no readable ablation block")
 
     expected = _ablation_fields(ablations)
     if not expected:
-        pytest.skip(f"{hid} has no non-benchmark ablations")
+        pytest.fail(f"{hid} has no non-benchmark ablations to bind")
 
     text = _ablation_text(_section(hid))
 
     for name, fields in expected.items():
-        for field in ("sharpe", "profit_factor"):
+        for field in ("sharpe", "profit_factor", "max_drawdown", "trades"):
             if field in fields:
                 assert fields[field] in text, (
                     f"{hid} ablation {name} {field}={fields[field]} is missing from the "
