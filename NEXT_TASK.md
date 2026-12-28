@@ -1,3 +1,10 @@
+# NEXT_TASK.md — Cycle 1179 (2026-12-28) — closed the silent legacy-entry under-count in the inventory guard; full focused set green
+
+- What changed: `scripts/verify_hypothesis_inventory.py` now counts legacy entry headings (`### Hypothesis H<ID>` / `## Hypothesis H<ID>`) in addition to current `## H<ID>` headings, via `_LEGACY_ENTRY_HEADING`. The inventory previously reported only 106 "documented" entries while the spec has 146, silently ignoring 40 legacy entries (H1-H3, H5, H7-H8, H17, H21-H23, H121-H148, H176-H178). Removing any legacy entry heading now fails a ratchet test. `tests/test_verify_hypothesis_inventory.py` gained 4 tests (legacy inclusion, sub-heading exclusion, live-repo count == union, exact-heading ratchet).
+- Verified: inventory now reports `documented H-IDs: 146`, max H201, marker H201, README H201 → IN SYNC. Focused guard set (inventory + H94 + executed-entry + H176-H178 + five-entry) → **58 passed / 0 failed** under `-W error`. Ruff clean. Mutation check: deleting `### Hypothesis H1:` fails the ratchet.
+- Triggers: both maintainer triggers still unfired (live gates.yml sha256 `0ecc409b…` = UNPATCHED; H202 authorization absent; HEAD one commit ahead of origin/main).
+- Next task: re-check the two maintainer triggers; if the workflow patch landed run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) and the full suite; if H202 authorized bump H201→H202; otherwise await maintainer action. Do not re-run unchanged checks as a substitute for work.
+
 # NEXT_TASK.md — state at HEAD `8580b85` (2026-12-28; origin/main `5c60d82`; the Cycle 1177 H176-H178 guard is committed in `8580b85`, one local commit ahead of origin/main and unpushed per repo rule; both maintainer-gated triggers re-verified UNFIRED; Cycle 1178 handoff re-anchor below)
 
 ## Cycle 1178 (2026-12-28) — executed the prior Cycle 1177 assignment; re-anchored the stale handoff header; no new implementable work without maintainer action

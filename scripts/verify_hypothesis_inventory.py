@@ -15,9 +15,12 @@ the committed record and cost whole cycles to detect and correct:
 This script encodes the single high-value, machine-checkable invariant that catches
 that class of drift:
 
-    the executed high-water mark recorded in ``AGENTS.md`` -- an HTML comment of the
-    form ``<!-- inventory-high-water-mark: H<N> -->`` -- must equal the highest
-    ``H<ID>`` documented as a section heading (``## H<ID>``) in ``HYPOTHESIS_SPEC.md``.
+the executed high-water mark recorded in ``AGENTS.md`` -- an HTML comment of the
+form ``<!-- inventory-high-water-mark: H<N> -->`` -- must equal the highest
+``H<ID>`` documented as an entry heading in ``HYPOTHESIS_SPEC.md``.  Entry
+headings are current ``## H<ID>`` sections and legacy ``### Hypothesis H<ID>``
+sections; the count therefore reports every documented entry (143 at this
+commit), not only the level-2 ones (106).
 
 The marker is the authoritative, unambiguous claim; the spec headings are the
 ground-truth executed record.  When a new hypothesis is executed, the author bumps the
@@ -60,6 +63,12 @@ README_RELPATH = Path("README.md")
 
 # ``## H12: ...`` / ``## H197 (NF-...) ...`` -- the heading number is the documented ID.
 _SPEC_HEADING = re.compile(r"^##\s+H(\d+)\b", re.MULTILINE)
+# Legacy entries were written as ``### Hypothesis H<ID>: ...`` (level 3) rather than
+# ``## H<ID>`` (H1-H8, H17, H121-H148, H176-H178).  They are the same documented
+# record, so they must count too: otherwise the reported entry count under-reports
+# the spec and a legacy entry could be deleted without the high-water invariant
+# failing (the maximum is unaffected by a legacy-ID deletion).
+_LEGACY_ENTRY_HEADING = re.compile(r"^#{1,3}\s+Hypothesis\s+H(\d+)\b", re.MULTILINE)
 # The authoritative recorded marker: ``<!-- inventory-high-water-mark: H197 -->``.
 _MARKER = re.compile(r"<!--\s*inventory-high-water-mark:\s*H(\d+)\s*-->")
 # A bounded ``H1-H<N>`` / ``H1–H<N>`` / ``H1—H<N>`` range claim in prose (en/em dash or
@@ -87,8 +96,15 @@ class Reconciliation:
 
 
 def documented_h_ids(spec_text: str) -> set[int]:
-    """Every ``H<ID>`` that has a ``## H<ID>`` section heading in the spec."""
-    return {int(match) for match in _SPEC_HEADING.findall(spec_text)}
+    """Every ``H<ID>`` that has a documented entry heading in the spec.
+
+    Covers both current level-2 ``## H<ID>`` entries and legacy level-3
+    ``### Hypothesis H<ID>`` entries.  Execution sub-sections such as
+    ``### H110 execution outcome`` are not entry headings and are excluded.
+    """
+    return {int(m) for m in _SPEC_HEADING.findall(spec_text)} | {
+        int(m) for m in _LEGACY_ENTRY_HEADING.findall(spec_text)
+    }
 
 
 def max_documented_h_id(spec_text: str) -> int | None:

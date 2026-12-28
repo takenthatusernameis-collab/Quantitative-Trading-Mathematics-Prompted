@@ -10,6 +10,7 @@ continuously proven.
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -62,9 +63,53 @@ def _write_inputs(
     return tmp_path
 
 
-def test_documented_h_ids_reads_only_section_headings():
+def test_documented_h_ids_reads_only_entry_headings():
     module = _load_script()
     assert module.documented_h_ids(SPEC_SYNCED) == {4, 12, 197}
+
+
+def test_documented_h_ids_includes_legacy_level3_entries():
+    module = _load_script()
+    text = (
+        SPEC_SYNCED
+        + """
+### Hypothesis H17: A legacy entry written at level 3
+### Hypothesis H121: Another legacy entry at level 3
+"""
+    )
+    assert module.documented_h_ids(text) == {4, 12, 17, 121, 197}
+
+
+def test_documented_h_ids_ignores_execution_outcome_subheadings():
+    module = _load_script()
+    text = (
+        SPEC_SYNCED
+        + """
+### H110 execution outcome (2026-11-06, REAL)
+### H169 — Cycle 83 (NF-20261109-14: Overnight futures lead-lag) — PRE-REGISTERED
+### H25 — Measure Log (executed 2026-10-19)
+"""
+    )
+    assert module.documented_h_ids(text) == {4, 12, 197}
+
+
+def test_live_repository_documented_count_matches_both_heading_levels():
+    module = _load_script()
+    spec_text = (ROOT / "HYPOTHESIS_SPEC.md").read_text()
+    level2 = {int(m) for m in re.findall(r"(?m)^##\s+H(\d+)\b", spec_text)}
+    legacy = {int(m) for m in re.findall(r"(?m)^#{1,3}\s+Hypothesis\s+H(\d+)\b", spec_text)}
+    expected = level2 | legacy
+    assert expected - level2, "fixture assumption: the live spec has legacy level-3 entries"
+    assert module.documented_h_ids(spec_text) == expected
+    # Ratchet: each legacy entry heading that the inventory previously missed
+    # must remain present as a ``Hypothesis H<ID>`` heading at any level; deleting
+    # any of these headings (not merely the ID) must fail this test.
+    import re as _re
+
+    legacy_ids = [1, 2, 3, 5, 7, 8, 17, 21, 22, 23] + list(range(121, 149)) + [176, 177, 178]
+    for hid in legacy_ids:
+        assert _re.search(rf"(?m)^#{{1,3}}\s+Hypothesis\s+H{hid}\b", spec_text), f"H{hid}"
+    assert len(expected) > len(level2), "inventory must not under-report legacy entries"
 
 
 def test_max_documented_h_id():
