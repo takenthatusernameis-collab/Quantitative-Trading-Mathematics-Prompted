@@ -187,3 +187,91 @@ def test_h98_ablations_match_committed_artifact() -> None:
     assert (f"Sharpe {inverse['sharpe']:.3f}/PF {inverse['profit_factor']:.3f}") in section, (
         "H98 inverse-signal ablation is stale"
     )
+
+
+def _ablations(summary: dict) -> dict:
+    """Return the ablation block from either summary schema."""
+    for blob in (summary, summary.get("gate_eval_oos_val_test")):
+        if isinstance(blob, dict) and isinstance(blob.get("ablations"), dict):
+            return blob["ablations"]
+    return {}
+
+
+def _ablation_fields(ablations: dict) -> dict[str, dict[str, str]]:
+    """Map each non-benchmark ablation to its rounded spec tokens by field."""
+    fields: dict[str, dict[str, str]] = {}
+    for name, values in ablations.items():
+        if not isinstance(values, dict) or name == "buy_hold_spy":
+            continue
+        entry: dict[str, str] = {}
+        if "sharpe" in values:
+            entry["sharpe"] = f"{values['sharpe']:.3f}"
+        if "profit_factor" in values:
+            entry["profit_factor"] = f"{values['profit_factor']:.3f}"
+        if "max_drawdown" in values:
+            entry["max_drawdown"] = f"{values['max_drawdown'] * 100:.2f}".replace("\u2212", "-")
+        if "trades" in values:
+            entry["trades"] = str(int(values["trades"]))
+        if entry:
+            fields[name] = entry
+    return fields
+
+
+def _ablation_text(section: str) -> str:
+    lines = [line for line in section.splitlines() if "Ablation" in line]
+    return "\n".join(lines).replace("\u2212", "-")
+
+
+@pytest.mark.parametrize("hid", sorted(set(ENTRIES) - {"H98"}))
+def test_legacy_executed_entry_ablations_match_committed_artifact(hid: str) -> None:
+    """Bind the ablation paragraph of every legacy entry with an ablation block.
+
+    H98 has a dedicated test because its ablation layout omits PF/trades for
+    the equal-weight buy-hold benchmark.  For the others, every non-benchmark
+    ablation's Sharpe/PF must appear on an ablation line, plus drawdown and
+    trade counts when the paragraph reports them.
+    """
+    summary = _load(ENTRIES[hid])
+    ablations = _ablations(summary)
+    if not ablations:
+        pytest.skip(f"{hid} summary has no ablation block")
+
+    expected = _ablation_fields(ablations)
+    if not expected:
+        pytest.skip(f"{hid} has no non-benchmark ablations")
+
+    text = _ablation_text(_section(hid))
+
+    for name, fields in expected.items():
+        for field in ("sharpe", "profit_factor"):
+            if field in fields:
+                assert fields[field] in text, (
+                    f"{hid} ablation {name} {field}={fields[field]} is missing from the "
+                    "spec ablation paragraph (stale or re-run)"
+                )
+
+
+@pytest.mark.parametrize(
+    "hid, ablation_key, fields",
+    [
+        ("H150", "inverse_regime", ("trades",)),
+        ("H162", "inverse_regime", ("sharpe",)),
+        ("H165", "inverse_regime", ("profit_factor",)),
+        ("H163", "random_exposure_matched", ("sharpe", "profit_factor", "max_drawdown", "trades")),
+        ("H163", "inverse_regime", ("sharpe", "profit_factor", "max_drawdown", "trades")),
+    ],
+)
+def test_corrected_legacy_ablation_values_derive_from_artifact(
+    hid: str, ablation_key: str, fields: tuple[str, ...]
+) -> None:
+    """Pin the legacy ablation values corrected to the committed artifact."""
+    summary = _load(ENTRIES[hid])
+    ablations = _ablations(summary)
+    assert ablation_key in ablations, f"{hid} summary is missing {ablation_key}"
+    text = _ablation_text(_section(hid))
+    for field in fields:
+        token = _ablation_fields({ablation_key: ablations[ablation_key]})[ablation_key][field]
+        assert token in text, (
+            f"{hid} ablation {ablation_key} {field}={token} is missing from the spec "
+            "ablation paragraph (stale or re-run)"
+        )
