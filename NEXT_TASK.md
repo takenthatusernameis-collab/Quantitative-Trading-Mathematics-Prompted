@@ -8,7 +8,7 @@
   2. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`.
   3. If commit/push authorization is granted: commit only handoff docs (metadata-only, not project progress) and push so the next session starts from the updated `origin/main`; otherwise leave the tree clean and re-anchor.
   4. If neither fires: **STOP** — preserve the clean tree; do not fabricate H202; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; do not land the patch with the bot token; do not re-run unchanged suites; do not append another "verified, nothing to do" block; do not make empty/control-marker-only commits.
-- Fresh-checkout note: `87094fa` is current `origin/main` (pushed). If a fresh checkout lands elsewhere, re-apply this content.
+- Fresh-checkout note: this Cycle 1196 edit was committed/pushed by the harness as docs-only commit `45480cf` (empty commit message — do not replicate), so `45480cf` == `origin/main`; `87094fa` is its parent. Start from `45480cf`; if a fresh checkout lands elsewhere, re-apply this content.
 - Do NOT Repeat: re-running unchanged suites; the no-op re-anchor loop; fabricating H202 or a new equity cross-section; editing `.github/workflows/**` or `tests/test_gates_workflow.py`; pushing/landing the workflow patch with the bot token; re-probing exhausted sources; claiming a residual binding gap (audited complete, including H98); adding a redundant H98 binding (already covered at line 164); empty/control-marker-only commits.
 
 (End of file - total 12 lines)
