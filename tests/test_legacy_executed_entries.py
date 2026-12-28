@@ -82,7 +82,7 @@ def _section(hid: str) -> str:
             end = candidate_start
             break
         pos = candidate_start + len(hid) + 2
-    return text[match.start():end]
+    return text[match.start() : end]
 
 
 def _load(artifact: str) -> dict:
@@ -159,3 +159,31 @@ def test_legacy_executed_entry_matches_committed_artifact(hid: str) -> None:
 
     for metric in _rounded_metrics(_oos_metrics(summary)):
         assert metric in normalized, f"{hid} spec metric {metric!r} is missing from the spec"
+
+
+def test_h98_ablations_match_committed_artifact() -> None:
+    """Bind H98's ablation paragraph to the committed artifact.
+
+    The H98 execution block drifted after its OOS block was corrected: the
+    ablation sentence still carried numbers from an earlier run.  The values are
+    derived from ``summary.json`` so a stale ablation (or a re-run) fails closed.
+    """
+    summary = _load("nf_20261105_19_pead")
+    ablations = summary["gate_eval_oos_val_test"]["ablations"]
+    section = _section("H98").replace("\u2212", "-")
+
+    random_matched = ablations["random_exposure_matched"]
+    assert (
+        f"{random_matched['sharpe']:.3f}/PF {random_matched['profit_factor']:.3f}"
+        f" ({int(random_matched['trades'])} trades)"
+    ) in section, "H98 random-exposure-matched ablation is stale"
+
+    equal_weight = ablations["equal_weight_buy_hold_universe"]
+    assert (
+        f"Sharpe {equal_weight['sharpe']:.3f}/DD {equal_weight['max_drawdown'] * 100:.2f}%"
+    ) in section, "H98 buy-hold ablation is stale"
+
+    inverse = ablations["inverse_surprise_sign"]
+    assert (f"Sharpe {inverse['sharpe']:.3f}/PF {inverse['profit_factor']:.3f}") in section, (
+        "H98 inverse-signal ablation is stale"
+    )
