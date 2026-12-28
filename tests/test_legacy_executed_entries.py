@@ -266,9 +266,15 @@ def test_legacy_executed_entry_ablations_match_committed_artifact(hid: str) -> N
 
 
 # Entries whose spec states an explicit ``Buy-hold SPY`` benchmark ablation row.
-# H98 uses a dedicated test (its key is ``equal_weight_buy_hold_universe``) and
-# H96/H97/H102 carry no explicit buy-hold row, so they are not bound here.
-BUY_HOLD_ENTRIES = frozenset(f"H{index}" for index in range(149, 168))
+# H98 uses a dedicated test (its key is ``equal_weight_buy_hold_universe``).
+# H96/H97/H102 also state an explicit buy-hold row, so they are bound here too;
+# their ``buy_hold_spy.trades`` is 0 (a benchmark has no round-trip trades) and
+# is deliberately not bound, matching the helper below.
+BUY_HOLD_ENTRIES = frozenset(f"H{index}" for index in range(149, 168)) | {
+    "H96",
+    "H97",
+    "H102",
+}
 
 
 def _buy_hold_tokens(ablations: dict) -> dict[str, str]:
@@ -295,14 +301,16 @@ def _buy_hold_tokens(ablations: dict) -> dict[str, str]:
 def test_legacy_executed_entry_buy_hold_ablation_matches_committed_artifact(
     hid: str,
 ) -> None:
-    """Bind the buy-hold benchmark ablation row of H149-H167 to the artifact.
+    """Bind the buy-hold benchmark ablation row of H96/H97/H102 and H149-H167 to the artifact.
 
     These are the legacy entries whose spec states an explicit ``Buy-hold SPY
     OOS`` row.  The row is checked against the committed summary so a stale or
     copy-pasted benchmark figure fails closed.  H166/H167 previously carried
     H149/H151's ``-33.72%`` buy-hold drawdown while their artifacts record
     ``-17.97%``; the spec was corrected to the artifact and this test now pins
-    it.
+    it.  The trade count is not bound because a buy-hold benchmark has no
+    round-trip trades and the stored count is a schema artifact that differs
+    across experiments (0 for H96/H97/H102, 1 for H149-H167).
     """
     summary = _load(ENTRIES[hid])
     ablations = _ablations(summary)
