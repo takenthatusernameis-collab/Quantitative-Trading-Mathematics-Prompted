@@ -1,3 +1,13 @@
+# NEXT_TASK.md — Cycle 1182 (2026-12-28) — first-hand re-verification: both maintainer triggers still unfired; tree clean; HEAD == origin/main == 3a30ef2; no implementable work without maintainer action
+
+- Verified first-hand this session:
+  - `git fetch origin main` → up to date; `git rev-list --left-right --count origin/main...HEAD` → `0 0`.
+  - Live `.github/workflows/gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` = UNPATCHED (patched would be `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`).
+  - H202 paid/consensus authorization still absent.
+  - `git status --porcelain` → empty (clean tree).
+- Both triggers unfired → no implementable work without maintainer action. Preserving clean tree; no `src/qtr`/runner/frozen-artifact/workflow/gate/test change; no H-ID fabricated (still H201); no new family.
+- Precise next task for the next agent: 1. Re-check the two maintainer triggers before any work: `git fetch origin main` → `0 0`; live `.github/workflows/gates.yml` sha256 (`0ecc409b…` = UNPATCHED; patched → `62bd6f94…`); H202 paid/consensus authorization. 2. If the workflow patch landed (sha256 → `62bd6f94…`): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) and `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED / 0 violations, then the full suite with CI coverage flags. 3. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`. 4. If neither fires: **STOP** — preserve the clean tree, do NOT re-run unchanged checks as a substitute for work, do NOT fabricate H202 or a new equity cross-section, do NOT re-probe exhausted sources (H199 12-frame / H189 frames < 40-name minimum), do NOT modify frozen H199/H200 artifacts/verdicts, do NOT edit `.github/workflows/**` or `tests/test_gates_workflow.py` in a commit, do NOT push/land the workflow patch, do NOT revert the CIK map fix, and await maintainer action.
+
 # NEXT_TASK.md — Cycle 1181 (2026-12-28) — both maintainer triggers re-checked, both unfired; tree clean; HEAD == origin/main; no implementable work without maintainer action
 
 - What changed: nothing. Working tree clean; HEAD `3a30ef2` == origin/main `3a30ef2` (`git rev-list --left-right --count origin/main...HEAD` → `0 0`). No spec, runner, `src/qtr`, gate, threshold, frozen-artifact, workflow, or test change. No H-ID fabricated (still H201); no new family.
