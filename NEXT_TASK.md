@@ -1,3 +1,18 @@
+# NEXT_TASK.md — Cycle 1188 (2026-12-28) — trigger re-check: both unfired; tree clean; HEAD d48d0b6 == origin/main d48d0b6; no implementable work without maintainer action
+
+- What changed: nothing. Working tree clean (git status --porcelain empty). HEAD d48d0b6 == origin/main d48d0b6 (git rev-list --left-right → 0 0). No spec, runner, src/qtr, gate, threshold, frozen-artifact, workflow, or test change. The Cycle 1187-described items (tests/test_legacy_executed_entries.py tracked; H96/H97/H98 spec additions present) are already in the tree — nothing uncommitted remains.
+- Trigger re-check (first-hand this session):
+  - git fetch origin main → up to date, 0 0 relative to HEAD d48d0b6.
+  - live .github/workflows/gates.yml sha256 0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9 = UNPATCHED (patched would be 62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b).
+  - H202 paid/consensus authorization still absent.
+  - Neither fired.
+- Verification: no unchanged focused/full suite re-run (no-ritual rule; prior full-suite result 5907 passed / 48 skipped / 0 failed excluding the 7 known-failing tests/test_gates_workflow.py assertions). scripts/verify_hypothesis_inventory.py → IN SYNC (H201; 146 documented / max H201 / marker H201 / README H201).
+- Precise next task for the next agent:
+  1. Re-check the two maintainer triggers before any work: git fetch origin main → expect 0 0; live gates.yml sha256 (0ecc409b… UNPATCHED; patched → 62bd6f94…); H202 paid/consensus authorization.
+  2. If the workflow patch landed (sha256 → 62bd6f94…): run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) and `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED / 0 violations, then the full suite with CI coverage flags.
+  3. If H202 is authorized: bump H201→H202 in AGENTS.md + HYPOTHESIS_SPEC.md together and open H202 per NEW_FAMILY_RESEARCH_REGISTER.md.
+  4. If neither fires: STOP — preserve the clean tree, do NOT re-run unchanged checks as a substitute for work, do NOT fabricate H202 or a new equity cross-section, do NOT re-probe exhausted sources (H199 12-frame / H189 frames < 40-name minimum), do NOT modify frozen H199/H200 artifacts/verdicts, do NOT edit .github/workflows/** or tests/test_gates_workflow.py in a commit, do NOT push/land the workflow patch, do NOT revert the CIK map fix, and await maintainer action.
+
 # NEXT_TASK.md — Cycle 1187 (2026-12-28) — triggers re-checked, both unfired; HEAD == origin/main; tree clean; awaiting maintainer action
 
 - What changed (working tree, **uncommitted** per the no-unrequested-commits rule; only two files):
