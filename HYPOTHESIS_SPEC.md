@@ -7827,7 +7827,7 @@ Train (n=2515): Sharpe 0.810, PF 1.178, maxDD -3.53%, trades 3675.
 
 **Selected (train-only 4-fold WF mean Sharpe 1.1335):** `lookback=63, z_window=126, entry_scale=2.0, vol_target=0.15`.
 
-**Result — REJECT (5/8 gates).** Artifact `.experiments/nf_runs/nf_20261109_09_kre_xlf_stress_spy/summary.json` (+`grid.csv`, `data_meta.json`, 6.9s, REAL). OOS Val+Test (n=1717): Sharpe **1.105** (pass ≥1.0 — first H-ID to clear the Sharpe gate), trades **1127** (pass ≥200), PF **1.229** (fail ≥1.3), max DD **-2.22%** (pass ≤15%), WF stability **0.975** (pass ≥0.7; train 1.1335 → OOS 1.105), worst-regime rolling-252 Sharpe **-0.963** (fail ≥0.3), benchmark p **0.961** / IR **-0.688** vs buy-hold SPY (fail p≤0.05 & IR≥0), perturbation min ratio **0.912** (pass ≥0.5). Buy-hold SPY OOS 0.792/1.164/-33.72%/1.
+**Result — REJECT (5/8 gates).** Artifact `.experiments/nf_runs/nf_20261109_09_kre_xlf_stress_spy/summary.json` (+`grid.csv`, `data_meta.json`, 6.9s, REAL). OOS Val+Test (n=1717): Sharpe **1.105** (pass ≥1.0 — first H-ID to clear the Sharpe gate), trades **1127** (pass ≥200), PF **1.229** (fail ≥1.3), max DD **-2.22%** (pass ≤15%), WF stability **0.975** (pass ≥0.7; train 1.1335 → OOS 1.105), worst-regime rolling-252 Sharpe **-0.963** (fail ≥0.3), benchmark p **0.961** / IR **-0.688** vs buy-hold SPY (fail p≤0.05 & IR≥0), perturbation min ratio **0.912** (pass ≥0.5). Buy-hold SPY OOS 0.792/1.164/-17.97%/1.
 
 **Ablations (OOS).** Random-exposure-matched **0.431**/1.098/-4.32%/1554 (weaker, structure present but no edge). **Inverse regime** (pre-registered falsifier: de-risk when KRE *outperforms* XLF, positive z) **0.757**/1.151/-3.05%/1119 — weaker than base (1.105/1.229), direction consistent but no benchmark edge; base still fails PF/worst-regime/benchmark.
 
@@ -7874,7 +7874,7 @@ Lineage reconciled to H166: **H85–H166 all rejected/recorded**. Next unused H-
 
 **Selected (train-only 4-fold WF mean Sharpe 0.9457):** `rv_window=21, z_window=126, entry_scale=2.0, vol_target=0.15`.
 
-**Result — REJECT (4/8 gates).** Artifact `.experiments/nf_runs/nf_20261109_10_equity_vrp_timing/summary.json` (+`grid.csv`, `data_meta.json`, 3.81s, REAL). OOS Val+Test (n=1717): Sharpe **0.916** (fail ≥1.0), trades **946** (pass ≥200), PF **1.176** (fail ≥1.3), max DD **-3.20%** (pass ≤15%), WF stability **0.968** (pass ≥0.7; train 0.9457 → OOS 0.916), worst-regime rolling-252 Sharpe **-1.758** (fail ≥0.3), benchmark p **0.974** / IR **-0.718** vs buy-hold SPY (fail p≤0.05 & IR≥0), perturbation min ratio **0.986** (pass ≥0.5). Buy-hold SPY OOS 0.792/1.164/-33.72%/1.
+**Result — REJECT (4/8 gates).** Artifact `.experiments/nf_runs/nf_20261109_10_equity_vrp_timing/summary.json` (+`grid.csv`, `data_meta.json`, 3.81s, REAL). OOS Val+Test (n=1717): Sharpe **0.916** (fail ≥1.0), trades **946** (pass ≥200), PF **1.176** (fail ≥1.3), max DD **-3.20%** (pass ≤15%), WF stability **0.968** (pass ≥0.7; train 0.9457 → OOS 0.916), worst-regime rolling-252 Sharpe **-1.758** (fail ≥0.3), benchmark p **0.974** / IR **-0.718** vs buy-hold SPY (fail p≤0.05 & IR≥0), perturbation min ratio **0.986** (pass ≥0.5). Buy-hold SPY OOS 0.792/1.164/-17.97%/1.
 
 **Ablations (OOS).** Random-exposure-matched **0.641**/1.141/-3.55%/1370 (weaker, structure present but no edge). **Inverse regime** (pre-registered falsifier: de-risk when VRP abnormally *negative*/complacent) **0.818**/1.162/-2.72%/1475 — weaker than base (0.916/1.176), direction consistent but no benchmark edge; base still fails Sharpe/PF/worst-regime/benchmark.
 

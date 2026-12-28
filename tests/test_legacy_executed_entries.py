@@ -265,6 +265,60 @@ def test_legacy_executed_entry_ablations_match_committed_artifact(hid: str) -> N
                 )
 
 
+# Entries whose spec states an explicit ``Buy-hold SPY`` benchmark ablation row.
+# H98 uses a dedicated test (its key is ``equal_weight_buy_hold_universe``) and
+# H96/H97/H102 carry no explicit buy-hold row, so they are not bound here.
+BUY_HOLD_ENTRIES = frozenset(f"H{index}" for index in range(149, 168))
+
+
+def _buy_hold_tokens(ablations: dict) -> dict[str, str]:
+    """Rounded Sharpe/PF/max-drawdown tokens for the buy-hold benchmark row.
+
+    The trade count is deliberately not bound: a buy-hold benchmark has no
+    round-trip trades, and the stored count is a schema artifact that differs
+    across experiments (0 for H96/H97/H102, 1 for H149-H167).
+    """
+    values = ablations.get("buy_hold_spy")
+    if not isinstance(values, dict):
+        return {}
+    tokens: dict[str, str] = {}
+    if "sharpe" in values:
+        tokens["sharpe"] = f"{values['sharpe']:.3f}"
+    if "profit_factor" in values:
+        tokens["profit_factor"] = f"{values['profit_factor']:.3f}"
+    if "max_drawdown" in values:
+        tokens["max_drawdown"] = f"{values['max_drawdown'] * 100:.2f}".replace("\u2212", "-")
+    return tokens
+
+
+@pytest.mark.parametrize("hid", sorted(BUY_HOLD_ENTRIES))
+def test_legacy_executed_entry_buy_hold_ablation_matches_committed_artifact(
+    hid: str,
+) -> None:
+    """Bind the buy-hold benchmark ablation row of H149-H167 to the artifact.
+
+    These are the legacy entries whose spec states an explicit ``Buy-hold SPY
+    OOS`` row.  The row is checked against the committed summary so a stale or
+    copy-pasted benchmark figure fails closed.  H166/H167 previously carried
+    H149/H151's ``-33.72%`` buy-hold drawdown while their artifacts record
+    ``-17.97%``; the spec was corrected to the artifact and this test now pins
+    it.
+    """
+    summary = _load(ENTRIES[hid])
+    ablations = _ablations(summary)
+    assert "buy_hold_spy" in ablations, f"{hid} summary is missing buy_hold_spy"
+
+    tokens = _buy_hold_tokens(ablations)
+    assert tokens, f"{hid} buy_hold_spy has no Sharpe/PF/max-drawdown values"
+
+    text = _section(hid).replace("\u2212", "-")
+    for field, token in tokens.items():
+        assert token in text, (
+            f"{hid} buy-hold ablation {field}={token} is missing from the spec "
+            "(stale or copy-pasted benchmark row)"
+        )
+
+
 @pytest.mark.parametrize(
     "hid, ablation_key, fields",
     [
