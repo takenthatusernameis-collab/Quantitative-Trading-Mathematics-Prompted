@@ -1,4 +1,4 @@
-# NEXT_TASK.md — state at HEAD `46f785e` (2026-12-28; origin/main == HEAD, clean tree; both maintainer-gated triggers re-checked and still unfired; Cycle 1175 + five-entry spec work committed below)
+# NEXT_TASK.md — state at HEAD `71659fd` (2026-12-28; origin/main == HEAD, clean tree; both maintainer-gated triggers re-verified UNFIRED this session; Cycle 1175 five-entry spec work committed in `8ec8fc6` + `46f785e`)
 
 ## Cycle 1175 (2026-12-28) — extended the artifact-binding guard to 11 executed entries; found 5 executed H-IDs with no spec entries; full suite green
 
