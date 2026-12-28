@@ -1,11 +1,14 @@
 """Regression guard for executed-entry status records in ``HYPOTHESIS_SPEC.md``.
 
-Four entries carry a real execution and a committed artifact but previously
-kept stale pre-registration-only status text (H174, H175), had a dangling
-"execution result recorded post-run below" forward reference with no record
-(H191), or had no status line at all despite a full execution record (H198).
-H168 additionally carried a bare ``PRE-REGISTERED`` entry heading followed by
-a separate execution section.
+Eleven entries carry a real execution and a committed artifact but previously
+lacked a test binding their status/gate tally and OOS metrics to the committed
+``summary.json``: H174/H175 had stale pre-registration-only status text, H191 had
+a dangling "execution result recorded post-run below" forward reference with no
+record, H198 had no status line despite a full execution record, H168/H169/H170
+had a bare pre-registration heading followed by a separate execution section, and
+H171/H172/H173/H180/H181/H183/H190 were executed but unguarded by any artifact
+binding. H190 additionally records a 1/8 REJECT whose status paragraph is a
+pre-registration line amended in place by the execution result.
 
 These tests fail closed if a status line is reverted to pre-registration-only
 wording, if the recorded artifact disappears, if the status/gate tally or OOS
@@ -30,6 +33,21 @@ DANGLING_FORWARD_REF = "recorded post-run below"
 
 # hid, committed artifact, spec gate tally, spec OOS metrics that must appear.
 ENTRIES = {
+    "H171": (
+        "nf_20261109_21_yield_curve_slope_spy_20261109_155438",
+        "4/8",
+        ["0.903", "1.224", "-5.75%", "740"],
+    ),
+    "H172": (
+        "nf_20261109_01_intraday_seasonality_20261109_213639",
+        "3/8",
+        ["-0.936", "0.737", "-6.01%", "476"],
+    ),
+    "H173": (
+        "nf_20261109_24_equity_risk_premium_20261109_223808",
+        "1/8",
+        ["0.310", "1.170", "-16.89%", "114"],
+    ),
     "H174": (
         "nf_20261109_26_etf_nav_arbitrage_20261109_234241",
         "2/8",
@@ -39,6 +57,26 @@ ENTRIES = {
         "nf_20261109_03_macro_regime_20261110_004316",
         "1/8",
         ["-0.005", "0.998", "-9.7%", "123"],
+    ),
+    "H180": (
+        "nf_20261109_16_dividend_capture_test_run",
+        "2/8",
+        ["0.194", "1.149", "-3.89%", "78"],
+    ),
+    "H181": (
+        "nf_20261104_03_es_spy_basis_20261110_cycle95",
+        "4/8",
+        ["0.297", "1.162", "-6.16%", "99"],
+    ),
+    "H183": (
+        "nf_20261114_02_crypto_funding_carry_20261118_194621",
+        "6/8",
+        ["7.676", "5.637", "-0.384%", "133"],
+    ),
+    "H190": (
+        "nf_20261120_04_crypto_funding_carry_20261120_101548",
+        "1/8",
+        ["0.039", "1.007", "-19.57%", "3,530"],
     ),
     "H191": (
         "nf_20261121_01_equity_value_20261121_144056",
@@ -57,7 +95,10 @@ def _section(hid: str) -> str:
     text = SPEC.read_text(encoding="utf-8")
     match = re.search(rf"(?m)^#{{1,3}} {re.escape(hid)}(?: | —|\(|:)", text)
     assert match is not None, f"{hid} section not found in HYPOTHESIS_SPEC.md"
-    nxt = re.search(r"(?m)^#{1,3} ", text[match.end() :])
+    # Stop at the next level-2 heading so ``###`` sub-sections (directive,
+    # pre-registration, execution outcome, result, lineage) stay inside the
+    # entry instead of truncating it at the first sub-heading.
+    nxt = re.search(r"(?m)^##(?!#) ", text[match.end() :])
     end = match.end() + nxt.start() if nxt else len(text)
     return text[match.start() : end]
 
