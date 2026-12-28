@@ -5615,7 +5615,7 @@ Train/Val/Test Sharpe: 1.213 / 0.587 / 0.893 — train→OOS decay. SPY buy-hold
 
 **Execution.** `exp_2026-11-06T01-30-29-259047Z` (`nf_20261105_19_pead`, completed, 16.9s). Command: `PYTHONPATH=src python run_nf_20261105_19_pead.py`. Artifact: `.experiments/nf_runs/nf_20261105_19_pead/summary.json`.
 
-**OOS Val+Test results (1212 periods, 775 trades).** Sharpe 0.768 (gate >=1.0: FAIL); profit factor 1.169 (gate >=1.3: FAIL); max drawdown -4.40% (gate <=15%: PASS); trades 775 (gate >=200: PASS); walk-forward stability 1.311 (train 1.047 -> test 1.373; gate >=0.7: PASS); worst-regime rolling-252 Sharpe -0.749 (gate >=0.3: FAIL); benchmark p=0.026 (gate <=0.05 vs equal-weight buy-hold universe: PASS); information ratio -0.852 (gate >=0: FAIL); perturbation min ratio 0.632 (gate >=0.5: PASS). Gate pass count 5/9.
+**OOS Val+Test results (1717 periods, 942 trades).** Sharpe 0.826 (gate >=1.0: FAIL); profit factor 1.198 (gate >=1.3: FAIL); max drawdown -4.40% (gate <=15%: PASS); trades 942 (gate >=200: PASS); walk-forward stability 0.0 (train 0.0 -> test 1.373; gate >=0.7: FAIL); worst-regime rolling-252 Sharpe -0.956 (gate >=0.3: FAIL); benchmark p=0.0002 (gate <=0.05 vs equal-weight buy-hold universe: PASS); information ratio -1.087 (gate >=0: FAIL); perturbation min ratio 0.676 (gate >=0.5: PASS). Gate pass count 4/9.
 
 **Ablations.** random-exposure-matched Sharpe 0.275/PF 1.049 (17231 trades); equal-weight buy-hold universe Sharpe 0.666/DD -30.8%; inverse-surprise-sign Sharpe -0.829/PF 0.845 (direction confirmed: flipping the surprise sign destroys the edge).
 
