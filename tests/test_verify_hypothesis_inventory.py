@@ -101,14 +101,36 @@ def test_live_repository_documented_count_matches_both_heading_levels():
     expected = level2 | legacy
     assert expected - level2, "fixture assumption: the live spec has legacy level-3 entries"
     assert module.documented_h_ids(spec_text) == expected
-    # Ratchet: each legacy entry heading that the inventory previously missed
-    # must remain present as a ``Hypothesis H<ID>`` heading at any level; deleting
-    # any of these headings (not merely the ID) must fail this test.
-    import re as _re
-
-    legacy_ids = [1, 2, 3, 5, 7, 8, 17, 21, 22, 23] + list(range(121, 149)) + [176, 177, 178]
-    for hid in legacy_ids:
-        assert _re.search(rf"(?m)^#{{1,3}}\s+Hypothesis\s+H{hid}\b", spec_text), f"H{hid}"
+    # Ratchet: every documented ``Hypothesis H<ID>`` heading must remain present at
+    # any level; deleting any heading (not merely the ID) must fail this test.
+    # The set is complete (45 IDs: H1-H3, H5, H7-H8, H17-H20, H21-H23, H25,
+    # H121-H148, H176-H178) and is asserted equal to the spec's legacy set, so a
+    # future omission from this list fails immediately instead of silently
+    # under-reporting the inventory.
+    legacy_ids = {
+        1,
+        2,
+        3,
+        5,
+        7,
+        8,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        *range(121, 149),
+        176,
+        177,
+        178,
+    }
+    assert legacy == legacy_ids, (
+        f"legacy heading set drifted: missing={sorted(legacy_ids - legacy)} "
+        f"extra={sorted(legacy - legacy_ids)}"
+    )
     assert len(expected) > len(level2), "inventory must not under-report legacy entries"
 
 

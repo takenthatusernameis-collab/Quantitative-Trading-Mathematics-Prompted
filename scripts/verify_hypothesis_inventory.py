@@ -18,8 +18,8 @@ that class of drift:
 the executed high-water mark recorded in ``AGENTS.md`` -- an HTML comment of the
 form ``<!-- inventory-high-water-mark: H<N> -->`` -- must equal the highest
 ``H<ID>`` documented as an entry heading in ``HYPOTHESIS_SPEC.md``.  Entry
-headings are current ``## H<ID>`` sections and legacy ``### Hypothesis H<ID>``
-sections; the count therefore reports every documented entry (143 at this
+headings are current ``## H<ID>`` sections and legacy ``Hypothesis H<ID>``
+sections; the count therefore reports every documented entry (146 at this
 commit), not only the level-2 ones (106).
 
 The marker is the authoritative, unambiguous claim; the spec headings are the
@@ -63,11 +63,12 @@ README_RELPATH = Path("README.md")
 
 # ``## H12: ...`` / ``## H197 (NF-...) ...`` -- the heading number is the documented ID.
 _SPEC_HEADING = re.compile(r"^##\s+H(\d+)\b", re.MULTILINE)
-# Legacy entries were written as ``### Hypothesis H<ID>: ...`` (level 3) rather than
-# ``## H<ID>`` (H1-H8, H17, H121-H148, H176-H178).  They are the same documented
-# record, so they must count too: otherwise the reported entry count under-reports
-# the spec and a legacy entry could be deleted without the high-water invariant
-# failing (the maximum is unaffected by a legacy-ID deletion).
+# Legacy entries were written as ``### Hypothesis H<ID>: ...`` (or, for a few
+# modern entries, ``## Hypothesis H<ID>: ...``) rather than ``## H<ID>``
+# (H1-H8, H17-H25, H121-H148, H176-H178 at any heading level).  They are the same
+# documented record, so they must count too: otherwise the reported entry count
+# under-reports the spec and a legacy entry could be deleted without the
+# high-water invariant failing (the maximum is unaffected by a legacy-ID deletion).
 _LEGACY_ENTRY_HEADING = re.compile(r"^#{1,3}\s+Hypothesis\s+H(\d+)\b", re.MULTILINE)
 # The authoritative recorded marker: ``<!-- inventory-high-water-mark: H197 -->``.
 _MARKER = re.compile(r"<!--\s*inventory-high-water-mark:\s*H(\d+)\s*-->")
