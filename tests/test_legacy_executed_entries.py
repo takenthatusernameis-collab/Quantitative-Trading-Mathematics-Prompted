@@ -37,6 +37,7 @@ ARTIFACTS = ROOT / ".experiments" / "nf_runs"
 ENTRIES = {
     "H96": "nf_20261105_15_corr_regime",
     "H97": "nf_20261105_18_concentration_rv",
+    "H98": "nf_20261105_19_pead",
     "H102": "nf_20261106_05_btc_bond",
     "H149": "nf_20261108_14_gdx_gld_rv_spy",
     "H150": "nf_20261108_15_es_mm_flow_spy",
@@ -59,7 +60,7 @@ ENTRIES = {
     "H167": "nf_20261109_10_equity_vrp_timing",
 }
 
-EXPECTED_ENTRIES = {"H96", "H97", "H102", "H149", "H150"} | {
+EXPECTED_ENTRIES = {"H96", "H97", "H98", "H102", "H149", "H150"} | {
     f"H{index}" for index in range(151, 168)
 }
 
@@ -68,9 +69,20 @@ def _section(hid: str) -> str:
     text = SPEC.read_text(encoding="utf-8")
     match = re.search(rf"(?m)^## {re.escape(hid)}\b", text)
     assert match is not None, f"{hid} section not found in HYPOTHESIS_SPEC.md"
-    nxt = re.search(r"(?m)^##(?!#) ", text[match.end() :])
-    end = match.end() + nxt.start() if nxt else len(text)
-    return text[match.start() : end]
+    # An H-ID may span multiple consecutive level-2 headings (e.g. "## H98
+    # Execution (...)"); absorb them so the binding covers the execution block.
+    pos = match.end()
+    while True:
+        nxt = re.search(r"(?m)^##(?!#) ", text[pos:])
+        if nxt is None:
+            end = len(text)
+            break
+        candidate_start = pos + nxt.start()
+        if not re.match(rf"## {re.escape(hid)}\b", text[candidate_start:]):
+            end = candidate_start
+            break
+        pos = candidate_start + len(hid) + 2
+    return text[match.start():end]
 
 
 def _load(artifact: str) -> dict:
