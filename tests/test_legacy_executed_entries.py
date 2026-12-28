@@ -1,0 +1,149 @@
+"""Regression guard for legacy executed entries without a dedicated artifact binding.
+
+H96/H97/H102 and H149-H167 are REAL executions with committed
+``.experiments/nf_runs/<id>/summary.json`` artifacts, but no existing test binds
+their spec status/tally/OOS metrics to the committed artifact (the newer guards
+cover H168-H201 and the H192-H196/H189 holes).  These entries were executed in
+Cycles 10-81 and their spec sections carry the real result paragraphs.
+
+The tests fail closed if:
+* a spec entry is removed, its committed artifact citation disappears, or the
+  artifact is missing;
+* the recorded verdict is no longer REJECT;
+* the spec's gate tally drifts from ``summary.json`` (or the summary loses its
+  tally);
+* any spec-rounded OOS Sharpe / profit factor / max-drawdown / trade count drifts
+  from the committed artifact.
+
+Rounding matches the spec tokens: 3 decimal places for Sharpe and profit factor,
+2 decimal places for max drawdown as a percentage, and the raw integer trade
+count.  H96/H97/H102 use the older summary schemas (``gate_eval_oos_val_test``
+and ``gate_eval.oos_metrics``) and are handled by the schema-aware helpers.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = ROOT / "HYPOTHESIS_SPEC.md"
+ARTIFACTS = ROOT / ".experiments" / "nf_runs"
+
+# hid -> committed artifact directory containing summary.json.
+ENTRIES = {
+    "H96": "nf_20261105_15_corr_regime",
+    "H97": "nf_20261105_18_concentration_rv",
+    "H102": "nf_20261106_05_btc_bond",
+    "H149": "nf_20261108_14_gdx_gld_rv_spy",
+    "H150": "nf_20261108_15_es_mm_flow_spy",
+    "H151": "nf_20261108_18_tlt_rv_stress_spy",
+    "H152": "nf_20261108_19_slv_gld_relmom_spy",
+    "H153": "nf_20261108_25_tlt_spy_flight_quality_spy",
+    "H154": "nf_20261108_17_short_rate_level",
+    "H155": "nf_20261108_24_tnx_10y_level_spy",
+    "H156": "nf_20261108_28_uup_rv_stress_spy",
+    "H157": "nf_20261108_27_ewj_spy_relmom",
+    "H158": "nf_20261108_30_vix_rv_vrp_spy",
+    "H159": "nf_20261108_32_vvix_vix_spread_spy",
+    "H160": "nf_20261109_01_ivol_dispersion_spy",
+    "H161": "nf_20261109_02_g10_carry",
+    "H162": "nf_20261108_29_cross_asset_return_dispersion",
+    "H163": "nf_20261109_05_hyg_momentum_spy",
+    "H164": "nf_20261108_26_gld_rv_stress_spy",
+    "H165": "nf_20261109_08_spy_vix_corr_regime",
+    "H166": "nf_20261109_09_kre_xlf_stress_spy",
+    "H167": "nf_20261109_10_equity_vrp_timing",
+}
+
+EXPECTED_ENTRIES = {"H96", "H97", "H102", "H149", "H150"} | {
+    f"H{index}" for index in range(151, 168)
+}
+
+
+def _section(hid: str) -> str:
+    text = SPEC.read_text(encoding="utf-8")
+    match = re.search(rf"(?m)^## {re.escape(hid)}\b", text)
+    assert match is not None, f"{hid} section not found in HYPOTHESIS_SPEC.md"
+    nxt = re.search(r"(?m)^##(?!#) ", text[match.end() :])
+    end = match.end() + nxt.start() if nxt else len(text)
+    return text[match.start() : end]
+
+
+def _load(artifact: str) -> dict:
+    path = ARTIFACTS / artifact / "summary.json"
+    assert path.exists(), f"committed artifact missing: {path}"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _oos_metrics(summary: dict) -> dict:
+    """Return the pooled OOS Val+Test metrics for either summary schema."""
+    if "oos_val_test" in summary:
+        return summary["oos_val_test"]
+    if "oos" in summary:
+        return summary["oos"]
+    if "gate_eval" in summary:
+        return summary["gate_eval"]["oos_metrics"]
+    if "gate_eval_oos_val_test" in summary:
+        return summary["gate_eval_oos_val_test"]["oos_metrics"]
+    raise AssertionError("summary has no recognizable OOS metrics block")
+
+
+def _tally(summary: dict) -> tuple[int, int] | tuple[None, None]:
+    """Return (passed, total) from whichever field the summary schema uses."""
+    for key in ("gates_passed", "gates"):
+        value = summary.get(key)
+        if isinstance(value, str) and "/" in value:
+            passed, total = value.split("/", 1)
+            return int(passed), int(total)
+    passed, total = summary.get("gates_passed"), summary.get("gates_total")
+    if isinstance(passed, int) and isinstance(total, int):
+        return passed, total
+    if isinstance(summary.get("gate_pass_count"), int):
+        return summary["gate_pass_count"], 9
+    for blob in (summary.get("gate_eval"), summary.get("gate_eval_oos_val_test")):
+        passes = blob.get("passes") if isinstance(blob, dict) else None
+        if isinstance(passes, dict) and passes:
+            return sum(passes.values()), len(passes)
+    return None, None
+
+
+def _rounded_metrics(metrics: dict) -> tuple[str, ...]:
+    return (
+        f"{metrics['sharpe']:.3f}",
+        f"{metrics['profit_factor']:.3f}",
+        f"{metrics['max_drawdown'] * 100:.2f}".replace("\u2212", "-"),
+        str(int(metrics["trades"])),
+    )
+
+
+def test_expected_legacy_entries_are_covered() -> None:
+    """The guard must not silently drop a previously unguarded executed entry."""
+    assert set(ENTRIES) == EXPECTED_ENTRIES
+
+
+@pytest.mark.parametrize("hid", sorted(ENTRIES))
+def test_legacy_executed_entry_matches_committed_artifact(hid: str) -> None:
+    artifact = ENTRIES[hid]
+    section = _section(hid)
+    normalized = section.replace("\u2212", "-")
+
+    assert f".experiments/nf_runs/{artifact}/summary.json" in section, (
+        f"{hid} does not cite its committed artifact"
+    )
+    assert "REJECT" in normalized, f"{hid} no longer records the real REJECT verdict"
+
+    summary = _load(artifact)
+    assert summary["verdict"] == "REJECT"
+
+    passed, total = _tally(summary)
+    assert passed is not None and total is not None, f"{hid} summary has no gate tally"
+    assert f"{passed}/{total}" in normalized, (
+        f"{hid} spec tally {passed}/{total} is missing from the spec"
+    )
+
+    for metric in _rounded_metrics(_oos_metrics(summary)):
+        assert metric in normalized, f"{hid} spec metric {metric!r} is missing from the spec"
