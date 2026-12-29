@@ -1,36 +1,35 @@
-# Handoff — Current Session (2026-12-28, Cycle 1196)
+# Handoff — Current Session: STOP/close, program closed, both items maintainer-blocked
 
-## State
-Program CLOSED since Cycle 313 (free-data equity/fund cross-section program). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source; see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319). Both remaining actions are maintainer-blocked. **No agent-executable research work.** Per the Cycle 1196 assignment: STOP — preserve the clean tree; do not fabricate H202; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; do not land the patch with the bot token; do not re-run unchanged suites; do not append another "verified, nothing to do" block; do not make empty/control-marker-only commits.
+## What changed
+Nothing. Tree is clean vs `origin/main` (`git status --porcelain` empty). No source, test, workflow, patch, or project content modified. `HEAD == origin/main == 7eb59e5d93ba8561bb7bad42fe9deaca4db7614a`; both are controller checkpoints carrying handoff blocks only. `.github/workflows/gates.yml` last touched at `bc4941d` (2026-12-29T06:10:12Z), sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` (UNPATCHED).
 
-## Verification Performed This Session (first-hand, 2026-12-28)
-- `git fetch origin main` → `0 0`; `HEAD == origin/main == 414f54a`; tree clean (`git status --porcelain` empty).
-- `gh pr list --state open` and `gh issue list --state open` → empty; no maintainer commit; no paid/consensus authorization; H-ID still H201.
-- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC** (H201 == documented maximum == README upper bound H201).
-- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED** (0 violations, 7 resolved) on `patches/0001-gates-workflow-contract-fix.patch`; live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` still UNPATCHED (patched would be `62bd6f94…`).
-- Token scope → HTTP 403 "Resource not accessible by integration" (no `workflows` scope); patch **unlandable by the agent**, not merely unlanded; `.github/scripts/kilo-controller.sh` restores `.github/workflows/**` from origin/main each session.
+## What was actually verified (first-hand this session)
+- `git rev-parse HEAD origin/main` → equal, `7eb59e5d…` (clean tree, no new maintainer commits)
+- `sha256sum .github/workflows/gates.yml` → `0ecc409b…` (live gates.yml UNPATCHED; patched blob would be `1b72c9b` / sha256 `62bd6f94…`)
+- `git log -1 -- .github/workflows/gates.yml` → `bc4941d` (unchanged since snapshot)
+- `gh pr list --state open` → `[]`; `gh issue list --state open` → `[]` (no authorization trigger fired)
+- H202 paid/consensus authorization: absent (high-water H-ID remains H201; no authorization marker)
+- Patch `patches/0001-gates-workflow-contract-fix.patch` applies clean (`git apply --check`) and verifies 0 violations via `scripts/verify_gates_workflow_patch.py`, but is agent-unlandable (no `workflows` token scope; controller restores `.github/workflows/**` from origin/main each session).
 
-## Unresolved (maintainer action required — unchanged)
-1. **Land workflow contract fix:** `git apply patches/0001-gates-workflow-contract-fix.patch && git commit -am "fix(ci): satisfy gates workflow contract" && git push origin main` (requires `workflows`-scoped credentials; deterministically rejected at 403). Flips `test_gates_workflow.py` 7 failed → 7 passed on remote.
-2. **Paid/consensus source authorization for H202:** pending maintainer. Free-data frontier evidenced exhausted (Cycles 313/319; all sources probed). **Do NOT fabricate H202 or run another equity cross-section / discovery scan.**
+## What remains unresolved (both maintainer-blocked)
+1. **Workflow contract fix landing** — maintainer must apply `patches/0001-gates-workflow-contract-fix.patch` to `.github/workflows/gates.yml` and push `origin/main` (requires `workflows`-scoped credentials). This flips `tests/test_gates_workflow.py` from 7 failed → 7 passed.
+2. **H202 paid/consensus source authorization** — pending maintainer (see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313; N-CEN false premise stands). Free-data frontier evidenced exhausted (H1–H201 exhausted/rejected; H189 data-blocked).
 
-## Approaches Already Failed — Do NOT Repeat
-- Re-running full/focused suites as ritual; the no-op re-anchor loop; appending redundant "verified, nothing to do" blocks.
-- Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe.
-- Editing `.github/workflows/**` or `tests/test_gates_workflow.py` in a commit; pushing/landing the workflow patch with the bot token (deterministic 403).
-- Re-probing exhausted sources; claiming a residual binding gap (audited complete incl. H98); adding a redundant H98 binding.
-- Empty / control-marker-only commits (not project progress).
+## Approaches already failed — do NOT repeat
+- Editing `.github/workflows/**`, `tests/test_gates_workflow.py`, or `.github/scripts/kilo-controller.sh` (controller-restored; token lacks `workflows` scope)
+- Landing the patch with the bot token (HTTP 403)
+- Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe
+- Re-probing exhausted sources (FRED, Binance archives, Chinese futures, SEC XBRL frames/companyfacts, yfinance, broad universe — all probed/documented)
+- Re-running unchanged full/focused suites as ritual (outcomes proven fresh at content-identical tips: unpatched 7-failure on `test_gates_workflow.py`; patched 7-pass in throwaway worktree)
+- Making control-marker-only / empty commits (not project progress)
+- Re-implementing the engine fix (present in-tree at `src/qtr/backtest/engine.py:120/318/350/866`)
 
-## Next Task (one precise item)
-**Await maintainer action on the two blocked items above.** The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization.
-- If workflow fix lands → `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED; then full suite with CI coverage flags (~**5932/48/0**).
-- If H202 authorized → bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`.
-- If commit/push authorization granted → commit only handoff docs (metadata-only, not project progress) and push.
-- If neither fires → **STOP**: preserve the clean tree; do not re-run unchanged suites, fabricate H202, edit workflows, land the patch with the bot token, or make empty commits.
+## One precise next task (unchanged, maintainer-gated)
+Await maintainer action on the two blocked items:
 
-## Session Summary (this session, 2026-12-28, Cycle 1196)
-- What changed: nothing (no project content); tree clean vs origin/main.
-- What was actually verified: `HEAD == origin/main == 414f54a`; inventory IN SYNC (H201); patch applies clean and resolves all 7 gate violations but remains unlandable (HTTP 403, no workflows scope); no open PRs/issues; H202 authorization absent.
-- What remains unresolved: both maintainer-blocked items (workflow fix landing; H202 paid-source authorization).
-- Approaches already failed: all listed above; token-scope re-check → deterministic 403 for both credentials.
-- Next task: await maintainer action; if neither authorized, STOP.
+1. **If workflow patch lands** (sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor at new HEAD, run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `python scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations), then the full suite with CI coverage flags (~**5932/48/0** expected).
+2. **If H202 authorized**: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319/321.
+3. **If commit/push authorization granted**: commit only handoff docs (metadata, not project progress) and push; otherwise preserve the clean tree.
+4. **If neither fires**: STOP/close — preserve the clean tree; do not fabricate H202; do not edit workflows/tests; do not land the patch with the bot token; do not re-run unchanged suites as ritual; do not append another no-op block; do not make control-marker-only commits.
+
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization.
