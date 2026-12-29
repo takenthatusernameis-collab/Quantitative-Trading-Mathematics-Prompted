@@ -1,18 +1,19 @@
-# Handoff — Current Session: STOP/close, program closed, both items maintainer-blocked (Cycle 1217, 2026-12-29 14:0xZ)
+# Handoff — Current Session: STOP/close, program closed, both items maintainer-blocked (Cycle 1218, 2026-12-29 14:1xZ)
 
-> Re-anchor: current tip is HEAD == origin/main == **448b841471fef83b75a26f59b023bdb51575d349** (2026-12-29T13:22:48Z), the doc-only checkpoint carrying the Cycle 1216 block (`HANDOFF_CURRENT_SESSION.md` 19 changed lines / 8 insertions+11 deletions, `NEXT_TASK.md` +14). Project content is content-identical to **15419f03252fcf75abce7d7a2bbf58052ce36dad** (and e29007a); 448b841 is a control-marker/doc checkpoint, NOT project progress. See `NEXT_TASK.md` Cycle 1217 for the authoritative next task and the anti-drift rule (re-anchor via `git rev-parse HEAD`; the newest block is always part of HEAD).
+> Re-anchor: current tip is HEAD == origin/main == **25ccccf2cef1f76a280ca312b97191f513025c3f** (2026-12-29T14:04:21Z), the doc-only checkpoint carrying the Cycle 1217 block (`HANDOFF_CURRENT_SESSION.md` +20/−11, `NEXT_TASK.md` +18). 448b841 is the doc-only checkpoint immediately below it; it is NOT the current tip. Project content is content-identical to **15419f03252fcf75abce7d7a2bbf58052ce36dad** (and e29007a). See `NEXT_TASK.md` Cycle 1218 for the authoritative next task and the anti-drift rule (re-anchor via `git rev-parse HEAD`; the newest block is always part of HEAD).
 
 ## What changed
-Handoff documentation only (this block). No project/test/workflow/patch content. Tree was clean before this block; this block is the only change. 448b841 is a control-marker/doc checkpoint, not project progress.
+Handoff documentation only (this block). No project/test/workflow/patch content. Tree was clean before this block; this block is the only change. 25ccccf is a control-marker/doc checkpoint; 448b841 is the doc checkpoint immediately below it; neither is project content.
 
 ## What was actually verified (first-hand this session)
-- `git fetch origin main` clean; `git rev-parse HEAD origin/main` → both **448b841471fef83b75a26f59b023bdb51575d349**; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git log HEAD..origin/main` → empty (no new maintainer commits).
-- `git diff --stat 15419f0 448b841 -- src tests scripts run_*.py patches .github/workflows` → empty; project content content-identical to 15419f0/e29007a.
+- `git fetch origin main` clean; `git rev-parse HEAD origin/main` → both **25ccccf2cef1f76a280ca312b97191f513025c3f**; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git log HEAD..origin/main` → empty (no new maintainer commits).
+- `git diff --stat 15419f0 25ccccf -- src tests scripts run_*.py patches .github/workflows` → empty; project content content-identical to 15419f0/e29007a. `git show --stat HEAD` → handoff docs only (`HANDOFF_CURRENT_SESSION.md` +20/−11, `NEXT_TASK.md` +18).
 - `sha256sum .github/workflows/gates.yml` → **0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9** (live gates.yml UNPATCHED; patched blob would be `1b72c9b` / sha256 `62bd6f94…`).
 - `git apply --check patches/0001-gates-workflow-contract-fix.patch` → APPLIES_CLEAN; `python scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED / 0 violations, but live gates.yml still reports exactly 7 contract violations. A maintainer must land it with `workflows`-scoped credentials (agent token lacks the scope; controller restores `.github/workflows/**` from origin/main each session).
 - `gh pr list --state open` → `[]`; `gh issue list --state open` → `[]` (no authorization trigger fired).
+- CI: run **52485371428** (`Kilo`, schedule, headSha **bc4941d**, in_progress since 2026-12-29T08:51:32Z with no updates — zombie harness activation on an old snapshot, NOT a gate; do not cancel); run **52427795778** on 2d71294 completed/success; **no run for 25ccccf** (handoff-only commit; no path trigger).
 - H202 paid/consensus authorization: absent (high-water H-ID remains H201; no authorization marker).
-- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**.
+- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**; `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.319s < 5s, 10.7MB, 13668 trades).
 
 ## What remains unresolved (both maintainer-blocked)
 1. **Workflow contract fix landing** — maintainer must apply `patches/0001-gates-workflow-contract-fix.patch` to `.github/workflows/gates.yml` and push `origin/main` (requires `workflows`-scoped credentials). This flips `tests/test_gates_workflow.py` from 7 failed → 7 passed.
@@ -24,8 +25,8 @@ Handoff documentation only (this block). No project/test/workflow/patch content.
 - Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe
 - Re-probing exhausted sources (FRED, Binance archives, Chinese futures, SEC XBRL frames/companyfacts, yfinance, broad universe — all probed/documented)
 - Re-running unchanged full/focused suites as ritual (outcomes proven fresh at content-identical tips: unpatched 7-failure on `test_gates_workflow.py`; patched 7-pass in throwaway worktree)
-- Making control-marker-only / empty commits as project progress; treating handoff-doc commits (e.g. 448b841) as project content
-- Mistaking 15419f0 for the current tip (it is the project-content baseline; 448b841 is the doc checkpoint on top) or mistaking 448b841 for project content (doc-only)
+- Making control-marker-only / empty commits as project progress; treating handoff-doc commits (e.g. 25ccccf or 448b841) as project content
+- Mistaking 15419f0 or 448b841 for the current tip (the newest block is always part of HEAD — re-anchor via `git rev-parse HEAD`; current tip is **25ccccf**, carrying the Cycle 1217 block) or mistaking 25ccccf for project content (doc-only); cancelling harness runs (52485371428 is a zombie on bc4941d — not a gate)
 - Re-implementing the engine fix (present in-tree at `src/qtr/backtest/engine.py:120/318/350/866`)
 
 ## One precise next task (unchanged, maintainer-gated)
