@@ -1,3 +1,33 @@
+# Handoff — Current Session: STOP/close confirmed at 451905f; 7db920b is the project-content tip; both maintainer triggers unfired (Cycle 1222, 2026-12-29 ~18:0xZ)
+
+> Re-anchor: HEAD == origin/main == **451905ff038269d158c2abceb54aa67b295ba022** (2026-12-29T17:52:54Z), the controller checkpoint committing the Cycle 1221 handoff block. Working tree was clean before this block; this block is handoff docs only (uncommitted for the controller checkpoint). 7db920b is the project-content tip (perf-profile script/CSV/results); 451905f is doc-only. See `NEXT_TASK.md` Cycle 1222 for the authoritative next task.
+
+## What changed
+Handoff documentation only (this block). No project/test/workflow/patch content. The Cycle 1221 block is now committed in 451905f; the "current tip 7db920b" note is superseded by this re-anchor. `git diff --stat 7db920b HEAD -- src tests scripts run_*.py patches .github/workflows` → empty.
+
+## What was actually verified (first-hand this session)
+- Re-anchor: `git fetch origin main` clean; `git rev-parse HEAD origin/main` → both 451905f; `git status --porcelain` empty before this block; `git log HEAD..origin/main` empty; `git show --stat HEAD` → handoff docs only; project content identical to 7db920b (diff empty).
+- `sha256sum .github/workflows/gates.yml` → 0ecc409b… (UNPATCHED); patch applies clean; verifier → PATCH VERIFIED / 0 violations.
+- `pytest -q -W error tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-gated assertions.
+- Focused perf/profile gates → **20 passed / 0 failed**; ruff check/format clean (including `run_backtest_perf_profile.py`); inventory **IN SYNC H201**; perf gate **PASSED** (0.773s, 10.7MB, 13668 trades).
+- CSV: 34 rows; header `n_symbols,n_bars,asset_class,allow_short,max_leverage,elapsed_seconds,peak_memory_mb,trades,sharpe,total_return`; last row 500×2520 with total_return 0.07038475327210914. (Column keys are n_symbols/n_bars, not symbols/bars.)
+- `gh pr list`/`gh issue list` → empty; no new maintainer commits; H202 authorization absent.
+
+## What remains unresolved (both maintainer-blocked)
+1. Workflow contract fix landing (maintainer, workflows-scoped credentials).
+2. H202 paid/consensus source authorization. Free-data frontier CLOSED (H1–H201 exhausted/rejected; H189 data-blocked).
+
+## Optional non-gated hardening (if the next agent wants durable progress without maintainer action)
+Add `tests/test_run_backtest_perf_profile_merge.py` for `merge_rows` (replace an existing cell, preserve the others, idempotent repeat → 0 duplicate keys) and `parse_cell` (valid/invalid), run the focused `-W error` set + ruff, and leave uncommitted or commit only if explicitly authorized. This directly tests the Cycle 1220 `--only`/`--out` feature and is the only concrete non-gated work item identified.
+
+## One precise next task (Cycle 1222, maintainer-gated unless optional hardening is chosen)
+1. Re-anchor at 451905f; do not treat it as project content; 7db920b is the project-content tip.
+2. If the workflow patch lands (sha256 → 62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b / blob 1b72c9b): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `python scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations), then the full suite with CI coverage flags (~**5932/48/0** expected).
+3. If H202 authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319/321 (N-CEN false premise stands).
+4. If neither fires: STOP/close — preserve this block (uncommitted); do not re-run unchanged suites; do not fabricate a family; do not re-probe exhausted sources; do not make control-marker-only commits; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`.
+
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization.
+
 # Handoff — Current Session: STOP/close confirmed; prior 3-file diff committed in 7db920b; both maintainer triggers unfired (Cycle 1221, 2026-12-29 ~17:5xZ)
 
 > Re-anchor: HEAD == origin/main == **7db920b73c7ad521dee06809572d27e39ab98334** (2026-12-29T17:32:47Z). Working tree was clean before this block; this block is the only change (handoff docs, uncommitted for the controller checkpoint). Prior-cycle SHAs (6d37e8c, 58247f8, 25ccccf, …) are not current tips — do not chase them; re-anchor via `git rev-parse HEAD`. See `NEXT_TASK.md` Cycle 1221 for the authoritative next task.
