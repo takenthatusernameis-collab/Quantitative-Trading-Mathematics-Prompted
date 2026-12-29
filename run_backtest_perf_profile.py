@@ -9,6 +9,7 @@ This is an infrastructure auditing script per STRATEGY_FAMILY_EXPANSION_DIRECTIV
 fallback path: "Performance profiling of backtest engine on large universes".
 """
 
+import argparse
 import gc
 import os
 import sys
@@ -126,6 +127,11 @@ def run_benchmark(
     )
     end_time = time.perf_counter()
 
+    equity = result.equity_curve
+    total_return = (
+        float(equity.iloc[-1] / equity.iloc[0] - 1.0) if len(equity) > 1 else float("nan")
+    )
+
     # Get memory stats
     current, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
@@ -143,13 +149,46 @@ def run_benchmark(
         "peak_memory_mb": peak_mb,
         "trades": result.metrics["num_trades"],
         "sharpe": result.metrics["sharpe"],
+        "total_return": total_return,
     }
 
     print(f"{elapsed:.3f}s, {peak_mb:.1f}MB, {result.metrics['num_trades']:.0f} trades")
     return metrics
 
 
-def main():
+def parse_cell(value: str) -> tuple[int, int]:
+    try:
+        n_symbols, n_bars = (int(part) for part in value.split(","))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("--only expects SYMBOLS,BARS") from exc
+    return n_symbols, n_bars
+
+
+def merge_rows(existing: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
+    if existing.empty:
+        return new
+    key = ["n_symbols", "n_bars", "asset_class", "allow_short", "max_leverage"]
+    keep = ~existing.set_index(key).index.isin(new.set_index(key).index)
+    return pd.concat([existing[keep], new], ignore_index=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Profile the vectorized backtest engine.")
+    parser.add_argument(
+        "--only",
+        type=parse_cell,
+        default=None,
+        metavar="SYMBOLS,BARS",
+        help="Run a single equity long-only cell and merge it into the results CSV.",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path(".experiments/backtest_perf_profile.csv"),
+        help="Results CSV path (default: .experiments/backtest_perf_profile.csv).",
+    )
+    args = parser.parse_args()
+
     print("=" * 70)
     print("BACKTEST ENGINE PERFORMANCE PROFILING")
     print("=" * 70)
@@ -177,7 +216,18 @@ def main():
         (10, 2520),  # 10 symbols, 10 years
         (50, 2520),  # 50 symbols, 10 years
         (100, 2520),  # 100 symbols, 10 years
+        (500, 2520),  # 500 symbols, 10 years
     ]
+
+    if args.only is not None:
+        test_matrix = [args.only]
+        long_short_matrix: list[tuple[int, int]] = []
+        futures_matrix: list[tuple[int, int]] = []
+        crypto_matrix: list[tuple[int, int]] = []
+    else:
+        long_short_matrix = test_matrix[:8]
+        futures_matrix = [(1, 252), (5, 252), (10, 252), (20, 252), (50, 252)]
+        crypto_matrix = [(1, 252), (5, 252), (10, 252), (20, 252), (50, 252)]
 
     results = []
 
@@ -192,9 +242,10 @@ def main():
             print(f"  FAILED: {e}")
             results.append({"n_symbols": n_sym, "n_bars": n_bar, "error": str(e)})
 
-    print()
-    print("Running equity benchmarks (long-short, 2x leverage)...")
-    for n_sym, n_bar in test_matrix[:8]:  # Subset for long-short
+    if long_short_matrix:
+        print()
+        print("Running equity benchmarks (long-short, 2x leverage)...")
+    for n_sym, n_bar in long_short_matrix:
         try:
             metrics = run_benchmark(
                 n_sym, n_bar, AssetClass.EQUITY, allow_short=True, max_leverage=2.0
@@ -204,9 +255,9 @@ def main():
             print(f"  FAILED: {e}")
             results.append({"n_symbols": n_sym, "n_bars": n_bar, "error": str(e)})
 
-    print()
-    print("Running futures benchmarks...")
-    futures_matrix = [(1, 252), (5, 252), (10, 252), (20, 252), (50, 252)]
+    if futures_matrix:
+        print()
+        print("Running futures benchmarks...")
     for n_sym, n_bar in futures_matrix:
         try:
             metrics = run_benchmark(
@@ -217,9 +268,9 @@ def main():
             print(f"  FAILED: {e}")
             results.append({"n_symbols": n_sym, "n_bars": n_bar, "error": str(e)})
 
-    print()
-    print("Running crypto benchmarks...")
-    crypto_matrix = [(1, 252), (5, 252), (10, 252), (20, 252), (50, 252)]
+    if crypto_matrix:
+        print()
+        print("Running crypto benchmarks...")
     for n_sym, n_bar in crypto_matrix:
         try:
             metrics = run_benchmark(
@@ -231,16 +282,18 @@ def main():
             results.append({"n_symbols": n_sym, "n_bars": n_bar, "error": str(e)})
 
     # Save results
-    results_df = pd.DataFrame(results)
-    output_path = Path(".experiments") / "backtest_perf_profile.csv"
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    results_df.to_csv(output_path, index=False)
+    if args.only is not None and args.out.exists() and args.out.stat().st_size > 0:
+        results_df = merge_rows(pd.read_csv(args.out), pd.DataFrame(results))
+    else:
+        results_df = pd.DataFrame(results)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    results_df.to_csv(args.out, index=False)
 
     print()
     print("=" * 70)
     print("SUMMARY")
     print("=" * 70)
-    print(f"Results saved to: {output_path}")
+    print(f"Results saved to: {args.out}")
     print()
     print(
         results_df[

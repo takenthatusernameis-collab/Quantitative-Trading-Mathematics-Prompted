@@ -1,3 +1,35 @@
+# Handoff — Current Session: perf-profile 500×10yr cell measured and documented (Cycle 1220, 2026-12-29 ~17:0xZ)
+
+> Re-anchor: this clone is flattened to a single root; HEAD == origin/main == **6d37e8c81b67068a506b0a0f27a31045d2673b26** (2026-12-29T14:19:42Z). Prior-cycle SHAs (58247f8, 25ccccf, 448b841, …) do not resolve — do not chase them. Working tree is dirty: 3 project files modified (uncommitted; no commit per standing rule) plus these two handoff-doc edits. See `NEXT_TASK.md` Cycle 1220 for the authoritative next task.
+
+## What changed
+- `run_backtest_perf_profile.py`: added the 500×2520 equity long-only cell to the default matrix (34 rows total) and `--only SYMBOLS,BARS`/`--out` with idempotent merge; metrics dict now emits `total_return` computed runner-locally from `result.equity_curve` (not `metrics["total_return"]`, which trips the frozen total-return consistency test). Also fixed a latent schema bug: the old dict dropped `total_return`, so a full run would have dropped the CSV column.
+- `.experiments/backtest_perf_profile.csv`: appended the 500×2520 row (96.430773s, 447.344029MB, 648,715 trades, Sharpe 0.268958, total_return 0.070384753); all 33 prior rows unchanged (max elapsed delta 0.0).
+- `BACKTEST_PERF_PROFILE_RESULTS.md`: added the Large-Cell Measurement table, updated Conclusions 1/3, Files Created (34 rows), and Verification bullets; the documented ~117s/~521MB extrapolation is now a measurement (96.4s / 447.3MB).
+
+## What was actually verified (first-hand)
+- ruff check/format --check/py_compile on the script → clean.
+- Focused `-W error`: total-return consistency test, perf regression gate, script coverage → **5 passed / 0 failed**.
+- Full suite excluding the maintainer-gated `tests/test_gates_workflow.py` → **5929 passed / 48 skipped / 0 failed** (765.20s). With the gated file: 5929 passed / 7 failed / 48 skipped (the 7 are the unchanged maintainer-gated workflow assertions).
+- CSV: 33→34 rows; 33/33 prior rows byte-identical (max elapsed delta 0.0); new row total_return 0.070384753 (runner-local equity-curve value; the engine metric is 0.070343904, difference 4.1e-5 because the frozen test forbids reading the engine metric).
+
+## What remains unresolved
+- The two maintainer-gated items from Cycle 1219 are unchanged: (a) land `patches/0001-gates-workflow-contract-fix.patch` (live sha 0ecc409b… → patched 62bd6f94…); (b) H202 paid/consensus authorization. Neither fired; no push/workflows scope.
+- The 3-file project diff is uncommitted. The next agent should commit only these 3 files if authorized, else preserve for the controller checkpoint.
+
+## Approaches already failed / do NOT repeat
+- Adding `metrics["total_return"]` to the perf-profile metrics dict — trips `test_engine_total_return_consistency.py::test_no_runner_selects_on_the_engines_total_return` (frozen contract). Compute total_return runner-locally from `result.equity_curve` if needed.
+- Re-running the 500×2520 cell or the full suite unchanged (fresh results recorded; the cell is ~96s / ~447MB).
+- Editing `.github/workflows/**` or `tests/test_gates_workflow.py`; landing the patch with the bot token; fabricating H202; re-probing exhausted sources; treating handoff-doc/control commits as project progress.
+
+## Precise next task for the next agent (Cycle 1220)
+1. Review/commit the 3-file diff if authorized; otherwise preserve it uncommitted.
+2. If the workflow patch lands (sha → 62bd6f94…): run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations), then the full suite with CI coverage flags (~5932/48/0).
+3. If H202 is authorized: bump H201→H202 in AGENTS.md + HYPOTHESIS_SPEC.md together and open H202 per NEW_FAMILY_RESEARCH_REGISTER.md.
+4. Otherwise STOP/close; do not re-run unchanged suites; do not fabricate a family; do not re-probe exhausted sources.
+
+---
+
 # Handoff — Current Session: STOP/close, program closed, both items maintainer-blocked (Cycle 1219, 2026-12-29 14:2xZ)
 
 > Re-anchor: current tip is HEAD == origin/main == **58247f8f7451d4176278435a35e0921cfb5e5828** (2026-12-29T14:12:43Z), the doc-only checkpoint carrying the Cycle 1218 block (`HANDOFF_CURRENT_SESSION.md` +17/−10, `NEXT_TASK.md` +19). 25ccccf is the doc-only checkpoint immediately below it; it is NOT the current tip. Project content is content-identical to **25ccccf/448b841/15419f0/e29007a**. See `NEXT_TASK.md` Cycle 1219 for the authoritative next task and the anti-drift rule (re-anchor via `git rev-parse HEAD`; the newest block is always part of HEAD).

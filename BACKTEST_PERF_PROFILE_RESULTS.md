@@ -1,6 +1,6 @@
 # Backtest Engine Performance Profiling Results
 
-**Date:** 2026-11-12
+**Date:** 2026-11-12 (matrix); 2026-12-29 (500×10yr cell)
 **Session:** Infrastructure Auditing per STRATEGY_FAMILY_EXPANSION_DIRECTIVE.md §6 fallback path
 **Script:** `run_backtest_perf_profile.py`
 **Output:** `.experiments/backtest_perf_profile.csv`
@@ -37,6 +37,17 @@ Executed comprehensive performance profiling of the vectorized backtest engine a
 
 Time scales linearly with bars (O(n_bars)). Memory scales linearly with both symbols and bars.
 
+### Large-Cell Measurement (500 Symbols, 10 Years, Equity Long-Only)
+
+| Symbols | Bars | Time (s) | Peak Memory (MB) | Trades | Sharpe | Total Return |
+|---------|------|----------|------------------|--------|--------|--------------|
+| 500 | 2,520 | 96.4 | 447.3 | 648,715 | 0.269 | 7.04% |
+
+The cell was measured on 2026-12-29 after the matrix was extended to include it;
+the earlier fit extrapolated ~117s / ~521MB, so the measurement is below the
+extrapolation. The raw row is appended to `.experiments/backtest_perf_profile.csv`
+(34 rows) and all prior rows are unchanged.
+
 ### Asset Class Comparison (50 symbols, 252 bars)
 
 | Asset Class | Allow Short | Max Lev | Time (s) | Memory (MB) |
@@ -57,17 +68,17 @@ All asset classes show similar O(n_symbols * n_bars) scaling. Futures and crypto
 ## Conclusions
 
 1. **Engine is production-ready at measured scales:** the largest measured cell,
-   200 symbols × 5 years (1,260 bars), completes in **21.3s** with **93.9MB** peak
-   memory. The matrix does not measure 500 symbols × 10 years; linear extrapolation
-   from the fitted model is ~117s and ~521MB, so that cell should be measured before
-   it is claimed.
+   500 symbols × 10 years (2,520 bars), completes in **96.4s** with **447.3MB**
+   peak memory, **648,715** trades, Sharpe **0.269** and total return **7.04%**.
+   The prior extrapolation (~117s / ~521MB) was conservative; the cell is now
+   measured rather than claimed.
 
 2. **Linear scaling confirmed:** Both time and memory scale linearly with symbols × bars. No quadratic bottlenecks detected.
 
 3. **Memory efficient at measured scales:** peak memory stays under 100MB for every
-   measured cell up to 200 symbols × 5 years (93.9MB). Memory scales linearly with
-   symbols × bars, so extrapolating to 500 symbols × 10 years implies ~521MB; measure
-   that cell rather than asserting a bound.
+   measured cell up to 200 symbols × 5 years (93.9MB); the 500 symbols × 10 years
+   cell peaks at 447.3MB. Memory scales linearly with symbols × bars, and the
+   measured 500×10yr value (447.3MB) is below the ~521MB extrapolation.
 
 4. **Cost model overhead is minimal:** Equity impact cost model adds ~10-15% overhead vs base cost model.
 
@@ -78,14 +89,16 @@ All asset classes show similar O(n_symbols * n_bars) scaling. Futures and crypto
 
 ## Files Created
 
-- `run_backtest_perf_profile.py` - Profiling script (linted, formatted, tested)
-- `.experiments/backtest_perf_profile.csv` - Raw benchmark data (33 rows)
+- `run_backtest_perf_profile.py` - Profiling script (linted, formatted, tested); includes the 500×2520 cell and supports `--only SYMBOLS,BARS` to merge a single cell into the CSV
+- `.experiments/backtest_perf_profile.csv` - Raw benchmark data (34 rows, including the 500×2520 cell)
 
 ## Verification
 
 - ✅ `python -m ruff check src tests run_*.py scripts` — All checks passed (327 files)
 - ✅ `python -m ruff format --check src tests run_*.py scripts` — 327 files already formatted
 - ✅ `python -m pytest tests/test_backtest_engine.py tests/test_config.py tests/test_cost_model.py tests/test_statistics.py tests/test_data_fetcher.py -q` — 359 passed
+- ✅ 500×2520 measurement (2026-12-29): 96.431s, 447.344MB peak, 648,715 trades, Sharpe 0.268958, total return 0.070385; CSV 34 rows, all 33 prior rows unchanged (max elapsed delta 0.0)
+- ✅ `python run_backtest_perf_profile.py --only 500,2520` merges/replaces the single row and preserves the CSV schema (including `total_return`, now emitted by the metrics dict)
 
 ## Fallback Items Status
 
