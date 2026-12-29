@@ -1,5 +1,7 @@
 # Handoff — Current Session: STOP/close, program closed, both items maintainer-blocked (Cycle 1212, 2026-12-29 10:5xZ)
 
+> Anchor correction (2026-12-29 11:1xZ): the tip is now **fbc35e7** (the commit carrying this Cycle 1212 block); project content is content-identical to b0a7cbf. See `NEXT_TASK.md` Cycle 1213 for the authoritative next task and the anti-drift rule (re-anchor via `git rev-parse HEAD`; the newest block is always part of HEAD).
+
 ## What changed
 Nothing. Tree is clean vs `origin/main` (`git status --porcelain` empty). No source, test, workflow, patch, or project content modified. `HEAD == origin/main == b0a7cbf6651a21ff927d11ea5d6216358998cfb0` (2026-12-29T10:10:48Z), the controller checkpoint carrying the Cycle 1211 block; project content is content-identical to 8a731ba/b6fecab/bc4941d. `.github/workflows/gates.yml` last touched at `bc4941d` (2026-12-29T06:10:12Z), sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` (UNPATCHED). This clone's history is linear bc4941d → 68ab7d3 → 8efe677 → b6fecab → 8a731ba → b0a7cbf; older anchors (2f3a6dc, f1cce04, 1d3b768, …) are MISSING — re-anchor at b0a7cbf and do not chase them.
 
