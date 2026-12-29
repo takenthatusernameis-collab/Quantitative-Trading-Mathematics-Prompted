@@ -1,3 +1,29 @@
+# Handoff — Current Session: STOP/close confirmed at c12754f; merge test committed; both maintainer triggers unfired (Cycle 1223, 2026-12-29 ~19:5xZ)
+
+> Re-anchor: HEAD == origin/main == **c12754f8711f6c1477a33a0a0100c07b032c9ee9** (2026-12-29T18:08:12Z), the controller checkpoint carrying the Cycle 1222 block. Working tree clean before this block; this block is handoff docs only (uncommitted for the controller checkpoint). Project content vs 7db920b: `tests/test_run_backtest_perf_profile_merge.py` committed (Cycle 1222 optional hardening item 4); otherwise content-identical to 7db920b. See `NEXT_TASK.md` Cycle 1223 for the authoritative next task.
+
+## What changed
+Handoff documentation only (this block). No new project/test/workflow/patch content by this agent. The Cycle 1222 optional hardening (`tests/test_run_backtest_perf_profile_merge.py`) is already committed project content from the intermediate controller commits leading to c12754f.
+
+## What was actually verified (first-hand this session)
+- Re-anchor: `git fetch origin main` clean; `git rev-parse HEAD origin/main` → both **c12754f**; `git status --porcelain` empty; `git log HEAD..origin/main` empty (no new maintainer commits); project content identical to 7db920b except the committed merge test (`git diff --stat 7db920b HEAD -- src run_*.py scripts patches .github/workflows` → empty).
+- `tests/test_run_backtest_perf_profile_merge.py` (Cycle 1220 `--only`/`--out` merge): `python -m pytest -q -W error ...` → **7 passed / 0 failed**; `ruff check` + `ruff format --check` clean.
+- `sha256sum .github/workflows/gates.yml` → **0ecc409b… (UNPATCHED)**; patch applies clean; verifier → **PATCH VERIFIED / 0 violations**; live gates.yml still reports exactly 7 contract violations.
+- `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed**, exactly the maintainer-gated assertions. No other failure.
+- `gh pr list`/`gh issue list` → empty; no new maintainer commits; H202 authorization absent.
+
+## What remains unresolved (both maintainer-blocked)
+1. Workflow contract fix landing (`patches/0001-gates-workflow-contract-fix.patch`, maintainer, workflows-scoped credentials) — flips `test_gates_workflow.py` 7 failed → 7 passed.
+2. H202 paid/consensus source authorization. Free-data frontier CLOSED (H1–H201 exhausted/rejected; H189 data-blocked).
+
+## One precise next task (Cycle 1223, maintainer-gated)
+1. Re-anchor at c12754f; do not treat it as project content beyond the committed merge test.
+2. If the workflow patch lands (sha256 → 62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b / blob 1b72c9b): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `python scripts/verify_gates_workflow_patch.py` (**CONTRACT SATISFIED / 0 violations**), then the full suite with CI coverage flags (~**5932/48/0** expected).
+3. If H202 authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (Cycle 313/319/321; N-CEN false premise stands).
+4. If neither fires: STOP/close — preserve this block (uncommitted); do not re-run unchanged suites; do not fabricate a family; do not re-probe exhausted sources; do not make control-marker-only commits; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`.
+
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization.
+
 # Handoff — Current Session: STOP/close confirmed at 451905f; 7db920b is the project-content tip; both maintainer triggers unfired (Cycle 1222, 2026-12-29 ~18:0xZ)
 
 > Re-anchor: HEAD == origin/main == **451905ff038269d158c2abceb54aa67b295ba022** (2026-12-29T17:52:54Z), the controller checkpoint committing the Cycle 1221 handoff block. Working tree was clean before this block; this block is handoff docs only (uncommitted for the controller checkpoint). 7db920b is the project-content tip (perf-profile script/CSV/results); 451905f is doc-only. See `NEXT_TASK.md` Cycle 1222 for the authoritative next task.
