@@ -1,3 +1,47 @@
+# Handoff — Current Session: STOP/close confirmed; prior 3-file diff committed in 7db920b; both maintainer triggers unfired (Cycle 1221, 2026-12-29 ~17:5xZ)
+
+> Re-anchor: HEAD == origin/main == **7db920b73c7ad521dee06809572d27e39ab98334** (2026-12-29T17:32:47Z). Working tree was clean before this block; this block is the only change (handoff docs, uncommitted for the controller checkpoint). Prior-cycle SHAs (6d37e8c, 58247f8, 25ccccf, …) are not current tips — do not chase them; re-anchor via `git rev-parse HEAD`. See `NEXT_TASK.md` Cycle 1221 for the authoritative next task.
+
+## What changed
+Handoff documentation only (this block). No project/test/workflow/patch content. The Cycle 1220 "3-file diff uncommitted" note is stale: that diff (`run_backtest_perf_profile.py`, `.experiments/backtest_perf_profile.csv`, `BACKTEST_PERF_PROFILE_RESULTS.md`) is committed in `7db920b` together with the Cycle 1220 handoff docs (5 files; +146/−25). `7db920b` carries real project content, not control-marker-only.
+
+## What was actually verified (first-hand this session)
+- `git status --porcelain` → empty (before this block); `git rev-parse HEAD origin/main` → both **7db920b**; `git rev-list --left-right --count origin/main...HEAD` → **0 0**; `git fetch origin main` clean; `git log HEAD..origin/main` empty (no maintainer commits).
+- `git show --stat HEAD` → `7db920b` includes the 3 project files + 2 handoff docs (5 files, +146/−25).
+- `sha256sum .github/workflows/gates.yml` → **0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9** (UNPATCHED; patched would be 62bd6f94…/blob 1b72c9b). `git apply --check patches/0001-gates-workflow-contract-fix.patch` → APPLIES_CLEAN; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations**, but live gates.yml still reports exactly 7 contract violations.
+- `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed**, exactly and only the maintainer-gated assertions (2 ruff targets missing `scripts/**`, 2 editable-install steps missing, 1 perf-regression step missing, 2 `scripts/**` path triggers missing).
+- Focused perf-profile gates (`test_engine_total_return_consistency.py`, `test_performance_regression_gate.py`, `test_script_test_coverage.py`) → **20 passed / 0 failed** under `-W error`.
+- `ruff check` / `ruff format --check` / `py_compile` on `run_backtest_perf_profile.py` → clean.
+- CSV: 34 rows, `total_return` column present, exactly one 500×2520 row (96.430773s / 447.344029MB / 648715 trades / Sharpe 0.268958 / total_return 0.070385), matching the committed docs.
+- New runner `--only`/`--out` merge behavior offline: copied the committed CSV to `/tmp/perf_copy.csv` and ran `--only 2,300 --out /tmp/perf_copy.csv` twice → 34→35 rows on the first, still 35 on the second, **0 duplicate keys** on the `(n_symbols,n_bars,asset_class,allow_short,max_leverage)` key; the new row carries a runner-local `total_return` (0.000758). Committed CSV untouched (only the /tmp copy written); `/tmp/perf_copy.csv` not committed.
+- `gh pr list --state open` → `[]`; `gh issue list --state open` → `[]` (no authorization trigger fired); H202 paid/consensus authorization absent (high-water remains H201).
+- CI unchanged from Cycle 1219 (run 52485371428 is a zombie on bc4941d, not a gate; no run for 7db920b). Not re-probed beyond the sanctioned fetch.
+
+## What remains unresolved (both maintainer-blocked)
+1. **Workflow contract fix landing** — maintainer must apply `patches/0001-gates-workflow-contract-fix.patch` to `.github/workflows/gates.yml` and push `origin/main` (requires `workflows`-scoped credentials; agent token 403; controller restores `.github/workflows/**` from origin/main each session). This flips the 7 gated failures → 7 passed.
+2. **H202 paid/consensus source authorization** — pending maintainer (see `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313; N-CEN false premise stands). Free-data frontier CLOSED (H1–H201 exhausted/rejected; H189 data-blocked).
+
+## Approaches already failed / do NOT repeat
+- Editing `.github/workflows/**`, `tests/test_gates_workflow.py`, or `.github/scripts/kilo-controller.sh` (controller-restored; token lacks `workflows` scope).
+- Landing the patch with the bot token (HTTP 403); any push (push:false; 5+ cycles).
+- Fabricating H202 or running another equity cross-section / discovery scan on the exhausted universe.
+- Re-probing exhausted sources (FRED, Binance archives, Chinese futures, SEC XBRL frames/companyfacts, yfinance, broad universe — all probed/documented).
+- Re-running the full suite unchanged as ritual (fresh 5929/48/0 excluding the gated file is recorded at content-identical `7db920b`; re-running is not evidence of new content).
+- Re-running the 500×2520 cell unless the row is stale (~96s / ~447MB).
+- Editing `run_backtest_perf_profile.py` to add `metrics["total_return"]` (trips the frozen engine-consistency test); compute total_return runner-locally if needed.
+- Treating handoff-doc/control commits as project progress; mistaking 7db920b for control-only (it carries the perf-profile project content); mistaking 6d37e8c/58247f8/25ccccf for the current tip (the newest block is always part of HEAD — re-anchor via `git rev-parse HEAD`; current tip is **7db920b**); cancelling harness run 52485371428 (zombie on bc4941d — not a gate).
+- Re-implementing the engine fix (present in-tree at `src/qtr/backtest/engine.py:120/318/350/866`).
+
+## Precise next task for the next agent (Cycle 1221)
+1. Re-anchor via `git rev-parse HEAD`; expect HEAD == origin/main == **7db920b** with this handoff block uncommitted (controller checkpoint). Do not treat 7db920b as control-only (it carries the perf-profile project content).
+2. If the workflow patch lands (sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor, run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `python scripts/verify_gates_workflow_patch.py` (**CONTRACT SATISFIED / 0 violations**), then the full suite with CI coverage flags (~**5932/48/0** expected).
+3. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (Cycle 313/319/321; N-CEN false premise stands).
+4. If neither fires: STOP/close — preserve this handoff block (uncommitted) for the controller checkpoint; do not re-run unchanged suites; do not fabricate a family; do not re-probe exhausted sources; do not make control-marker-only commits; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`.
+
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization.
+
+---
+
 # Handoff — Current Session: perf-profile 500×10yr cell measured and documented (Cycle 1220, 2026-12-29 ~17:0xZ)
 
 > Re-anchor: this clone is flattened to a single root; HEAD == origin/main == **6d37e8c81b67068a506b0a0f27a31045d2673b26** (2026-12-29T14:19:42Z). Prior-cycle SHAs (58247f8, 25ccccf, 448b841, …) do not resolve — do not chase them. Working tree is dirty: 3 project files modified (uncommitted; no commit per standing rule) plus these two handoff-doc edits. See `NEXT_TASK.md` Cycle 1220 for the authoritative next task.
