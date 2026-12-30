@@ -212,3 +212,52 @@ def test_cli_only_with_invalid_schema_exits_2_and_leaves_file_untouched(
     assert "total_return" in stderr
     assert pd.read_csv(target).equals(existing)
     assert _tmp_files(tmp_path) == []
+
+
+def test_cli_only_cell_failure_exits_2_and_leaves_file_untouched(tmp_path, monkeypatch, capsys):
+    target = tmp_path / "results.csv"
+    _write(target, _frame([(10, 252, "equity", False, 1.0, 1.0, 1.0, 1, 0.1, 0.0)]))
+
+    def failing_benchmark(*a, **k):
+        raise RuntimeError("engine exploded")
+
+    monkeypatch.setattr(rbp, "run_benchmark", failing_benchmark)
+
+    old_argv = sys.argv
+    sys.argv = ["run_backtest_perf_profile.py", "--only", "10,252", "--out", str(target)]
+    try:
+        with pytest.raises(SystemExit) as excinfo:
+            rbp.main()
+    finally:
+        sys.argv = old_argv
+
+    assert excinfo.value.code == 2
+    stderr = capsys.readouterr().err
+    assert "benchmark failed" in stderr
+    assert "engine exploded" in stderr
+    assert pd.read_csv(target).equals(
+        _frame([(10, 252, "equity", False, 1.0, 1.0, 1.0, 1, 0.1, 0.0)])
+    )
+    assert _tmp_files(tmp_path) == []
+
+
+def test_cli_only_cell_failure_without_target_exits_2(tmp_path, monkeypatch):
+    target = tmp_path / "results.csv"
+    assert not target.exists()
+
+    def failing_benchmark(*a, **k):
+        raise RuntimeError("engine exploded")
+
+    monkeypatch.setattr(rbp, "run_benchmark", failing_benchmark)
+
+    old_argv = sys.argv
+    sys.argv = ["run_backtest_perf_profile.py", "--only", "10,252", "--out", str(target)]
+    try:
+        with pytest.raises(SystemExit) as excinfo:
+            rbp.main()
+    finally:
+        sys.argv = old_argv
+
+    assert excinfo.value.code == 2
+    assert not target.exists()
+    assert _tmp_files(tmp_path) == []

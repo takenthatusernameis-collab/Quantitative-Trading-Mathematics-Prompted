@@ -268,8 +268,17 @@ def main() -> int:
             )
             results.append(metrics)
         except Exception as e:
+            if args.only is not None:
+                parser.error(f"benchmark failed for {n_sym} symbols x {n_bar} bars: {e}")
             print(f"  FAILED: {e}")
-            results.append({"n_symbols": n_sym, "n_bars": n_bar, "error": str(e)})
+            results.append(
+                {
+                    **{c: float("nan") for c in RESULT_COLUMNS},
+                    "n_symbols": n_sym,
+                    "n_bars": n_bar,
+                    "error": str(e),
+                }
+            )
 
     if long_short_matrix:
         print()
