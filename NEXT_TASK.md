@@ -207,7 +207,23 @@
   2. If the maintainer lands the workflow patch (sha256 → 62bd6f94…): re-anchor, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations), then the full suite with CI coverage flags (~5932/48/0 expected).
   3. If H202 is authorized: bump H201→H202 in AGENTS.md + HYPOTHESIS_SPEC.md together and open H202 per NEW_FAMILY_RESEARCH_REGISTER.md (Cycle 313/319/321; N-CEN false premise stands).
   4. If neither fires: STOP/close — preserve the 3-file diff or the clean tree; do not re-run unchanged suites; do not fabricate a family; do not re-probe exhausted sources.
-- Free-data program status: CLOSED (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source).
+- Free-data program status: CLOSED (Cycle 313). H1–H201 exhausted/rejected; H189 data-blocked; H199 clean REJECT 4/8; H200 clean REJECT 3/8; H201 REJECT 4/8. Next unused H-ID: H202 (requires maintainer-authorized paid/consensus source). Do not re-open N-CEN (Cycle 319 false premise) or re-probe exhausted sources.
+
+# NEXT_TASK.md — Cycle 1233 (2026-12-30 ~02:0xZ) — re-anchor at controller checkpoint 7eab392; both maintainer triggers still unfired; STOP/close; no project change
+
+- Re-anchor: HEAD == origin/main == **7eab39222e5d4610240cc74cbd45482eaef3feb5** (2026-12-30T01:59:28Z), the controller checkpoint carrying the Cycle 1232 block (`NEXT_TASK.md` only, +15/−1). `git status --porcelain` empty (clean tree); `git rev-list --left-right --count origin/main...HEAD` → `0	0`; `git log HEAD..origin/main` → empty (no new maintainer commits); `git fetch origin main` clean. **The Cycle 1232 anchor be4d745d is stale — do not cite it.** Project content vs `bf53095`: `git diff --stat bf53095 HEAD -- src tests scripts run_*.py patches .github/workflows` → empty (only NEXT_TASK.md doc changes above it).
+- Fresh first-hand this session (verified, not transferred):
+  - `git fetch origin main` clean; `git rev-parse HEAD origin/main` → both 7eab392; ahead/behind `0	0`; `git log HEAD..origin/main` → empty.
+  - `sha256sum .github/workflows/gates.yml` → **0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9** (UNPATCHED; patched → 62bd6f94…/blob 1b72c9b). `git apply --check patches/0001-gates-workflow-contract-fix.patch` → APPLIES_CLEAN; patch NOT landed by maintainer.
+  - `gh pr list --state open` / `gh issue list --state open` → both empty (no H202 paid/consensus authorization trigger).
+  - `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**, exit 0.
+- Decision: STOP/close per Cycle 1227 condition 4. Neither maintainer trigger fired. No project/test/workflow/patch change; no commit/push (not authorized; controller checkpoints handoff docs). Do not re-run unchanged suites; do not fabricate H202; do not re-probe exhausted sources; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; do not make control-marker-only commits; do not chase the stale be4d745d/1516f32/d7f69b0 SHAs. The only sanctioned check is one bounded `git fetch origin main` (done this session).
+- What remains unresolved: (a) land the gates workflow patch (maintainer, workflows-scoped; live sha 0ecc409b… → 62bd6f94…/blob 1b72c9b); (b) H202 paid/consensus authorization (high-water H201).
+- Precise next task for the next agent (Cycle 1233):
+  1. Re-anchor via `git rev-parse HEAD`; expect HEAD == origin/main == **7eab392** (re-verify every session; do not trust quoted SHAs).
+  2. If the maintainer lands the patch (sha256 → 62bd6f94…/blob 1b72c9b): re-anchor, run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `python scripts/verify_gates_workflow_patch.py` (**CONTRACT SATISFIED / 0 violations**), then the full suite (~**5932/48/0** expected).
+  3. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands).
+  4. If neither fires: STOP/close — preserve this block for the controller checkpoint; do not re-run unchanged suites; do not fabricate H202; do not re-probe exhausted sources; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; do not make control-marker-only commits; do not chase prior SHAs without re-checking. The only sanctioned check is one bounded `git fetch origin main`.
 
 # NEXT_TASK.md — Cycle 1219 (2026-12-29 14:2xZ) — re-anchor at HEAD 58247f8 (carries the Cycle 1218 block); fresh first-hand checks; both triggers unfired; STOP/close; no project content
 
