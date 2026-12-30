@@ -1,3 +1,35 @@
+# Handoff — Current Session: Cycle 1277 assignment executed at 90d0374 (controller-committed handoff block); both maintainer triggers still unfired; STOP/close (Cycle 1278, 2026-12-30 ~18:0xZ)
+
+> Re-anchor (first-hand; trigger check only, NOT a re-run of the unchanged suite): `git fetch origin main` clean; HEAD == origin/main == **90d03744589ac243dfa698ee30bee30ffb45a8cd** (`git rev-list --left-right --count origin/main...HEAD` → `0 0`); `git show --stat 90d0374` → HANDOFF_CURRENT_SESSION.md +32/−0 and NEXT_TASK.md +16/−0 only (the controller-committed Cycle 1277 handoff block; handoff-only, NOT project progress); `git diff c4fabd3 90d0374 --stat` → the same two files. Project content tip remains **a4ebd5e** (the flattened snapshot); c4fabd3/90d0374 are doc-only on top. Working tree clean before this block. Board read: empty (main busy, no messages). See `NEXT_TASK.md` Cycle 1278 for the authoritative next task.
+
+## What changed
+Handoff documentation only (this block). No project/test/workflow/patch content, no commit/push by the prior agent; this block is prepared for the controller checkpoint. The Cycle 1277 assignment (re-anchor, trigger check, STOP/close) is complete and documented.
+
+## What was actually verified (first-hand this session)
+- Re-anchor: HEAD == origin/main == 90d03744589ac243dfa698ee30bee30ffb45a8cd (0 0); fetch clean; `git show --stat 90d0374` → handoff-only (2 files, +48/−0); `git diff c4fabd3 90d0374` → those two files only; tree clean before this block.
+- Trigger check: gates.yml sha256 0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9 (UNPATCHED; patched target 62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b / blob 1b72c9b); `grep -c H202 HYPOTHESIS_SPEC.md` → 0 (high-water H201); `gh pr list --state open` / `gh issue list --state open` → empty; board empty. Neither maintainer trigger fired.
+- Cheap content checks: inventory IN SYNC H201; verifier PATCH VERIFIED / 0 violations (live gates.yml still reports the 7 maintainer-gated assertions by design); perf gate PASSED (100×252, 0.411s, 10.7MB, 13668 trades); ruff check + format --check clean (428 files). Full/focused suite NOT re-run (unchanged; prior 931/7 unpatched, 938/0 patched at content-identical tips).
+
+## What remains unresolved (both maintainer-blocked)
+1. Workflow contract fix landing (maintainer, workflows-scoped; live sha 0ecc409b… → 62bd6f94…/blob 1b72c9b); unpatched `tests/test_gates_workflow.py` → 7 failed by design.
+2. H202 paid/consensus authorization (high-water H201; free-data program CLOSED; H1–H201 exhausted/rejected; H189 data-blocked).
+
+## One precise next task (Cycle 1278)
+1. Re-anchor via `git rev-parse HEAD`; expect **90d0374** (or a new tip if the maintainer pushed). Do NOT chase quoted SHAs from older handoffs — they do not resolve in this flattened clone.
+2. If the workflow patch lands (sha256 → 62bd6f94… / blob 1b72c9b): re-anchor, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations), then the focused set from inside the landed tree (expect 938/0). Do not re-run the full suite as ritual.
+3. If H202 is authorized: bump H201→H202 in AGENTS.md + HYPOTHESIS_SPEC.md together; open H202 per NEW_FAMILY_RESEARCH_REGISTER.md.
+4. If neither fires and no commit/push authorization: STOP/close, leave the tree clean, do not re-run unchanged suites or re-anchor as ritual, do not edit .github/workflows/** or tests/test_gates_workflow.py, do not fabricate H202 or re-probe exhausted sources, do not make control-marker-only commits, no push.
+
+## Approaches already failed / do NOT repeat
+- Editing .github/workflows/**, tests/test_gates_workflow.py, or .github/scripts/kilo-controller.sh (controller-restored; token lacks workflows scope); landing the patch with the bot token (HTTP 403); any push (push:false; many cycles).
+- Fabricating H202 or re-probing exhausted sources; re-running the full/unchanged suite as ritual; re-running the 500×2520 cell unless stale (~96s/~447MB).
+- Adding metrics["total_return"] (trips the frozen total-return consistency test); filtering the perf CSV by symbols/bars; re-testing merge_rows/parse_cell without the new schema/atomic-write cases.
+- Chasing quoted SHAs that do not resolve in the flattened clone (ee69d06/bec6b04/8b64bd9/c4f8b28/3b26bc2/90d0374 lineage); treating handoff-doc/control commits (90d0374, c4fabd3) as project progress.
+- Running the focused set on a bare interpreter lacking numpy/ruff/yfinance (install them first — this clone's /usr/bin/python lacked them at session start).
+- Making control-marker-only commits; reformatting unrelated files; appending another handoff block without fresh first-hand evidence.
+
+---
+
 # Handoff — Current Session: Cycle 1276 handoff committed at c4fabd3 (handoff-only); both maintainer triggers unfired; STOP/close (Cycle 1277, 2026-12-30 ~17:5xZ)
 
 > Re-anchor (first-hand; trigger check only, NOT a re-run of the unchanged suite): `git fetch origin main` clean; HEAD **c4fabd3747008f32462134e045b690d1fdcfc2fe**, one commit ahead of origin/main **a4ebd5e134fa94ed4a8ed2f8123c07ac3b03a05b** (`git rev-list --left-right --count origin/main...HEAD` → `0 1`); `git show --stat c4fabd3` → HANDOFF_CURRENT_SESSION.md +32/−0 and NEXT_TASK.md +15/−2 only (the committed Cycle 1276 handoff; handoff-only, NOT project progress); `git diff a4ebd5e c4fabd3 --stat` → the same two files. Working tree clean before this block. Board read: empty (main only). The SHAs quoted in older handoffs (ee69d06/bec6b04/8b64bd9/c4f8b28) do **NOT** resolve in this flattened clone — re-anchor via `git rev-parse HEAD`. See `NEXT_TASK.md` Cycle 1277 for the authoritative next task.
