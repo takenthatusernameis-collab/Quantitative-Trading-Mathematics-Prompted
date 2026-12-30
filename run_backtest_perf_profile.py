@@ -24,6 +24,19 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 
 from qtr.backtest.engine import AssetClass, BacktestConfig, CostModel, run_backtest
 
+RESULT_COLUMNS = [
+    "n_symbols",
+    "n_bars",
+    "asset_class",
+    "allow_short",
+    "max_leverage",
+    "elapsed_seconds",
+    "peak_memory_mb",
+    "trades",
+    "sharpe",
+    "total_return",
+]
+
 
 def generate_synthetic_data(
     n_symbols: int, n_bars: int, freq: str = "1D"
@@ -161,15 +174,31 @@ def parse_cell(value: str) -> tuple[int, int]:
         n_symbols, n_bars = (int(part) for part in value.split(","))
     except ValueError as exc:
         raise argparse.ArgumentTypeError("--only expects SYMBOLS,BARS") from exc
+    if n_symbols <= 0 or n_bars <= 0:
+        raise argparse.ArgumentTypeError("--only expects positive SYMBOLS,BARS")
     return n_symbols, n_bars
 
 
 def merge_rows(existing: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
     if existing.empty:
         return new
+    missing = [column for column in RESULT_COLUMNS if column not in existing.columns]
+    if missing:
+        raise ValueError("results CSV is missing required columns: " + ", ".join(missing))
     key = ["n_symbols", "n_bars", "asset_class", "allow_short", "max_leverage"]
     keep = ~existing.set_index(key).index.isin(new.set_index(key).index)
     return pd.concat([existing[keep], new], ignore_index=True)
+
+
+def write_results_csv(results: pd.DataFrame, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f"{path.name}.tmp-{os.getpid()}")
+    try:
+        results.to_csv(temporary, index=False)
+        os.replace(temporary, path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
 
 def main() -> int:
@@ -283,11 +312,13 @@ def main() -> int:
 
     # Save results
     if args.only is not None and args.out.exists() and args.out.stat().st_size > 0:
-        results_df = merge_rows(pd.read_csv(args.out), pd.DataFrame(results))
+        try:
+            results_df = merge_rows(pd.read_csv(args.out), pd.DataFrame(results))
+        except (OSError, ValueError, pd.errors.ParserError) as exc:
+            parser.error(f"cannot merge into {args.out}: {exc}")
     else:
         results_df = pd.DataFrame(results)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    results_df.to_csv(args.out, index=False)
+    write_results_csv(results_df, args.out)
 
     print()
     print("=" * 70)

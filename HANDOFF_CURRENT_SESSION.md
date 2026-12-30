@@ -1,3 +1,51 @@
+# Handoff — Current Session: perf-profile atomic write + merge/schema guards implemented (Cycle 1257, 2026-12-30 ~08:0xZ)
+
+> Re-anchor: `git fetch origin main` clean; HEAD == origin/main == **283edcb267802600b2ec7c2cca8443098a4e41e6** (doc-only controller checkpoint on 7fda0b2). Working tree clean before this block; this block plus two code/test files are the only changes (uncommitted — no commit/push per standing rule). Project content tip remains **549bc9a** (`git diff --stat 549bc9a HEAD -- src tests scripts run_*.py patches .github/workflows` was empty before this block; now includes the new test file and the runner diff). See `NEXT_TASK.md` Cycle 1256 for the maintainer-gated state (workflow patch sha `0ecc409b…` unpatched; H202 not authorized).
+
+## What changed (real, durable; not control markers)
+- `run_backtest_perf_profile.py`:
+  - Added `RESULT_COLUMNS` (the exact schema the runner emits).
+  - `parse_cell` now rejects non-positive `SYMBOLS,BARS` with a clear `argparse` error (`--only expects positive SYMBOLS,BARS`) instead of running a 0/negative-symbol backtest.
+  - `merge_rows` now raises `ValueError("results CSV is missing required columns: ...")` if the existing CSV lacks any `RESULT_COLUMNS` entry, instead of silently producing NaN-filled columns / a later `KeyError`.
+  - New `write_results_csv(df, path)`: writes to `<name>.tmp-<pid>` in the same directory and `os.replace`s it onto the target (atomic replace; temp cleaned in `finally`), so a crash/kill mid-write cannot truncate the committed baseline `.experiments/backtest_perf_profile.csv` used by `scripts/backtest_perf_regression_gate.py`.
+  - `main` wraps the merge in `try/except (OSError, ValueError, pd.errors.ParserError)` and calls `parser.error(...)` (exit 2, usage + message) instead of a traceback; the schema-invalid / directory-`--out` cases now fail cleanly.
+- `tests/test_run_backtest_perf_profile_write.py` (new, 13 tests): atomic replace + no temp left; original file intact when `os.replace` fails (monkeypatched); missing parent dirs created; `merge_rows` rejects missing `total_return` and missing `max_leverage`; empty-frame path still returns `new`; `parse_cell` rejects `0,252`/`-1,252`/`100,0`/`100,-252`; CLI `--only` merge into a valid CSV (2 rows, 0 dup keys, `total_return` non-null, no temp) and CLI `--only` into a schema-invalid CSV exits 2 with "cannot merge into"/"total_return" in stderr and leaves the file byte-equal.
+
+## What was actually verified (first-hand)
+- `python -m pytest -q -W error tests/test_run_backtest_perf_profile_write.py tests/test_run_backtest_perf_profile_merge.py` → **19 passed / 0 failed** (13 new + 6 pre-existing).
+- `python -m ruff check run_backtest_perf_profile.py tests/test_run_backtest_perf_profile_write.py` → clean; `ruff format --check` → clean (test file reformatted once).
+- `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.305s < 5s, 10.7MB, 13668 trades).
+- Real CLI smoke (copy of the committed CSV → `/tmp/smoke.csv`, `--only 10,252`): exit 0, **34 rows**, **0 duplicate keys**, `total_return` all non-null, no `.tmp-` files. Committed CSV untouched (`git status` shows only the runner + new test).
+- `tests/test_script_test_coverage.py` + `tests/test_runner_import_contract.py` → **319 passed / 0 failed**.
+- Full non-gated suite (with the change), definitive run `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → **5945 passed / 51 skipped / 0 failed, EXIT 0** (428.90s). The gated file alone: `pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed**, exactly the maintainer-gated contract assertions; `tests/test_verify_gates_workflow_patch.py` → **19 passed / 0 failed**. Do NOT use `-k "not gates_workflow"`: it also deselects `test_verify_gates_workflow_patch.py` (its node id contains that substring) and hides 19 real tests.
+
+## Behavior changes / caveats for the next agent
+- A results CSV missing any `RESULT_COLUMNS` entry (e.g. an old pre-Cycle-1220 export without `total_return`) is now a clear exit-2 error instead of a silent NaN merge. The committed baseline has all columns, so this does not affect the repo.
+- `--out` pointing at a symlink now replaces the symlink atomically rather than writing through it; no repo path uses a symlink for the perf CSV.
+- `run_backtest_perf_profile.py` default full-matrix path is unchanged in output content (same rows/columns); only the write mechanism changed.
+
+## What remains unresolved
+1. Workflow contract patch not landed (maintainer, workflows-scoped; live sha `0ecc409b…`, patched `62bd6f94…`/blob `1b72c9b`); unpatched `tests/test_gates_workflow.py` → 7 failed by design.
+2. H202 paid/consensus authorization absent (high-water H201; free-data program closed).
+3. Resolved this cycle: full non-gated suite green (**5945 passed / 51 skipped / 0 failed**, `--ignore=tests/test_gates_workflow.py`); patch verifier 19/0; gated file 7 failed by design. Remaining: commit/push authorization for the two changed files (standing rule: no commit/push without explicit authorization).
+
+## One precise next task (Cycle 1258)
+1. Confirm the recorded full-suite counts (**5945 passed / 51 skipped / 0 failed** with `--ignore=tests/test_gates_workflow.py`; gated file 7 failed by design; patch verifier 19/0). If the tree changed since this block, re-run that exact command before citing any count; do not use `-k "not gates_workflow"`.
+2. If the maintainer lands the workflow patch (sha256 → `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` / blob `1b72c9b`): re-anchor, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations), then the full suite with CI coverage flags.
+3. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands).
+4. If neither fires and no commit/push authorization: preserve the two changed files (uncommitted) and close; do not re-run the unchanged suite as ritual, do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`, do not fabricate H202 or re-probe exhausted sources, do not make control-marker-only commits.
+
+## Approaches already failed / do NOT repeat
+- Editing `.github/workflows/**`, `tests/test_gates_workflow.py`, or `.github/scripts/kilo-controller.sh` (controller-restored; token lacks `workflows` scope); landing the patch with the bot token (HTTP 403); any push (push:false; many cycles).
+- Fabricating H202 or running another equity cross-section/discovery scan on the exhausted universe; re-probing exhausted sources (FRED, Binance, Chinese futures, SEC XBRL frames/companyfacts, yfinance, broad universe — all probed/documented).
+- Re-running the full/unchanged suite as ritual before a real change (baselines are recorded at content-identical tips); re-running the 500×2520 cell unless the row is stale (~96s / ~447MB).
+- Adding `metrics["total_return"]` to the perf-profile metrics dict (trips `test_engine_total_return_consistency.py`); the runner-local computation in `run_benchmark` is the correct pattern.
+- Filtering the perf CSV by `symbols`/`bars` instead of `n_symbols`/`n_bars`; re-testing `merge_rows`/`parse_cell` without the new schema/atomic-write cases.
+- Treating handoff-doc/control commits as project progress; mistaking doc-only checkpoints (283edcb/7fda0b2/ac5574c/dcb3dfe/…) for the content tip (content tip is **549bc9a**); mistaking 8220577 as resolvable (not in this clone); cancelling harness run 52666761208 (harness activation, not a gate).
+- Introducing a new test-less runner or an allowlist entry to make coverage pass; deleting/ignoring validation to make the 7 gated failures disappear.
+
+---
+
 # Handoff — Current Session: STOP/close confirmed at 7fda0b2 (doc-only controller checkpoint); content tip 549bc9a; both maintainer triggers still unfired (Cycle 1256, 2026-12-30 ~07:50Z)
 
 > Re-anchor: HEAD == origin/main == **7fda0b2b3bade77cedb2bd37ae84856736f2aabe** (2026-12-30T07:47:45Z), a doc-only controller checkpoint on ac5574c (which cleaned the malformed Cycle 1254 transcript; dcb3dfe was the prior cleanup). Working tree clean before this block; this block is handoff docs only (uncommitted for the controller checkpoint). Project content tip remains **549bc9a** (`git diff --stat 549bc9a HEAD -- src tests scripts run_*.py patches .github/workflows` → empty; `git cat-file -t 549bc9a` → commit). See `NEXT_TASK.md` Cycle 1256 for the authoritative next task.
