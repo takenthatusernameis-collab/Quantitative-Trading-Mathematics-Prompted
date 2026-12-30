@@ -1,13 +1,13 @@
-# Handoff — Current Session: STOP/close confirmed at ee69d06; doc-only commits; both maintainer triggers unfired (Cycle 1274, 2026-12-30 ~15:5xZ)
+# Handoff — Current Session: STOP/close confirmed at bec6b04; doc-only commits; both maintainer triggers unfired (Cycle 1275, 2026-12-30 ~15:5xZ)
 
-> Re-anchor (first-hand; trigger check only, NOT a re-run of the unchanged suite): `git fetch origin main` clean; HEAD == origin/main == **ee69d06479666d934ff575b70d6b3e6711bd39ac** (0 0); last commits 5342cde / e4fe68a / ee69d06 are handoff-doc-only (each `git show --stat` shows only `HANDOFF_NEXT_AGENT.md` + `NEXT_TASK.md`); content tip for project files remains **c4f8b28** (committed 1267 ruff-format fix); `git diff 8b64bd9 ee69d06 -- src tests scripts run_*.py patches .github/workflows` → 0 lines; `git status --porcelain` → empty before this block. Board read: empty (only `main` busy, no messages). See `NEXT_TASK.md` Cycle 1274 for the authoritative next task.
+> Re-anchor (first-hand; trigger check only, NOT a re-run of the unchanged suite): `git fetch origin main` clean; HEAD == origin/main == **bec6b04862820100cad68c606d12d42552ce38a5** (0 0); last commits are handoff-doc-only; content tip for project files remains **c4f8b28** (committed 1267 ruff-format fix); `git diff 8b64bd9 bec6b04 -- src tests scripts run_*.py patches .github/workflows` → 0 lines; `git status --porcelain` → empty before this block. Board read: empty (only `main` busy, no messages). See `NEXT_TASK.md` Cycle 1275 for the authoritative next task.
 
 ## What changed
 Handoff documentation only (this block). No new project/test/workflow/patch content, no commit/push (no authorization; controller checkpoints). The Stop/close condition is unchanged and both maintainer triggers remain unfired.
 
 ## What was actually verified (first-hand this session)
-- Re-anchor: HEAD == origin/main == **ee69d06479666d934ff575b70d6b3e6711bd39ac** (0 0); `git log HEAD..origin/main` → empty (no maintainer commits); working tree clean before this block.
-- Content-tip check: `git diff 8b64bd9 HEAD -- src tests scripts run_*.py patches .github/workflows` → empty (ee69d06 content-identical to 8b64bd9, which is content-identical to c4f8b28 for project files).
+- Re-anchor: HEAD == origin/main == **bec6b04862820100cad68c606d12d42552ce38a5** (0 0); `git log HEAD..origin/main` → empty (no maintainer commits); working tree clean before this block.
+- Content-tip check: `git diff 8b64bd9 HEAD -- src tests scripts run_*.py patches .github/workflows` → empty (bec6b04 content-identical to 8b64bd9, which is content-identical to c4f8b28 for project files).
 - Trigger check: `sha256sum .github/workflows/gates.yml` → **0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9 (UNPATCHED; patched → 62bd6f94…/blob 1b72c9b)**; `grep -c H202 HYPOTHESIS_SPEC.md` → **0** (high-water H201). Neither fired.
 - Board read: empty (no peer assignments/triggers).
 
