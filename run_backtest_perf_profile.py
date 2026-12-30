@@ -300,12 +300,8 @@ def main() -> int:
         except Exception as exc:
             print(f"  FAILED: {exc}")
             if args.only is not None:
-                parser.error(
-                    f"benchmark failed for {n_sym} symbols x {n_bar} bars: {exc}"
-                )
-            results.append(
-                _failure_row(n_sym, n_bar, AssetClass.EQUITY, False, 1.0, exc)
-            )
+                parser.error(f"benchmark failed for {n_sym} symbols x {n_bar} bars: {exc}")
+            results.append(_failure_row(n_sym, n_bar, AssetClass.EQUITY, False, 1.0, exc))
 
     if long_short_matrix:
         print()
