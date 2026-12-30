@@ -169,6 +169,36 @@ def run_benchmark(
     return metrics
 
 
+def _failure_row(
+    n_symbols: int,
+    n_bars: int,
+    asset_class: AssetClass,
+    allow_short: bool,
+    max_leverage: float,
+    error: BaseException,
+) -> dict:
+    """Build a schema-complete row for a failed benchmark cell.
+
+    Every ``RESULT_COLUMNS`` entry is present (numeric metrics NaN, the
+    attempted configuration and the error string populated) so the CSV keeps
+    the engine schema and the summary can still filter on ``allow_short`` and
+    ``asset_class`` when a cell fails.
+    """
+    return {
+        "n_symbols": n_symbols,
+        "n_bars": n_bars,
+        "asset_class": asset_class.value,
+        "allow_short": allow_short,
+        "max_leverage": max_leverage,
+        "elapsed_seconds": float("nan"),
+        "peak_memory_mb": float("nan"),
+        "trades": float("nan"),
+        "sharpe": float("nan"),
+        "total_return": float("nan"),
+        "error": str(error),
+    }
+
+
 def parse_cell(value: str) -> tuple[int, int]:
     try:
         n_symbols, n_bars = (int(part) for part in value.split(","))
@@ -267,17 +297,14 @@ def main() -> int:
                 n_sym, n_bar, AssetClass.EQUITY, allow_short=False, max_leverage=1.0
             )
             results.append(metrics)
-        except Exception as e:
+        except Exception as exc:
+            print(f"  FAILED: {exc}")
             if args.only is not None:
-                parser.error(f"benchmark failed for {n_sym} symbols x {n_bar} bars: {e}")
-            print(f"  FAILED: {e}")
+                parser.error(
+                    f"benchmark failed for {n_sym} symbols x {n_bar} bars: {exc}"
+                )
             results.append(
-                {
-                    **{c: float("nan") for c in RESULT_COLUMNS},
-                    "n_symbols": n_sym,
-                    "n_bars": n_bar,
-                    "error": str(e),
-                }
+                _failure_row(n_sym, n_bar, AssetClass.EQUITY, False, 1.0, exc)
             )
 
     if long_short_matrix:
