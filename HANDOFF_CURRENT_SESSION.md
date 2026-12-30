@@ -1,3 +1,29 @@
+# Handoff — Current Session: STOP/close confirmed at 7fda0b2 (doc-only controller checkpoint); content tip 549bc9a; both maintainer triggers still unfired (Cycle 1256, 2026-12-30 ~07:50Z)
+
+> Re-anchor: HEAD == origin/main == **7fda0b2b3bade77cedb2bd37ae84856736f2aabe** (2026-12-30T07:47:45Z), a doc-only controller checkpoint on ac5574c (which cleaned the malformed Cycle 1254 transcript; dcb3dfe was the prior cleanup). Working tree clean before this block; this block is handoff docs only (uncommitted for the controller checkpoint). Project content tip remains **549bc9a** (`git diff --stat 549bc9a HEAD -- src tests scripts run_*.py patches .github/workflows` → empty; `git cat-file -t 549bc9a` → commit). See `NEXT_TASK.md` Cycle 1256 for the authoritative next task.
+
+## What changed
+Handoff documentation only (this block). No new project/test/workflow/patch content. The 7fda0b2 one-line controller checkpoint is doc-only; no project content.
+
+## What was actually verified (first-hand this session)
+- Re-anchor: `git fetch origin main` clean; `git rev-parse HEAD origin/main` → both **7fda0b2b3bade77cedb2bd37ae84856736f2aabe**; `git rev-list --left-right --count HEAD...origin/main` → 0 0; `git log HEAD..origin/main` empty (no new maintainer commits); `git status --porcelain` empty before this block; `git diff --stat 549bc9a HEAD -- src tests scripts run_*.py patches .github/workflows` → empty; `git cat-file -t 549bc9a` → commit.
+- `sha256sum .github/workflows/gates.yml` → **0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9 (UNPATCHED; patched → 62bd6f94…/blob 1b72c9b)**; `git apply --check patches/0001-gates-workflow-contract-fix.patch` → APPLIES_CLEAN; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: resolves all 7 violation(s); a maintainer must land it with workflows-scoped credentials** (exit 0); live file still reports exactly 7 violations.
+- Unpatched `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed**, exactly the maintainer-gated contract assertions; by design, not a project regression.
+- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**; `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.295s, 10.7MB, 13668 trades).
+- `gh pr list --state open` / `gh issue list --state open` → both empty; `git log HEAD..origin/main` → empty; H202 authorization absent (high-water H201).
+
+## What remains unresolved (both maintainer-blocked)
+1. Workflow contract fix landing (`patches/0001-gates-workflow-contract-fix.patch`, maintainer, workflows-scoped credentials) — flips `test_gates_workflow.py` 7 failed → 7 passed.
+2. H202 paid/consensus source authorization. Free-data frontier CLOSED (H1–H201 exhausted/rejected; H189 data-blocked).
+
+## One precise next task (Cycle 1257, maintainer-gated)
+1. Re-anchor at 7fda0b2; if `git log HEAD..origin/main` is non-empty (maintainer push), re-anchor to the new tip before anything else. Do not treat doc-only checkpoints (7fda0b2/ac5574c/dcb3dfe) as project content; content tip is 549bc9a.
+2. If the workflow patch lands (sha256 → 62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b / blob 1b72c9b): run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `python scripts/verify_gates_workflow_patch.py` (**CONTRACT SATISFIED / 0 violations**), then the full suite with CI coverage flags only if the tree changed (~**5936/48/0** expected).
+3. If H202 authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands).
+4. If neither fires: STOP/close — preserve this block (uncommitted); do not re-run unchanged suites; do not fabricate a family; do not re-probe exhausted sources; do not make control-marker-only commits; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`.
+
+The only sanctioned verification is a single bounded `git fetch origin main` to check for maintainer authorization.
+
 # Handoff — Current Session: STOP/close confirmed at c12754f; merge test committed; both maintainer triggers unfired (Cycle 1223, 2026-12-29 ~19:5xZ)
 
 > Re-anchor: HEAD == origin/main == **c12754f8711f6c1477a33a0a0100c07b032c9ee9** (2026-12-29T18:08:12Z), the controller checkpoint carrying the Cycle 1222 block. Working tree clean before this block; this block is handoff docs only (uncommitted for the controller checkpoint). Project content vs 7db920b: `tests/test_run_backtest_perf_profile_merge.py` committed (Cycle 1222 optional hardening item 4); otherwise content-identical to 7db920b. See `NEXT_TASK.md` Cycle 1223 for the authoritative next task.
