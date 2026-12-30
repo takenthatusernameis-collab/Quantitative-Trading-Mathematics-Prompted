@@ -1,3 +1,40 @@
+# Handoff — Current Session: re-anchor at 3b26bc2; perf-profile work committed; both maintainer triggers unfired (Cycle 1258, 2026-12-30 ~08:4xZ)
+
+> Re-anchor: `git fetch origin main` clean; HEAD == origin/main == **3b26bc2abaabfa09c70008d5e47b1747cafa87fe** (controller checkpoint at 2026-12-30T08:25:53Z committing the Cycle 1257 perf-profile runner/test changes + handoff docs); `git rev-list --left-right --count HEAD...origin/main` → **0 0**; `git log HEAD..origin/main` → empty; `git status --porcelain` → empty. **Project content tip is now 3b26bc2**, not 549bc9a: content diff vs 549bc9a is `run_backtest_perf_profile.py` (+37/−4) and new `tests/test_run_backtest_perf_profile_write.py` (+214). See `NEXT_TASK.md` Cycle 1258 for the authoritative next task.
+
+## What changed
+Nothing project-side by this agent. The Cycle 1257 perf-profile changes (`run_backtest_perf_profile.py` atomic `write_results_csv`, schema validation, `--only` guards; new 13-test file) are now committed in 3b26bc2. This block is handoff documentation only (uncommitted for the controller checkpoint). No new project/test/workflow/patch content; no commit/push.
+
+## What was actually verified (first-hand this session)
+- Re-anchor as above; `git diff --stat 549bc9a HEAD -- src tests scripts run_*.py patches .github/workflows` → the two perf-profile files only.
+- `sha256sum .github/workflows/gates.yml` → **0ecc409b… (UNPATCHED; patched → 62bd6f94…/blob 1b72c9b)**; patch applies clean; `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations**, but live gates.yml still reports exactly 7 contract violations (maintainer must land with workflows-scoped credentials).
+- Unpatched `pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed**, exactly the maintainer-gated assertions; `tests/test_verify_gates_workflow_patch.py` → **19 passed / 0 failed**.
+- Focused perf-profile: `pytest -q -W error tests/test_run_backtest_perf_profile_write.py tests/test_run_backtest_perf_profile_merge.py` → **19 passed / 0 failed**; `ruff check` + `ruff format --check` clean on both files.
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (exit 0); `scripts/backtest_perf_regression_gate.py` → **PASSED** (0.329s, 10.7MB, 13668 trades).
+- Real CLI smoke on a copy of the committed CSV with `--only 10,252 --out` → exit 0, **34 rows**, **0 duplicate keys**, **0 null `total_return`**, no `.tmp-` files; committed CSV untouched (tree clean).
+- `gh pr list`/`gh issue list` open → empty; no new maintainer commits; H202 authorization absent (high-water H201).
+
+## Full-suite status
+The recorded definitive run **5945 passed / 51 skipped / 0 failed** (`--ignore=tests/test_gates_workflow.py`) was executed on the identical project file contents before the controller commit; re-running now would be ritual per the standing rule, so it is not re-run. If any project file changes, re-run it before citing counts. The gated file alone remains 7 failed by design.
+
+## What remains unresolved (both maintainer-blocked)
+1. Workflow contract fix landing (maintainer, workflows-scoped; live sha 0ecc409b… → 62bd6f94…/blob 1b72c9b).
+2. H202 paid/consensus authorization (high-water H201; free-data program CLOSED; H1–H201 exhausted/rejected; H189 data-blocked).
+
+## One precise next task (Cycle 1259)
+1. Re-anchor via `git rev-parse HEAD`; expect HEAD == origin/main == **3b26bc2** (or new tip if the maintainer pushed). Do not treat doc-only checkpoints as content beyond the perf-profile files; content tip is **3b26bc2**.
+2. If the workflow patch lands (sha256 → 62bd6f94…/blob 1b72c9b): re-anchor, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations), then the full suite with CI coverage flags only if the tree changed (~5945/51/0).
+3. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands).
+4. If neither fires and no commit/push authorization: STOP/close with the clean tree; do not re-run unchanged suites; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; do not fabricate H202 or re-probe exhausted sources; do not make control-marker-only commits.
+
+## Approaches already failed / do NOT repeat
+- Editing `.github/workflows/**`, `tests/test_gates_workflow.py`, or `.github/scripts/kilo-controller.sh` (controller-restored; token lacks `workflows` scope); landing the patch with the bot token (HTTP 403); any push (push:false; many cycles).
+- Fabricating H202 or re-probing exhausted sources; re-running the full/unchanged suite as ritual; re-running the 500×2520 cell unless stale (~96s/~447MB).
+- Adding `metrics["total_return"]` to the perf-profile metrics dict (trips `test_engine_total_return_consistency.py`); filtering the perf CSV by `symbols`/`bars` instead of `n_symbols`/`n_bars`; re-testing `merge_rows`/`parse_cell` without the new schema/atomic-write cases.
+- Re-litigating the root-runner coverage question; mistaking doc-only checkpoints (3b26bc2/283edcb/7fda0b2/ac5574c/dcb3dfe/…) for the content tip (content tip is **3b26bc2**); mistaking 8220577 as resolvable (not in this clone); using `-k "not gates_workflow"` (also deselects `test_verify_gates_workflow_patch.py`); treating the 7 gated failures on unpatched main as a project regression or editing the workflow/test to hide them; cancelling harness run 52666761208 (harness activation, not a gate); making control-marker-only commits.
+
+---
+
 # Handoff — Current Session: perf-profile atomic write + merge/schema guards implemented (Cycle 1257, 2026-12-30 ~08:0xZ)
 
 > Re-anchor: `git fetch origin main` clean; HEAD == origin/main == **283edcb267802600b2ec7c2cca8443098a4e41e6** (doc-only controller checkpoint on 7fda0b2). Working tree clean before this block; this block plus two code/test files are the only changes (uncommitted — no commit/push per standing rule). Project content tip remains **549bc9a** (`git diff --stat 549bc9a HEAD -- src tests scripts run_*.py patches .github/workflows` was empty before this block; now includes the new test file and the runner diff). See `NEXT_TASK.md` Cycle 1256 for the maintainer-gated state (workflow patch sha `0ecc409b…` unpatched; H202 not authorized).
