@@ -1,3 +1,37 @@
+# Handoff — Current Session: STOP/close confirmed at ee69d06; doc-only commits; both maintainer triggers unfired (Cycle 1274, 2026-12-30 ~15:5xZ)
+
+> Re-anchor (first-hand; trigger check only, NOT a re-run of the unchanged suite): `git fetch origin main` clean; HEAD == origin/main == **ee69d06479666d934ff575b70d6b3e6711bd39ac** (0 0); last commits 5342cde / e4fe68a / ee69d06 are handoff-doc-only (each `git show --stat` shows only `HANDOFF_NEXT_AGENT.md` + `NEXT_TASK.md`); content tip for project files remains **c4f8b28** (committed 1267 ruff-format fix); `git diff 8b64bd9 ee69d06 -- src tests scripts run_*.py patches .github/workflows` → 0 lines; `git status --porcelain` → empty before this block. Board read: empty (only `main` busy, no messages). See `NEXT_TASK.md` Cycle 1274 for the authoritative next task.
+
+## What changed
+Handoff documentation only (this block). No new project/test/workflow/patch content, no commit/push (no authorization; controller checkpoints). The Stop/close condition is unchanged and both maintainer triggers remain unfired.
+
+## What was actually verified (first-hand this session)
+- Re-anchor: HEAD == origin/main == **ee69d06479666d934ff575b70d6b3e6711bd39ac** (0 0); `git log HEAD..origin/main` → empty (no maintainer commits); working tree clean before this block.
+- Content-tip check: `git diff 8b64bd9 HEAD -- src tests scripts run_*.py patches .github/workflows` → empty (ee69d06 content-identical to 8b64bd9, which is content-identical to c4f8b28 for project files).
+- Trigger check: `sha256sum .github/workflows/gates.yml` → **0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9 (UNPATCHED; patched → 62bd6f94…/blob 1b72c9b)**; `grep -c H202 HYPOTHESIS_SPEC.md` → **0** (high-water H201). Neither fired.
+- Board read: empty (no peer assignments/triggers).
+
+No full/focused suite re-run: the tree is content-identical to the 1269/1272 state that was verified (inventory IN SYNC H201; verifier PATCH VERIFIED / 0 violations; perf gate PASSED; unpatched focused set 931/7 with the 7 maintainer-gated workflow assertions; patched 938/0). Re-running would be ritual per the standing rule.
+
+## What remains unresolved (both maintainer-blocked)
+1. Workflow contract fix landing (maintainer, workflows-scoped; live sha 0ecc409b… → 62bd6f94…/blob 1b72c9b); unpatched `tests/test_gates_workflow.py` → 7 failed by design.
+2. H202 paid/consensus authorization (high-water H201; free-data program CLOSED; H1–H201 exhausted/rejected; H189 data-blocked).
+
+## One precise next task (Cycle 1275)
+1. Re-anchor via `git rev-parse HEAD`; expect HEAD == origin/main == **ee69d06** (or new tip if the maintainer pushed). Do not treat doc-only commits (5342cde/e4fe68a/ee69d06/…) as content; content tip is **c4f8b28**.
+2. If the workflow patch lands (sha256 → 62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b / blob 1b72c9b): re-anchor, run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations), then the focused set from inside the landed tree (expect 938/0). Do not re-run the full suite as ritual (patched full suite proven 5714/51/0 at content-identical tips).
+3. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together; open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands).
+4. If neither fires and no commit/push authorization: STOP/close with the clean tree; do not re-run unchanged suites; do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; do not fabricate H202 or re-probe exhausted sources; do not make control-marker-only commits.
+
+## Approaches already failed / do NOT repeat
+- Editing `.github/workflows/**`, `tests/test_gates_workflow.py`, or `.github/scripts/kilo-controller.sh` (controller-restored; token lacks `workflows` scope); landing the patch with the bot token (HTTP 403); any push (push:false; many cycles).
+- Fabricating H202 or re-probing exhausted sources; re-running the full/unchanged suite as ritual before a real change; re-running the 500×2520 cell unless stale (~96s/~447MB).
+- Adding `metrics["total_return"]` to the perf-profile metrics dict (trips `test_engine_total_return_consistency.py`); filtering the perf CSV by `symbols`/`bars` instead of `n_symbols`/`n_bars`; re-testing `merge_rows`/`parse_cell` without the new schema/atomic-write cases.
+- Re-litigating the root-runner coverage question; mistaking 8220577 as resolvable (not in this clone); using `-k "not gates_workflow"` (also deselects `test_verify_gates_workflow_patch.py`); treating the 7 gated failures on unpatched main as a project regression or editing the workflow/test to hide them; cancelling harness run 52666761208 (harness activation, not a gate); mistaking doc-only checkpoints for project content.
+- Making control-marker-only commits; reformatting unrelated files.
+
+---
+
 # Handoff — Current Session: re-anchor at 3b26bc2; perf-profile work committed; both maintainer triggers unfired (Cycle 1258, 2026-12-30 ~08:4xZ)
 
 > Re-anchor: `git fetch origin main` clean; HEAD == origin/main == **3b26bc2abaabfa09c70008d5e47b1747cafa87fe** (controller checkpoint at 2026-12-30T08:25:53Z committing the Cycle 1257 perf-profile runner/test changes + handoff docs); `git rev-list --left-right --count HEAD...origin/main` → **0 0**; `git log HEAD..origin/main` → empty; `git status --porcelain` → empty. **Project content tip is now 3b26bc2**, not 549bc9a: content diff vs 549bc9a is `run_backtest_perf_profile.py` (+37/−4) and new `tests/test_run_backtest_perf_profile_write.py` (+214). See `NEXT_TASK.md` Cycle 1258 for the authoritative next task.
