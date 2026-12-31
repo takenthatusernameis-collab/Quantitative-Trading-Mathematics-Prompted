@@ -1,0 +1,9 @@
+feature,entry_z,exit_z,k,vol_target,wf_train_sharpe
+gross_profitability,0.5,0.0,10,0.1,0.04370957147096226
+gross_profitability,0.5,0.0,10,0.15,0.042400558706302646
+gross_profitability,0.5,0.0,20,0.1,0.035839554957785624
+gross_profitability,0.5,0.0,20,0.15,0.0346657987051148
+gross_profitability,1.0,0.0,20,0.15,-0.5194878041884036
+gross_profitability,1.0,0.0,20,0.1,-0.5199339221963021
+gross_profitability,1.0,0.0,10,0.15,-0.5277374353218949
+gross_profitability,1.0,0.0,10,0.1,-0.5281524809476541

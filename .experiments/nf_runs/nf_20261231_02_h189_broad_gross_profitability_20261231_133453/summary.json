@@ -1,0 +1,194 @@
+{
+  "experiment": "nf_20261231_02_h189_broad_gross_profitability",
+  "nf_id": "NF-20261231-02",
+  "hypothesis": "H189 gross profitability cross-section (broad universe)",
+  "timestamp_utc": "2026-12-31T13:36:40Z",
+  "runtime_sec": 106.531,
+  "data": {
+    "universe": "S&P 500/400/600 current constituents (broad)",
+    "universe_source": "Wikipedia constituent lists via probe_broad_universe_availability",
+    "universe_size": 1501,
+    "resolved_ciks": 1489,
+    "sample_start": "2011-01-03",
+    "sample_end": "2026-11-17",
+    "train_end": "2021-12-31",
+    "val_end": "2023-12-31",
+    "features": [
+      "gross_profitability"
+    ],
+    "feature_definition": "(revenue - cost) / assets, same 10-K end, PIT max(filed)",
+    "primary_pairing": "RevenueFromContractWithCustomerExcludingAssessedTax x CostOfGoodsAndServicesSold",
+    "pit_field": "max(filed) per (cik,end), engine shift(1), month-end refresh",
+    "min_names": 40,
+    "min_active_names": 40,
+    "equity_source": "yfinance auto-adjusted Close (free/public)",
+    "cost_one_way_bps": 5.0,
+    "borrow_cost_modelled": false,
+    "prep_manifest": {
+      "tickers": 1501,
+      "broad_ciks": 1489,
+      "resolved_ciks": 1495,
+      "frames_rows": 39147,
+      "frames_names": 1410,
+      "candidate_ciks": 1410,
+      "requested": 1410,
+      "fetched": 0,
+      "cached_bundles": 1410,
+      "price_tickers_requested": 1501,
+      "price_tickers_usable": 1494,
+      "price_rows": 3992,
+      "price_cols": 1494,
+      "reference": "2026-12-31",
+      "frames_years": [
+        2010,
+        2025
+      ],
+      "assets_source": "SEC XBRL companyconcept us-gaap/Assets per CIK",
+      "frames_source": "SEC XBRL frames + submissions accession->filingDate"
+    },
+    "effective_start": "2013-03-29",
+    "first_usable_refresh": "2013-03-29",
+    "coverage_per_year_max_names": {
+      "2011": 0,
+      "2012": 7,
+      "2013": 73,
+      "2014": 102,
+      "2015": 153,
+      "2016": 198,
+      "2017": 249,
+      "2018": 348,
+      "2019": 755,
+      "2020": 878,
+      "2021": 962,
+      "2022": 1008,
+      "2023": 1046,
+      "2024": 1072,
+      "2025": 1097,
+      "2026": 1124
+    },
+    "coverage_passes": true,
+    "price_rows": 3558,
+    "tradeable_names": 1494
+  },
+  "grid_size": 8,
+  "selected": {
+    "feature": "gross_profitability",
+    "entry_z": 0.5,
+    "exit_z": 0.0,
+    "k": 10,
+    "vol_target": 0.1
+  },
+  "wf_train_sharpe": 0.04370957147096226,
+  "train_selected_sharpe": 0.26583736121994106,
+  "full_sample": {
+    "sharpe": 0.2782782657991827,
+    "profit_factor": 1.1295665165963855,
+    "max_drawdown": -0.2025344765601007,
+    "trades": 163707,
+    "periods": 3558,
+    "total_return": 0.5201854894471909,
+    "worst_regime_rolling252_sharpe": -2.1540248474378187
+  },
+  "oos_val_test": {
+    "sharpe": 0.6266422011632915,
+    "profit_factor": 1.1116228823726853,
+    "max_drawdown": -0.06101623501128495,
+    "trades": 44543,
+    "periods": 1272,
+    "total_return": 0.1274590315783446,
+    "worst_regime_rolling252_sharpe": -0.9409034929527645
+  },
+  "val": {
+    "sharpe": 0.5803499277435981,
+    "profit_factor": 1.1006819467368902,
+    "max_drawdown": -0.05477862157495683,
+    "trades": 501,
+    "periods": 520,
+    "total_return": 0.05447131278002937,
+    "worst_regime_rolling252_sharpe": -0.9409034929527645
+  },
+  "test": {
+    "sharpe": 0.6864250304608578,
+    "profit_factor": 1.1223260129680286,
+    "max_drawdown": -0.06101623501128495,
+    "trades": 725,
+    "periods": 752,
+    "total_return": 0.06922171665880761,
+    "worst_regime_rolling252_sharpe": 0.041259798014908505
+  },
+  "benchmark_passive_equal_weight_long_oos": {
+    "sharpe": 0.5638016752989122,
+    "profit_factor": 1.1007704049871057,
+    "max_drawdown": -0.14223586749633332,
+    "trades": 1864233,
+    "periods": 1272,
+    "total_return": 0.314467718893219,
+    "worst_regime_rolling252_sharpe": -0.5666886403124752
+  },
+  "benchmark_comparison": {
+    "information_ratio": -0.3625941512877778,
+    "alpha_annualized": 0.015700810522004057,
+    "beta": 0.14772874405459863,
+    "alpha_t_stat": -0.8143166213580565,
+    "alpha_p_value": 0.41561613005322634,
+    "alpha_p_value_one_sided": 0.7921919349733868,
+    "win_rate": 0.514937106918239,
+    "excess_return_annual": -0.03526496111588789,
+    "excess_vol_annual": 0.0972573909166543
+  },
+  "ablations": {
+    "random_ranking_oos": {
+      "sharpe": -12.343208248264194,
+      "profit_factor": 0.13657047666509892,
+      "max_drawdown": -0.5959932188417836,
+      "trades": 1181714,
+      "periods": 1272,
+      "total_return": -0.5951651364395601,
+      "worst_regime_rolling252_sharpe": -13.695061220087101
+    },
+    "inverse_signal_oos": {
+      "sharpe": -0.635985929945889,
+      "profit_factor": 0.8981294540005892,
+      "max_drawdown": -0.17093905001415755,
+      "trades": 44543,
+      "periods": 1272,
+      "total_return": -0.12162425247108433,
+      "worst_regime_rolling252_sharpe": -3.288165671814482
+    }
+  },
+  "wf_stability_oos_over_train": 2.3572390212105585,
+  "benchmark_pvalue_two_sided": 0.41561613005322634,
+  "information_ratio_vs_passive_book": -0.3625941512877778,
+  "perturbation": {
+    "min_ratio": 0.6303167299380178,
+    "n_points": 4,
+    "min_sharpe": 0.3949830630784074
+  },
+  "gates": {
+    "sharpe_ge_1": false,
+    "trades_ge_50": true,
+    "pf_ge_1_3": false,
+    "maxdd_le_15pct": true,
+    "wf_stability_ge_0_7": true,
+    "worst_regime_ge_0_3": false,
+    "benchmark_p_le_0_05_and_ir_ge_0": false,
+    "perturbation_min_ratio_ge_0_5": true
+  },
+  "gates_passed": 4,
+  "gates_total": 8,
+  "verdict": "REJECT",
+  "artifact": "/home/runner/work/Quantitative-Trading-Mathematics-Prompted/Quantitative-Trading-Mathematics-Prompted/.experiments/nf_runs/nf_20261231_02_h189_broad_gross_profitability_20261231_133453",
+  "integrity": {
+    "src_qtr_unchanged": true,
+    "gate_weakening": false,
+    "published_artifacts_modified": false,
+    "selection_holdout_feedback": false,
+    "real_data": true,
+    "cost_one_way_bps": 5.0,
+    "borrow_cost_modelled": false,
+    "benchmark_pvalue_statistic": "two-sided (published gate statistic)",
+    "pit_rule": "max(filed) per (cik,end) over frames revenue/cost and companyconcept Assets; engine shift(1); month-end refresh",
+    "assets_source": "SEC XBRL companyconcept us-gaap/Assets (per CIK)",
+    "revenue_cost_source": "SEC XBRL frames + submissions accession->filingDate join"
+  }
+}
