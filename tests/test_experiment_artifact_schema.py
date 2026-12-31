@@ -269,10 +269,19 @@ def test_incomplete_runs_match_audit_inventory():
 # all summary keys are already present in the corpus, so EXPECTED_DISTINCT_KEYS
 # (159) and the >=50% / >=80% key sets are unchanged. The new summary's
 # `data` block gains coverage sub-keys (top-level key set unchanged).
-EXPECTED_TOTAL_DIRS = 133
-EXPECTED_SUMMARY_COUNT = 121
+# Cycle 1304 (2026-12-31) added one complete H189 broad gross-profitability directory
+# (`nf_20261231_02_h189_broad_gross_profitability_20261231_133453`): the broad-universe
+# (S&P 500/400/600) gross-profitability cross-section executed in Cycle 1304 and REJECTed
+# 4/8 (OOS Sharpe +0.627, PF 1.112). It adds one directory and one summary, so
+# EXPECTED_TOTAL_DIRS increments (133 -> 134) and EXPECTED_SUMMARY_COUNT increments
+# (121 -> 122). Its summary introduces one previously-absent top-level key, pushing
+# EXPECTED_DISTINCT_KEYS (159 -> 160); the >=50% / >=80% key *sets* are unchanged
+# (>=80%: ablations, data, gates, verdict; >=50%: those plus hypothesis, nf_id,
+# experiment, gates_passed, oos_val_test), and the verdict frequency moves 116 -> 117.
+EXPECTED_TOTAL_DIRS = 134
+EXPECTED_SUMMARY_COUNT = 122
 EXPECTED_CACHE_ONLY_DIRS = 11
-EXPECTED_DISTINCT_KEYS = 159
+EXPECTED_DISTINCT_KEYS = 160
 EXPECTED_KEYS_GE_50_PCT = frozenset(
     {
         "ablations",

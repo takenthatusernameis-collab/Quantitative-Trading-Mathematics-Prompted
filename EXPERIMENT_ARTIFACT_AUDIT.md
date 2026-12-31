@@ -41,9 +41,9 @@
 
 ## Executive Summary
 
-Audit of 133 experiment artifact directories reveals **severe schema inconsistency** across `summary.json` files. 121 directories contain a `summary.json`; 12 top-level directories have only `grid.csv`/`auctions.csv`/`coverage.json` (incomplete runs), and 11 nested cache-only subdirectories exist.
+Audit of 134 experiment artifact directories reveals **severe schema inconsistency** across `summary.json` files. 122 directories contain a `summary.json`; 12 top-level directories have only `grid.csv`/`auctions.csv`/`coverage.json` (incomplete runs), and 11 nested cache-only subdirectories exist.
 
-**Key finding:** No two experiment summaries share an identical schema. There are 159 distinct keys across 121 files, with only 1 key (`verdict`) appearing in >90% of files. Critical fields like `hypothesis`, `nf_id`, `timestamp_utc`, `selected` parameters, and OOS metrics are missing from 30–80% of artifacts.
+**Key finding:** No two experiment summaries share an identical schema. There are 160 distinct keys across 122 files, with only 1 key (`verdict`) appearing in >90% of files. Critical fields like `hypothesis`, `nf_id`, `timestamp_utc`, `selected` parameters, and OOS metrics are missing from 30–80% of artifacts.
 
 This inconsistency prevents programmatic analysis of the experiment corpus and undermines reproducibility guarantees.
 
@@ -53,11 +53,11 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 
 | Metric | Count |
 |--------|-------|
-| Total artifact directories | 133 |
-| Directories with `summary.json` | 121 |
+| Total artifact directories | 134 |
+| Directories with `summary.json` | 122 |
 | Directories without `summary.json` (incomplete, top-level) | 12 |
 | Cache-only subdirectories | 11 |
-| Distinct keys across all summaries | 159 |
+| Distinct keys across all summaries | 160 |
 | Keys appearing in ≥50% of summaries | 9 |
 | Keys appearing in ≥80% of summaries | 4 (`ablations`, `data`, `gates`, `verdict`) |
 
@@ -67,16 +67,16 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 
 | Key | Frequency | % of Summaries |
 |-----|-----------|----------------|
-| `verdict` | 116 | 95.9% |
-| `data` | 114 | 94.2% |
-| `gates` | 109 | 90.1% |
-| `ablations` | 97 | 80.2% |
-| `hypothesis` | 91 | 75.2% |
-| `nf_id` | 89 | 73.6% |
-| `experiment` | 81 | 66.9% |
-| `gates_passed` | 78 | 64.5% |
-| `oos_val_test` | 72 | 59.5% |
-| `selected_params` | 49 | 40.5% |
+| `verdict` | 117 | 95.9% |
+| `data` | 115 | 94.3% |
+| `gates` | 110 | 90.2% |
+| `ablations` | 98 | 80.3% |
+| `hypothesis` | 92 | 75.4% |
+| `nf_id` | 90 | 73.8% |
+| `experiment` | 82 | 67.2% |
+| `gates_passed` | 79 | 64.8% |
+| `oos_val_test` | 73 | 59.8% |
+| `selected_params` | 49 | 40.2% |
 
 ---
 
@@ -85,23 +85,23 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 ### Identity Fields
 | Field | Present In | Missing From | Notes |
 |-------|------------|--------------|-------|
-| `hypothesis` | 91 (75.2%) | 30 | Sometimes `hypothesis_id`, `h_id`, `family_id` |
-| `nf_id` | 89 (73.6%) | 32 | Sometimes `nf_id_exec`, `nf_id_prereg_lineage` |
-| `experiment` | 81 (66.9%) | 40 | Often replaced by `name` or `experiment_name` |
-| `experiment_id` | 21 (17.5%) | 99 | Numeric/alt identifier |
-| `nf_id_exec` | 18 (15.0%) | 102 | Execution-scoped NF id |
-| `hypothesis_id` | 10 (8.3%) | 110 | Alternative hypothesis label |
-| `family_id` | 5 (4.2%) | 115 | Alternative family label |
-| `name` | 5 (4.2%) | 115 | Short experiment name |
-| `experiment_name` | 2 (1.7%) | 118 | Human-readable name |
-| `family` | 2 (1.7%) | 118 | Direct family label |
+| `hypothesis` | 92 (75.4%) | 30 | Sometimes `hypothesis_id`, `h_id`, `family_id` |
+| `nf_id` | 90 (73.8%) | 32 | Sometimes `nf_id_exec`, `nf_id_prereg_lineage` |
+| `experiment` | 82 (67.2%) | 40 | Often replaced by `name` or `experiment_name` |
+| `experiment_id` | 21 (17.2%) | 99 | Numeric/alt identifier |
+| `nf_id_exec` | 18 (14.8%) | 102 | Execution-scoped NF id |
+| `hypothesis_id` | 10 (8.2%) | 110 | Alternative hypothesis label |
+| `family_id` | 5 (4.1%) | 115 | Alternative family label |
+| `name` | 5 (4.1%) | 115 | Short experiment name |
+| `experiment_name` | 2 (1.6%) | 118 | Human-readable name |
+| `family` | 2 (1.6%) | 118 | Direct family label |
 | `nf_id_prereg_lineage` | 1 (0.8%) | 119 | Preregistration lineage id |
 
 ### Timing Fields (9 distinct keys for the same concept)
 | Key | Count | Example Value |
 |-----|-------|---------------|
-| `runtime_sec` | 49 | `10.319` |
-| `timestamp_utc` | 45 | `"2026-11-10T13:09:48Z"` |
+| `runtime_sec` | 50 | `10.319` |
+| `timestamp_utc` | 46 | `"2026-11-10T13:09:48Z"` |
 | `elapsed_s` | 20 | `10.319` |
 | `timestamp` | 9 | `"2026-11-10T13:09:48Z"` |
 | `runtime_s` | 8 | `10.319` |
@@ -114,7 +114,7 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 | Key | Count |
 |-----|-------|
 | `selected_params` | 49 |
-| `selected` | 48 |
+| `selected` | 49 |
 | `selection` | 17 |
 | `best_params` | 3 |
 | `params` | 1 |
@@ -123,7 +123,7 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 ### Selection Diagnostics Fields (5 distinct keys)
 | Key | Count |
 |-----|-------|
-| `train_selected_sharpe` | 26 |
+| `train_selected_sharpe` | 27 |
 | `selection_wf_train_mean_sharpe` | 23 |
 | `selection_table_top10` | 11 |
 | `selection_wf_mean_sharpe` | 11 |
@@ -132,10 +132,10 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 ### OOS Metrics Fields (23 distinct keys)
 | Key | Count |
 |-----|-------|
-| `oos_val_test` | 72 |
-| `wf_stability_oos_over_train` | 41 |
+| `oos_val_test` | 73 |
+| `wf_stability_oos_over_train` | 42 |
 | `benchmark_buy_hold_spy_oos` | 31 |
-| `benchmark_passive_equal_weight_long_oos` | 17 |
+| `benchmark_passive_equal_weight_long_oos` | 18 |
 | `oos_metrics` | 12 |
 | `benchmark_oos_metrics` | 11 |
 | `oos_diagnostics` | 9 |
@@ -162,9 +162,9 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 | `benchmark_buy_hold_spy_oos` | 31 |
 | `benchmark_p` | 23 |
 | `benchmark_pvalue_one_sided` | 22 |
-| `benchmark_comparison` | 19 |
-| `benchmark_pvalue_two_sided` | 19 |
-| `benchmark_passive_equal_weight_long_oos` | 17 |
+| `benchmark_comparison` | 20 |
+| `benchmark_pvalue_two_sided` | 20 |
+| `benchmark_passive_equal_weight_long_oos` | 18 |
 | `benchmark_oos_metrics` | 11 |
 | `benchmark` | 9 |
 | `benchmark_buy_hold_oos` | 7 |
@@ -187,8 +187,8 @@ This inconsistency prevents programmatic analysis of the experiment corpus and u
 ### Walk-Forward Stability Fields (9 distinct keys)
 | Key | Count |
 |-----|-------|
-| `wf_stability_oos_over_train` | 41 |
-| `wf_train_sharpe` | 41 |
+| `wf_stability_oos_over_train` | 42 |
+| `wf_train_sharpe` | 42 |
 | `selection_wf_train_mean_sharpe` | 23 |
 | `wf_stability_ratio` | 23 |
 | `selection_wf_mean_sharpe` | 11 |
