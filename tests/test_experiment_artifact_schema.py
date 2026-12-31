@@ -354,7 +354,8 @@ def test_experiment_audit_doc_matches_corpus():
     """The EXPERIMENT_ARTIFACT_AUDIT.md headline inventory matches the corpus.
 
     Parses the Coverage Statistics rows, Top Keys rows, Identity field table,
-    and all per-key field tables (Timing, Selected Parameters, Selection
+    the header's Last-refreshed corpus counts and Scope directory count, and
+    all per-key field tables (Timing, Selected Parameters, Selection
     Diagnostics, OOS Metrics, Benchmark Comparison, Worst-Regime,
     Walk-Forward Stability) of the audit doc and asserts they match the
     computed corpus, so the doc cannot silently drift from the artifacts.
@@ -363,6 +364,27 @@ def test_experiment_audit_doc_matches_corpus():
 
     AUDIT = ROOT / "EXPERIMENT_ARTIFACT_AUDIT.md"
     text = AUDIT.read_text()
+
+    header = re.search(
+        r"\*\*Last refreshed:\*\*[^\n]*?corpus (\d+) directories / (\d+) summaries / "
+        r"(\d+) distinct keys",
+        text,
+    )
+    assert header is not None, "Last refreshed corpus counts not found"
+    assert tuple(map(int, header.groups())) == (
+        EXPECTED_TOTAL_DIRS,
+        EXPECTED_SUMMARY_COUNT,
+        EXPECTED_DISTINCT_KEYS,
+    ), (
+        f"Last refreshed corpus counts {header.groups()} != expected "
+        f"{(EXPECTED_TOTAL_DIRS, EXPECTED_SUMMARY_COUNT, EXPECTED_DISTINCT_KEYS)}"
+    )
+
+    scope = re.search(r"\*\*Scope:\*\* All (\d+) top-level directories", text)
+    assert scope is not None, "Scope directory count not found"
+    assert int(scope.group(1)) == EXPECTED_TOTAL_DIRS, (
+        f"Scope directory count {scope.group(1)} != expected {EXPECTED_TOTAL_DIRS}"
+    )
 
     def stat(label):
         m = re.search(rf"\| {re.escape(label)} \| (\d+)", text)

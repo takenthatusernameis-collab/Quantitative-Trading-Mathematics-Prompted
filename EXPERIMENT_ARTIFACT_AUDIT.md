@@ -1,8 +1,8 @@
 # Experiment Artifact Schema Audit
 
 **Date:** 2026-11-11
-**Last refreshed:** 2026-12-27 (full re-audit; corpus 133 directories / 121 summaries / 159 distinct keys)
-**Scope:** All 133 top-level directories under `.experiments/nf_runs/` (original audit: 116)
+**Last refreshed:** 2026-12-31 (Cycle 1304 H189 broad execution; corpus 134 directories / 122 summaries / 160 distinct keys)
+**Scope:** All 134 top-level directories under `.experiments/nf_runs/` (original audit: 116)
 **Trigger:** Handoff directive to shift to auditing/infrastructure (free-data family discovery exhausted)
 
 > **Re-verified 2026-11-13:** the summary statistics below were recomputed directly from the
@@ -36,6 +36,18 @@
 > `coverage.json`-only by design. The ≥80% set gained `ablations` (96/120 = 80.0%). All per-key
 > tables below were regenerated from the corpus; the schema test pins the corpus counts
 > (133/121/159) and the incomplete set, and these tables are kept in sync with it.
+
+> **Re-verified 2026-12-31 (Cycle 1304, H189 broad gross profitability):** the broad
+> S&P 500/400/600 gross-profitability cross-section
+> (`nf_20261231_02_h189_broad_gross_profitability_20261231_133453`, REJECT 4/8) added one
+> top-level directory and one `summary.json`, moving the corpus to **134 directories /
+> 122 summaries / 160 distinct keys**; its summary introduced one previously-absent key,
+> while the ≥50% / ≥80% key sets are unchanged (≥80%: `ablations`, `data`, `gates`,
+> `verdict`; ≥50%: those plus `hypothesis`, `nf_id`, `experiment`, `gates_passed`,
+> `oos_val_test`) and the `verdict` frequency moved 116 -> 117. The 2026-12-27 full
+> re-audit (133/121/159) is retained above as historical; the coverage table, executive
+> summary, per-key tables, header, and Scope now reflect the current corpus and are pinned
+> by `tests/test_experiment_artifact_schema.py`.
 
 ---
 
