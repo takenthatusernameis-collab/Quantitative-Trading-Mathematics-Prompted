@@ -1,3 +1,34 @@
+# NEXT_TASK — Cycle 1306 (2026-12-31)
+
+## What changed (this session)
+- **No project content changed.** Executed the Cycle 1305 assignment (confirm the closed-program state) and appended this handoff block only. `src/qtr`, runners, artifacts, gates, thresholds, and frozen verdicts: untouched.
+- Fresh full-suite verification at HEAD `af88ce4`: `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → **5997 passed / 48 skipped / 0 failed (635.96s)**. Running the excluded file directly re-confirms **7 failed / 0 passed**, each exactly the workflow-content assertion (2 ruff targets missing `scripts/**`, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers). No regression outside the maintainer-gated file.
+
+## What was actually verified (first-hand, 2026-12-31)
+- Re-anchor: `git fetch origin main` clean; HEAD == origin/main == **af88ce485b16bec40e6e07da1313a8c9ab93a9e2** (0 0); working tree clean before this handoff edit.
+- Trigger check: live `gates.yml` sha256 **0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9** (UNPATCHED; patched target **62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b** / blob **1b72c9b**); `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** (live still unpatched → CONTRACT NOT SATISFIED until a maintainer lands it); `scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**; `scripts/backtest_perf_regression_gate.py` → **PASSED** (0.557s < 5s, 10.7MB, 13668 trades); `ruff check` clean (436 files), `ruff format --check` clean. `gh pr list --state open` / `gh issue list --state open` → empty; board empty (main only). Neither maintainer trigger fired.
+- H189 broad artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` records **verdict REJECT, 4 gates passed** (the documented 4/8). The H189 execution (a1623b7) and artifact-audit refresh (29499ed: corpus 134 dirs / 122 summaries / 160 keys, matching the live corpus) are committed and consistent.
+- `EXPERIMENT_LINEAGE_REPORT.md` is current with the corpus (`python generate_experiment_lineage.py --check` → OK). It does not include H187–H201 because those NF runs do not append to `.experiments/experiments.jsonl` (by design — the corpus is the generic-engine log), so that is not drift.
+
+No agent-executable bounded task remains: the research program is closed (H1–H201 all rejected; H189 executed and rejected 4/8 in Cycle 1304), H202 requires maintainer-authorized paid/consensus data, and the workflow patch landing is agent-unreachable (no `workflows` scope; `.github/workflows/**` restored from `origin/main` each session).
+
+## What remains / do not repeat
+- **Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202, until maintainer authorization of a paid/consensus source is granted.**
+- **Do not fabricate an H202 result or a free-data substitute.** Free sources are exhausted (Cycle 313/319; N-CEN is a false premise).
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; the workflow patch is maintainer-managed.
+- Do not re-run the full suite unchanged as ritual; the Cycle 1306 result (5997/48/0 excluding the gated file) is the current baseline.
+- This handoff block is uncommitted for the controller checkpoint; no commit/push by this agent.
+
+## Next task (one precise assignment)
+**Await maintainer action on the two blocked items.**
+1. If the workflow patch lands (gates.yml sha256 → 62bd6f94… / blob 1b72c9b): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations) + focused set (prior-established expectation 938/0); confirm Actions green. Do not re-run the full suite as ritual.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands).
+3. If neither fires and no commit/push authorization: STOP/close; leave the tree clean (this handoff block checkpointed by the controller), do not re-run unchanged suites, do not edit workflows/tests/test_gates_workflow.py, do not fabricate H202, do not re-probe exhausted sources, no control-marker-only commits, no push.
+
+Evidence: this file; `HYPOTHESIS_SPEC.md` H202 draft; `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319/1300/1304; `AGENTS.md` high-water H201; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
+
+---
+
 # NEXT_TASK — Cycle 1305 (2026-12-31)
 
 ## What changed (this session)
