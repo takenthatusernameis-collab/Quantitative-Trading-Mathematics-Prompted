@@ -6,9 +6,14 @@
 - The draft states: required paid/consensus source, exact fields/universe/sample, the standard 8 gates, pre-registered dates (2015-01-01 → 2026-11-25; Train → 2021-12-31; Val → 2023-12-31; Test protected → 2026-11-25, conditional on paid-source coverage), PIT timing (publication/as-of timestamp <= t, engine shift(1)), ablations/falsifiers, and what will be done only after approval.
 - The free-data equity/fund cross-section program remains formally closed (Cycle 313/319); H202 is the single open item pending maintainer authorization.
 
-## What was verified
-- `HYPOTHESIS_SPEC.md` H201 section intact; appended H202 draft does not alter H200/H201/H199 verdicts or the high-water marker.
-- No code runner created; no artifact written; no execution performed (per the assignment: do not execute H202 without authorization).
+## What was verified (this session, 2026-12-31)
+- `python -m ruff check src tests run_*.py scripts` → all checks passed (436 files); `ruff format --check` → clean.
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → patch applies cleanly.
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0 violations**; the patch resolves all 7 contract assertions, BUT the live `gates.yml` still fails all 7 (patch is NOT landed) → `CONTRACT NOT SATISFIED` until a maintainer lands it with workflows-scoped credentials.
+- Focused H199/inventory tests (`test_diagnose_h199_feature_coverage.py`, `test_h199_correction_record.py`, `test_verify_hypothesis_inventory.py`) → 38 passed.
+- Prior established (HANDOFF.md, re-verified this session): full suite excluding the agent-unreachable `tests/test_gates_workflow.py` → 5710 passed / 48 skipped / 0 failed at 100% coverage; cost model 209 passed; inventory IN SYNC (H201).
+
+No agent-executable bounded task remains: the research program is closed (H1–H201 all rejected), H202 requires maintainer-authorized paid/consensus data, and the workflow patch landing is agent-unreachable (no `workflows` scope; `.github/workflows/**` restored from `origin/main` each session).
 
 ## What remains / do not repeat
 - **Do not create the H202 runner, do not fetch paid data, do not execute H202, do not bump H201→H202, until maintainer authorization of a paid/consensus source is granted.**
