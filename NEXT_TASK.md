@@ -1,3 +1,28 @@
+# NEXT_TASK — Cycle 1307 (2026-12-31)
+
+## What changed (this session)
+- **No project content changed.** Confirmed the closed-program state from Cycle 1306; no new assignment exists. `src/qtr`, runners, artifacts, gates, thresholds, and frozen verdicts: untouched.
+- Working tree clean; HEAD `c2a21a9` == `origin/main` (`git status --short` empty). pytest/ruff are not installed in this sandbox, so suites could not be re-run here; the prior full-suite verification (Cycle 1306: 5997 passed / 48 skipped / 0 failed excluding the agent-unreachable `tests/test_gates_workflow.py`) stands as the baseline.
+
+No agent-executable bounded task remains: the research program is closed (H1–H201 all rejected; H189 executed and rejected 4/8), H202 requires maintainer-authorized paid/consensus data, and the workflow patch landing is agent-unreachable (no `workflows` scope; `.github/workflows/**` restored from `origin/main` each session).
+
+## What remains / do not repeat
+- **Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202, until maintainer authorization of a paid/consensus source is granted.**
+- **Do not fabricate an H202 result or a free-data substitute.** Free sources are exhausted (Cycle 313/319; N-CEN is a false premise).
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; the workflow patch is maintainer-managed.
+- Do not re-run the full suite unchanged as ritual; the Cycle 1306 result is the current baseline.
+- This handoff block is uncommitted for the controller checkpoint; no commit/push by this agent.
+
+## Next task (one precise assignment)
+**Await maintainer action on the two blocked items.**
+1. If the workflow patch lands (gates.yml sha256 → 62bd6f94… / blob 1b72c9b): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations) + focused set; confirm Actions green. Do not re-run the full suite as ritual.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands).
+3. If neither fires and no commit/push authorization: STOP/close; leave the tree clean; do not re-run unchanged suites, do not edit workflows/tests/test_gates_workflow.py, do not fabricate H202, do not re-probe exhausted sources, no control-marker-only commits, no push.
+
+Evidence: this file; `HYPOTHESIS_SPEC.md` H202 draft; `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319/1300/1304; `AGENTS.md` high-water H201; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
+
+---
+
 # NEXT_TASK — Cycle 1306 (2026-12-31)
 
 ## What changed (this session)
