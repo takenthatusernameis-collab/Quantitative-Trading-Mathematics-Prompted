@@ -635,3 +635,31 @@ Evidence: this file; commit `3726a7c`; `patches/0001-gates-workflow-contract-fix
 4. If neither fires: STOP/close; keep the tree with this fix + handoff block; no re-runs, no fabrication, no push.
 
 Evidence: this file; `git diff` (one test file); full-suite before (8 failed/5996/48) and after (7 failed/5997/48, 100% cov); focused 21 passed; temp-worktree patched 26 passed; ruff clean; `git diff --check` clean; `patches/0001-gates-workflow-contract-fix.patch`; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; CI `53020975203`.
+
+---
+
+# NEXT_TASK — Cycle 1324 (2026-12-31)
+
+## What changed (this session)
+- **No new project content.** HEAD `ca9859891dbd91a40cc33fc811e15bcc50ba20c1` == `origin/main` (0 0); `git status --porcelain` empty. The only change vs the last documented state (`7d56c0c`) is the already-controller-committed Cycle 1323 hermetic H189 test fix (`tests/test_run_nf_20261231_01_h189_broad_gross_profitability.py` + this `NEXT_TASK.md` block). No runner, `src/qtr`, artifact, gate, threshold, frozen verdict, or H-ID changed; H201 remains the high-water.
+
+## What was verified (first-hand, 2026-12-31)
+- Re-anchor: `git rev-parse HEAD` == `git rev-parse origin/main` == `ca98598…`; `git rev-list --left-right --count origin/main...HEAD` → 0 0.
+- Focused suite at the exact tip: `python3 -m pytest -q -W error tests/test_experiment_artifact_schema.py tests/test_verify_hypothesis_inventory.py` → **159 passed / 0 failed**.
+- **Both maintainer triggers still NOT fired** (detail in Cycle 1323 block):
+  1. Workflow patch: live `gates.yml` sha256 `0ecc409b…` = UNPATCHED (patched target `62bd6f94…` / blob `1b72c9b`); `git apply --check` clean; `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED / 0 violations but CONTRACT NOT SATISFIED (same 7 items) until a maintainer lands it.
+  2. H202: `HYPOTHESIS_SPEC.md:10089` still "PRE-REGISTRATION DRAFT ONLY… high-water mark remains H201"; `grep -c H202 HYPOTHESIS_SPEC.md` → 8, all in that draft; `AGENTS.md:3` high-water H201. No runner, artifact, verdict, or H-ID bump.
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (146 documented / max documented 201 / README H201).
+- H189 broad artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` → **REJECT, gates_passed 4**, unchanged.
+
+## What remains / do not repeat
+- Both blockers are maintainer-only and agent-unreachable. Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; do not create the H202 runner, fetch paid data, fabricate H202, or bump H201→H202. Do not re-run the full suite unchanged (Cycle 1306 baseline 5997/48/0 excluding the gated file stands), do not re-probe exhausted sources, do not re-apply the patch to the live tree.
+- **This is the terminal handoff. Do not start another trigger-check cycle or append another no-op block.** If a maintainer event has genuinely landed, act only on the specific item below; otherwise STOP/close with the tree clean.
+
+## Next task (one precise assignment)
+**Await maintainer action; STOP/close if none fires. Do not loop.**
+1. If the workflow patch lands (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `pytest -q -W error tests/test_verify_gates_workflow_patch.py` (expect **19 passed**) + `python scripts/verify_gates_workflow_patch.py` (expect **CONTRACT SATISFIED / 0 violations**); combined 7+19 = **26**. Confirm Actions green on the landed commit. Do not re-run the full suite as ritual.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands), using the pre-registration at `HYPOTHESIS_SPEC.md:10089`.
+3. If neither fires: STOP/close; leave the tree clean; no re-runs, no fabrication, no push. Do not append another block.
+
+Evidence: this file; commit `ca98598`; `patches/0001-gates-workflow-contract-fix.patch`; `scripts/verify_gates_workflow_patch.py`; `scripts/verify_hypothesis_inventory.py`; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
