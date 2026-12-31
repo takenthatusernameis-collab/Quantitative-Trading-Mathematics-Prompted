@@ -132,3 +132,34 @@ Evidence: this file; `patches/0001-gates-workflow-contract-fix.patch`; `HYPOTHES
 4. If neither fires: STOP/close; tree clean after the register-sync commit; no re-runs, no fabrication, no push.
 
 Evidence: this file; `NEW_FAMILY_RESEARCH_REGISTER.md` "Cycles 1301–1307" entry (newly appended); `HYPOTHESIS_SPEC.md` H189 (executed, REJECT 4/8) and H202 draft; `patches/0001-gates-workflow-contract-fix.patch`; `AGENTS.md` high-water H201; artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
+
+---
+
+# NEXT_TASK — Cycle 1309 (2026-12-31)
+
+## What changed (this session)
+- **No project content changed.** Executed Cycle 1308 assignment item 1: the register sync is committed as `577189963d2614e534d5e71d566f82b600b5bb5f` (`NEW_FAMILY_RESEARCH_REGISTER.md` +20, `NEXT_TASK.md` +33), working tree clean (0 changes), HEAD == `origin/main`. Appended this handoff block only; `src/qtr`, runners, artifacts, gates, thresholds, frozen verdicts, and the H201 high-water untouched.
+
+## What was actually verified (first-hand, 2026-12-31)
+- Re-anchor: HEAD == `origin/main` == `577189963d2614e534d5e71d566f82b600b5bb5f`; `git status --porcelain` → 0 lines; branch `main`.
+- `sha256sum .github/workflows/gates.yml` → `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` (UNPATCHED; patched target `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`); `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0 violations** but **CONTRACT NOT SATISFIED** until a maintainer lands it with workflows-scoped credentials.
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC: recorded high-water mark H201 equals the documented maximum** (146 documented H-IDs / max documented 201 / README H201).
+- H189 broad artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` → **verdict REJECT, gates_passed 4** (documented 4/8).
+- `python -m pytest -q -W error tests/test_verify_hypothesis_inventory.py tests/test_h189_h192_h193_h195_h196_entries.py` → **41 passed**.
+- `python -m ruff check src tests run_*.py scripts` → All checks passed (436 files); `ruff format --check` → 436 files formatted.
+- `gh pr list --state open` / `gh issue list --state open` → empty; board empty (main only). Neither maintainer trigger fired.
+
+## What remains / do not repeat
+- **Workflow patch landing** is maintainer-only (no `workflows` scope; `.github/workflows/**` restored from `origin/main` each session). Do not edit workflows or `tests/test_gates_workflow.py`; the patch stays under `patches/`.
+- **H202 paid/consensus authorization** is maintainer-only. Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202. Do not fabricate H202 or a free-data substitute (free sources exhausted; N-CEN false premise).
+- Do not re-execute H189, re-probe the 100-name snapshot, or re-run the frames probe without the 52-quarter PIT join.
+- Do not re-run the full suite unchanged as ritual (Cycle 1306 baseline 5997/48/0 excluding the gated file stands) and do not repeat the no-op re-anchor loop.
+- No control-marker-only commits count as project progress; no push.
+
+## Next task (one precise assignment)
+**Await maintainer action on the two blocked items.**
+1. If the workflow patch lands (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `tests/test_verify_gates_workflow_patch.py` (expect 26 passed) + `scripts/verify_gates_workflow_patch.py` (expect CONTRACT SATISFIED / 0 violations); confirm Actions green. Do not re-run the full suite as ritual.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands), using the pre-registration at `HYPOTHESIS_SPEC.md:10087`.
+3. If neither fires: STOP/close; leave the tree clean (this handoff block checkpointed by the controller); no re-runs, no fabrication, no push.
+
+Evidence: this file; `patches/0001-gates-workflow-contract-fix.patch`; `HYPOTHESIS_SPEC.md` H202 draft (line 10087); `NEW_FAMILY_RESEARCH_REGISTER.md`; `AGENTS.md` high-water H201; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`; commit `577189963d2614e534d5e71d566f82b600b5bb5f`.
