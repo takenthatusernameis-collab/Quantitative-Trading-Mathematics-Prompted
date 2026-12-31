@@ -1,3 +1,27 @@
+# NEXT_TASK — Cycle 1308 (2026-12-31)
+
+## What changed (this session)
+- **No project content changed.** Confirmed the closed-program state from Cycle 1307; no new assignment exists. `src/qtr`, runners, artifacts, gates, thresholds, and frozen verdicts: untouched.
+- Re-verified invariants: `scripts/verify_hypothesis_inventory.py` → IN SYNC H201; `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (0 violations, live gates.yml still UNPATCHED, sha256 0ecc409b…); HEAD == origin/main == 2c07cfb; working tree clean before this handoff edit. `gh pr list`/`gh issue list` → empty. Neither maintainer trigger fired.
+- pytest 9.2.0 / ruff 0.17.8 are available in this sandbox, but no suite was re-run as ritual per the Cycle 1306 baseline (5997 passed / 48 skipped / 0 failed excluding the gated file).
+
+## What remains / do not repeat
+- **Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202, until maintainer authorization of a paid/consensus source is granted.**
+- **Do not fabricate an H202 result or a free-data substitute.** Free sources are exhausted (Cycle 313/319; N-CEN is a false premise).
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; the workflow patch is maintainer-managed.
+- Do not re-run the full suite unchanged as ritual; the Cycle 1306 result is the current baseline.
+- This handoff block is uncommitted for the controller checkpoint; no commit/push by this agent.
+
+## Next task (one precise assignment)
+**Await maintainer action on the two blocked items.**
+1. If the workflow patch lands (gates.yml sha256 → 62bd6f94… / blob 1b72c9b): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations) + focused set; confirm Actions green. Do not re-run the full suite as ritual.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands).
+3. If neither fires and no commit/push authorization: STOP/close; leave the tree clean; do not re-run unchanged suites, do not edit workflows/tests/test_gates_workflow.py, do not fabricate H202, do not re-probe exhausted sources, no control-marker-only commits, no push.
+
+Evidence: this file; `HYPOTHESIS_SPEC.md` H202 draft; `NEW_FAMILY_RESEARCH_REGISTER.md` Cycle 313/319/1300/1304; `AGENTS.md` high-water H201; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
+
+---
+
 # NEXT_TASK — Cycle 1307 (2026-12-31)
 
 ## What changed (this session)
