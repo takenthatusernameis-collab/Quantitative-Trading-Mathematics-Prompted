@@ -548,3 +548,30 @@ Evidence: this file; `patches/0001-gates-workflow-contract-fix.patch`; `scripts/
 2. Otherwise STOP/close: no full-suite re-run as ritual, no re-probe of exhausted sources, no fabricated H202, no new no-op block. If a new genuine doc/guard drift is found, fix it the same way (doc + executable pin) and report actual counts; otherwise leave the tree with this diff.
 
 Evidence: this file; `EXPERIMENT_ARTIFACT_AUDIT.md` header/2026-12-31 block; `tests/test_experiment_artifact_schema.py::test_experiment_audit_doc_matches_corpus`; `git diff`; test results 128/31; `patches/0001-gates-workflow-contract-fix.patch`; `scripts/verify_gates_workflow_patch.py`; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
+
+---
+
+# NEXT_TASK — Cycle 1321 (2026-12-31)
+
+## What changed (this session)
+- **No project content changed.** The controller checkpoint committed the Cycle 1320 fix as HEAD `24f6bd88269ef43cf97dc93a5fb4076a54edd56d` (`EXPERIMENT_ARTIFACT_AUDIT.md` header/Scope 134/122/160 + the extended `test_experiment_audit_doc_matches_corpus` header/Scope pins + the Cycle 1320 block). The "uncommitted two-file diff" from Cycle 1320 is therefore **now committed** — do not re-preserve it or re-apply it. This handoff block is the only tree change (uncommitted, for the controller checkpoint). `src/qtr`, runners, artifacts, gates, thresholds, frozen verdicts, and H-IDs: untouched; H201 remains the high-water.
+
+## What was actually verified (first-hand, 2026-12-31)
+- Re-anchor: `git rev-parse HEAD` == `origin/main` == **24f6bd88269ef43cf97dc93a5fb4076a54edd56d**; `git rev-list --left-right --count origin/main...HEAD` → **0 0**; `git status --porcelain` → empty before this block; `git diff --check` → clean.
+- Focused verification of the committed fix: `python -m pytest -q -W error tests/test_experiment_artifact_schema.py tests/test_verify_hypothesis_inventory.py` → **159 passed / 0 failed** (128 schema incl. the extended header/Scope guard + 31 inventory), matching the Cycle 1320 expectations.
+- Committed audit doc consistency: `EXPERIMENT_ARTIFACT_AUDIT.md:4` Last refreshed = 134/122/160 and `:5` Scope = 134; the extended test pins both to the corpus and passes.
+- Maintainer triggers still **NOT fired**: live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` (UNPATCHED; patched target `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` / blob `1b72c9b`); `git apply --check` clean; `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations**, but **CONTRACT NOT SATISFIED** (same 7 items) until a maintainer lands it with workflows-scoped credentials. H202 still `PRE-REGISTRATION DRAFT ONLY` at `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3` high-water H201.
+- CI triage (new evidence): run `53020975203` is a **scheduled** run on stale ancestor commit `ccd2193b43bd9836426b2b738acc0e2909b7db01`, `status=in_progress`, `createdAt=2026-12-31T18:56:19Z`, `updatedAt=2026-12-31T18:56:26Z` — zero updates for ~2h15m, zombie-like, not a project gate. No open PRs/issues; board empty (main only). Cancelling it needs maintainer direction; not agent action.
+
+## What remains / do not repeat
+- Workflow patch landing (maintainer, `workflows` scope) and H202 paid/consensus authorization (maintainer) remain blocked and agent-unreachable. Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; do not create the H202 runner, fetch paid data, fabricate H202, or bump H201→H202. Do not re-run the full suite unchanged (Cycle 1306 baseline 5997/48/0 excluding the gated file stands), do not re-probe exhausted sources, and do not re-apply or re-preserve the committed 1320 fix.
+- **This is a real verification + handoff, not a control-marker-only commit.** Do not revert the committed 1320 fix.
+
+## Next task (one precise assignment)
+**Await maintainer action; STOP/close if none fires. Do not loop.**
+1. If the workflow patch lands (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `pytest -q -W error tests/test_verify_gates_workflow_patch.py` (expect **19 passed**) + `python scripts/verify_gates_workflow_patch.py` (expect **CONTRACT SATISFIED / 0 violations**); the combined 7+19 is **26**. Confirm Actions green on the landed commit. Do not re-run the full suite as ritual.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands), using the pre-registration at `HYPOTHESIS_SPEC.md:10089`.
+3. If the maintainer confirms run `53020975203` is a zombie, it may be cancelled with that direction; otherwise leave it.
+4. If neither fires: STOP/close; leave the tree with this handoff block (controller checkpoint), no re-runs, no fabrication, no push. Do not append another no-op block. If a new genuine doc/guard drift is found, fix it the same way (doc + executable pin) and report actual counts.
+
+Evidence: this file; commit `24f6bd8`; `EXPERIMENT_ARTIFACT_AUDIT.md:4-5`; `tests/test_experiment_artifact_schema.py::test_experiment_audit_doc_matches_corpus`; `patches/0001-gates-workflow-contract-fix.patch`; `scripts/verify_gates_workflow_patch.py`; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; `gh run view 53020975203` (scheduled on `ccd2193b`, in_progress, last update 18:56:26Z); H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
