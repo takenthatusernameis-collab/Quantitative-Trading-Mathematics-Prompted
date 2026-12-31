@@ -9467,7 +9467,7 @@ combos; no post-hoc expansion. The test window was not used for selection or deb
 
 ---
 
-## H189 (NF-20261120-03): Gross profitability cross-section (Cycle 234: data-blocked on the 100-name snapshot; broad-universe executable per Cycle 1300, not executed)
+## H189 (NF-20261120-03): Gross profitability cross-section — DATA-BLOCKED on broad universe (Cycle 1303): Assets denominator not served by SEC XBRL frames
 
 **Status:** executable on the broad universe (coverage cleared 2026-12-31) but NOT executed — no verdict. The gross-profitability mechanism (gross margin = (revenue − cost of revenue) / revenue, requiring revenue AND a cost tag reported on the same 10-K `end`) was probed on SEC XBRL `companyfacts` against the cached 100-name companyfacts bundles (2026-11-20): revenue and cost reported on the same 10-K end cover only **28/100 names via `CostOfRevenue`** and **29/100 names via `CostOfGoodsSold`**, both below the 40-name minimum for an executable cross-section. The SEC XBRL `frames` + submissions PIT join was re-checked (`scripts/probe_sec_xbrl_frames_coverage.py`): the best pairing covers **39 names ever / 32 simultaneous**, still below the 40-name minimum on that 100-name snapshot. H189 was data-blocked on that snapshot (superseded for the broad universe by the Cycle 1300 measurement below); the SEC XBRL fundamentals family is H187 accruals/asset-growth REJECT 2/8, H188 net-share-issuance REJECT 3/8.
 
