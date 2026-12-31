@@ -65,3 +65,37 @@ Evidence: `HYPOTHESIS_SPEC.md` H202 draft section (appended after H201); `NEW_FA
 - `python -m ruff check src tests run_*.py scripts` → All checks passed.
 - `python -m pytest -q -W error tests/test_verify_hypothesis_inventory.py tests/test_diagnose_h199_feature_coverage.py tests/test_h199_correction_record.py` → 38 passed.
 - No code, runner, artifact, gate, threshold, or frozen artifact was changed. Nothing agent-executable remains; confirming the previous agent's conclusion that the program is closed and H202 awaits maintainer authorization of a paid/consensus source.
+
+---
+
+# NEXT_TASK — Cycle 1307 (2026-12-31)
+
+## What changed (this session)
+- **No project content changed.** Confirmed the closed-program baseline at HEAD `1b18290` (= `af88ce4` + NEXT_TASK.md Cycle 1306 doc append, committed; working tree clean, up to date with `origin/main`). `src/qtr`, runners, artifacts, gates, thresholds, frozen verdicts: untouched.
+
+## What was verified (first-hand, 2026-12-31)
+- `git status` clean; `git rev-parse HEAD` = `1b18290c13075e7dca9783ac6e34cdb5771d651e`; branch up to date with `origin/main`.
+- `python -m ruff check src tests run_*.py scripts` → All checks passed (436 files).
+- `python -m ruff format --check src tests run_*.py scripts` → 436 files already formatted.
+- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (documented H-IDs 146; max documented / recorded high-water mark / README upper bound all H201).
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0 violations** (patch applies and resolves all 7 violations), BUT live `gates.yml` still fails all 7 contract assertions (2 ruff targets missing `scripts/**`, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers) → CONTRACT NOT SATISFIED until a maintainer lands `patches/0001-gates-workflow-contract-fix.patch`.
+- `python -m pytest -q -W error tests/test_verify_hypothesis_inventory.py tests/test_runner_import_contract.py` → **351 passed**.
+
+## What remains unresolved (blocked, agent-unreachable)
+- **Workflow patch landing:** `patches/0001-gates-workflow-contract-fix.patch` is apply-ready and verified, but landing `gates.yml` requires `workflows`-scoped credentials; `.github/workflows/**` is restored from `origin/main` each session and excluded from staging. Maintainer must land it outside the checkpoint, then confirm CI green.
+- **H202 paid/consensus data:** research program CLOSED (H1–H201 all rejected; H189 executed and REJECT 4/8 in Cycle 1304). H202 requires maintainer-authorized paid/consensus source — do not fabricate H202 or a free-data substitute; free sources exhausted (Cycle 313/319).
+
+## Do not repeat
+- Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202 without maintainer authorization.
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; the workflow patch is maintainer-managed.
+- Do not re-run the full suite unchanged as ritual (Cycle 1306 baseline 5997/48/0 excluding the gated file stands).
+- Do not re-probe exhausted/free sources or declare a new hypothesis/family.
+- No control-marker-only commits counted as project progress; no commit/push unless explicitly requested.
+
+## Next task (one precise assignment)
+**Await maintainer action on the two blocked items.**
+1. If the workflow patch lands (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations); confirm Actions green. Do not re-run the full suite as ritual.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands).
+3. If neither fires: STOP/close; leave the tree clean; do not re-run unchanged suites; do not edit workflows/tests/test_gates_workflow.py; do not fabricate H202; no push.
+
+Evidence: this file; `patches/0001-gates-workflow-contract-fix.patch`; `HYPOTHESIS_SPEC.md` H202 draft; `NEW_FAMILY_RESEARCH_REGISTER.md`; `AGENTS.md` high-water H201.
