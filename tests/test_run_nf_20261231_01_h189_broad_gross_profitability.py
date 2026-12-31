@@ -17,15 +17,22 @@ def test_runner_help():
     assert r.returncode == 0
 
 
-def test_coverage_guard_passes_with_cached_artifact():
-    """With the real cached artifact (496 simultaneous), the guard passes."""
+def test_coverage_guard_passes_with_cached_artifact(tmp_path):
+    """With a qualifying cached artifact (the real one records 496 simultaneous)."""
+    cache = tmp_path / ".cache"
+    cache.mkdir()
+    (cache / "h189_broad_frames_coverage.json").write_text(
+        json.dumps({"pit_safe_max_simultaneous": 496})
+    )
     r = subprocess.run(
         [sys.executable, str(RUNNER), "--require-coverage", "--frames", "52"],
+        cwd=tmp_path,
         capture_output=True,
         text=True,
     )
     assert r.returncode == 0, r.stderr
     assert "coverage guard PASSED" in r.stdout
+    assert "496" in r.stdout
 
 
 def test_coverage_guard_fails_with_insufficient_frames():

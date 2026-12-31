@@ -605,3 +605,33 @@ Evidence: this file; commit `24f6bd8`; `EXPERIMENT_ARTIFACT_AUDIT.md:4-5`; `test
 4. If neither fires: STOP/close; leave the tree clean (this handoff block, controller checkpoint); no re-runs, no fabrication, no push. Do not append another block.
 
 Evidence: this file; commit `3726a7c`; `patches/0001-gates-workflow-contract-fix.patch`; `scripts/verify_gates_workflow_patch.py`; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; temp-worktree patched verification 26 passed; `gh run view 53020975203` (scheduled on `ccd2193b`, in_progress, last update 18:56:26Z); H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
+
+---
+
+# NEXT_TASK — Cycle 1323 (2026-12-31)
+
+## What changed (this session)
+- **Real fix, not a marker.** Made `tests/test_run_nf_20261231_01_h189_broad_gross_profitability.py::test_coverage_guard_passes_with_cached_artifact` hermetic. It now builds a qualifying `.cache/h189_broad_frames_coverage.json` (`pit_safe_max_simultaneous=496`, the real recorded value) in `tmp_path` and runs the runner with `cwd=tmp_path`, so it still exercises the **default `.cache` lookup** but no longer depends on the gitignored, untracked cache artifact. Before the fix the test failed on any clean checkout (`.cache/` is gitignored; nothing generates the artifact in-test). No runner, `src/qtr`, artifact, gate, threshold, frozen verdict, or H-ID changed; H201 remains the high-water. Uncommitted (no commit/push; controller checkpoint), one file.
+
+## What was actually verified (first-hand, 2026-12-31)
+- Before the fix, full suite with the documented coverage gate: **8 failed / 5996 passed / 48 skipped**; the 8th failure was exactly this test (`coverage guard: no coverage artifact found`, exit 2).
+- After the fix, same command: **7 failed / 5997 passed / 48 skipped**, **100.00% branch coverage**; the 7 are exactly the maintainer-gated `tests/test_gates_workflow.py` assertions (unchanged, fixed only by the patch). This restores the recorded Cycle 1306 baseline (5997/48/0 excluding `tests/test_gates_workflow.py`).
+- Focused: `pytest -q -W error tests/test_run_nf_20261231_01_h189_broad_gross_profitability.py tests/test_nf_20261231_01_h189_broad_gross_profitability.py` → **21 passed / 0 failed**.
+- Maintainer patch still resolves the 7: clean `git archive` of HEAD + `git apply patches/0001-gates-workflow-contract-fix.patch` + `pytest -q -W error tests/test_gates_workflow.py tests/test_verify_gates_workflow_patch.py` → **26 passed / 0 failed**.
+- `ruff check` / `ruff format --check` on the changed file clean; `git diff --check` clean.
+- Environment-only: `pip install -e . --no-deps` was run so the manifest-contract tests execute instead of skip; 48 skips = 1 constant-position + 47 H51 convention notes. Not repo content.
+- Re-anchor before the fix: HEAD == `origin/main` == `7d56c0c5db343bc34eb4b9bc29a29cf1f082f7a5`, tree clean.
+
+## What remains / do not repeat
+- The 7 `test_gates_workflow.py` failures are maintainer-gated; do not edit `.github/workflows/**` or that test. The patch stays under `patches/0001-gates-workflow-contract-fix.patch`.
+- H202 remains maintainer-only (paid/consensus authorization); do not create its runner, fetch paid data, or bump H201→H202.
+- Do not re-run the full suite as ritual now that the baseline is restored: 7 gated failures / 5997 passed / 48 skipped / 100% coverage at this tree.
+- CI run `53020975203` (scheduled on stale `ccd2193b`, in_progress since 18:56:26Z) remains a zombie-like harness activation; cancellation needs maintainer direction. No open PRs/issues.
+
+## Next task (one precise assignment)
+1. Preserve the uncommitted one-file diff (`tests/test_run_nf_20261231_01_h189_broad_gross_profitability.py`) and re-run the focused H189 pair — `pytest -q -W error tests/test_run_nf_20261231_01_h189_broad_gross_profitability.py tests/test_nf_20261231_01_h189_broad_gross_profitability.py` (expect **21 passed**) — before any further work.
+2. If the maintainer lands the workflow patch (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor; run the 7 + 19 (expect **26 passed**) and `python scripts/verify_gates_workflow_patch.py` (expect **CONTRACT SATISFIED / 0 violations**); confirm Actions green. Do not re-run the full suite as ritual.
+3. If H202 is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (pre-registration at `HYPOTHESIS_SPEC.md:10089`).
+4. If neither fires: STOP/close; keep the tree with this fix + handoff block; no re-runs, no fabrication, no push.
+
+Evidence: this file; `git diff` (one test file); full-suite before (8 failed/5996/48) and after (7 failed/5997/48, 100% cov); focused 21 passed; temp-worktree patched 26 passed; ruff clean; `git diff --check` clean; `patches/0001-gates-workflow-contract-fix.patch`; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; CI `53020975203`.
