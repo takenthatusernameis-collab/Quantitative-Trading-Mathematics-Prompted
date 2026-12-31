@@ -716,3 +716,28 @@ Evidence: this file; commit `ca98598`; `patches/0001-gates-workflow-contract-fix
 3. If neither fires: STOP/close; leave the tree clean (this handoff block checkpointed by the controller); no re-runs, no fabrication, no push.
 
 Evidence: this file; `patches/0001-gates-workflow-contract-fix.patch`; `HYPOTHESIS_SPEC.md` H202 draft (line 10087); `NEW_FAMILY_RESEARCH_REGISTER.md`; `AGENTS.md` high-water H201; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
+
+---
+
+# NEXT_TASK — Cycle 1308 (2026-12-31)
+
+## What changed (this session)
+- **No project content changed.** Confirmed closed-program state; no maintainer trigger fired (workflow patch unlanded; no paid/consensus authorization). `src/qtr`, runners, artifacts, gates, thresholds, frozen verdicts: untouched.
+- Working tree clean; HEAD == origin/main.
+
+## What was actually verified
+- Re-anchor: working tree clean; no agent-executable bounded task remains (H1–H201 rejected; H189 rejected 4/8; H202 blocked on maintainer authorization; workflow patch agent-unreachable).
+
+## What remains / do not repeat
+- Do not create H202 runner, fetch paid data, execute H202, or bump H201→H202 without maintainer authorization.
+- Do not fabricate H202 or a free-data substitute.
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`.
+- No control-marker-only commits; no push.
+
+## Next task (one precise assignment)
+**Await maintainer action on the two blocked items.**
+1. Workflow patch lands (gates.yml sha → 62bd6f94…): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED) + focused set; confirm Actions green.
+2. Paid/consensus source authorized: bump H201→H202 in AGENTS.md + HYPOTHESIS_SPEC.md together; open H202 per NEW_FAMILY_RESEARCH_REGISTER.md.
+3. Neither: STOP/close; leave tree clean; no suites, no edits to workflows/gated test, no H202, no re-probes, no commits, no push.
+
+Evidence: NEXT_TASK.md; HYPOTHESIS_SPEC.md H202 draft; NEW_FAMILY_RESEARCH_REGISTER.md Cycles 313/319/1300/1304; AGENTS.md high-water H201; H189 artifact nf_20261231_02_h189_broad_gross_profitability_20261231_133453/.
