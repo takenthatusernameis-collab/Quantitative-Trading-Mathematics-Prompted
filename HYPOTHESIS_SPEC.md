@@ -10081,3 +10081,41 @@ months Reg SHO coverage). Short-borrow cost not modelled (disclosed optimistic).
 **Ablations/falsifiers.** Passive equal-weight long book; random ranking (same active leg count, seed 42); inverse signal (anti-pressure); coverage / universe diagnostics; borrow-cost sensitivity.
 
 **Artifact.** `run_nf_<date>_01_short_interest.py` under `.experiments/nf_runs/nf_<date>_01_short_interest_<timestamp>/` with summary.json + grid.csv; Reg SHO short-volume cached under `.cache/short_interest/`, price data under `.cache/short_interest_prices/` (gitignored). Free/public real data only (FINRA Reg SHO daily short volume + yfinance daily auto-adjusted Close).
+
+---
+
+## Draft: H202 pre-registration (pending maintainer authorization — NOT executed)
+
+**Status.** PRE-REGISTRATION DRAFT ONLY. H202 is **NOT executed, NOT assigned, and the high-water mark remains H201**. No runner exists, no artifact exists, no verdict exists, and no H-ID has been bumped. This section is the data-access request and pre-registration to be presented to the maintainer. Execution (runner creation, paid-data fetch, run, verdict recording, H-ID bump H201→H202) happens **only after** maintainer authorization of a paid/consensus data source.
+
+**Broad mechanism category.** Analyst estimate-revisions / earnings-estimate momentum cross-section (fundamental, repo-new root family). No executed H-ID uses point-in-time analyst consensus estimate revisions as a cross-sectional equity signal. Closest prior families: H98 (PEAD — post-earnings announcement *price* drift on the earnings surprise itself) and the deferred NF-20261109-02 (earnings-estimate-revision momentum, deferred solely because no free point-in-time revision history exists; yfinance provides only the current consensus snapshot). H202 tests a genuinely distinct mechanism — analyst *revision* momentum (consensus-estimate changes predict subsequent returns) — not a parameter/universe/timeframe variant of H98 or any exhausted family.
+
+**Mechanism / causal chain.** Sell-side analysts revise consensus EPS estimates as new information arrives; the consensus revision aggregates analyst research and is disseminated with a publication timestamp. Stocks receiving upward consensus revisions are subsequently underpriced relative to the new consensus and drift up; downward revisions drift down (post-revision announcement drift / analyst underreaction). Prediction (directional): **long top-k names by cross-sectional consensus-EPS-revision z-score, short bottom-k.** Null (H0): consensus estimate revisions carry no cross-sectional predictive power for next-period equity returns after costs — a revision tilt adds nothing over a passive equal-weight book of the same universe.
+
+**Required paid/consensus data source (maintainer authorization needed).** Free sources are exhausted (Cycle 313/319); H202 requires a maintainer-authorized paid/consensus source, not free-reachable from this host. Candidate paid source: analyst revisions / earnings estimates (IBES, FactSet, Refinitiv — consensus not free). The maintainer must provide read-only access (credentials or a data extract) to one of these sources covering the pre-registered sample.
+
+**Exact fields required from the paid source (per name per estimate record):**
+- Ticker / CUSIP / ISIN identifier (mapped to yfinance tickers for price data)
+- Mean consensus EPS estimate for the next fiscal period (quarterly and/or annual)
+- Estimate publication / as-of timestamp (the point-in-time availability stamp)
+- Fiscal period end date the estimate refers to
+- (Optionally) actual reported EPS and consensus-estimate standard deviation / number of analysts, for surprise and dispersion controls.
+
+**PIT timing.** A consensus estimate record may enter the signal only when its publication/as-of timestamp `<= t`; the shared engine applies `shift(1)`, so a position formed at the close of t earns t → t+1. The fiscal period end is *never* used as an availability stamp (avoids look-ahead via future-reported actuals). Revisions are computed as the change in the latest available consensus estimate vs the prior consensus estimate for the same fiscal period, computed only from estimates published on or before t.
+
+**Pre-registration (written before any forward-return outcome is computed; conditional on paid-source coverage).** Sample 2015-01-01 → 2026-11-25 (subject to paid-source coverage; a coverage guard, as in the H199/H200 corrections, fails unless the first usable revision refresh <= train_end and <= val_end). Train → 2021-12-31; Val 2022-01-01 → 2023-12-31; Test protected 2024-01-01 → 2026-11-25. Universe: broad S&P 500/400/600 names with ≥4 quarters of paid consensus-estimate coverage and yfinance daily Close coverage. Features: `est_rev_z` = cross-sectional z-score of the change in mean consensus EPS estimate (most recent published estimate vs prior estimate for the same fiscal period). Grid (bounded, 16): entry_z {0.5, 1.0} x exit_z {0.0} x k {10, 20} x vol_target {0.10, 0.15}; train-only 4-fold walk-forward Sharpe selection. Costs: 5 bps one-way per leg traded (equity commission + spread); short-borrow cost not modelled (disclosed optimistic; borrow is typically dominant for short-leg cross-sections).
+
+**Gates (OOS Val+Test, fail-closed, standard 8, unchanged from H187/H190–H201).** Sharpe >= 1.0; trades >= 50; PF >= 1.3; maxDD <= 15%; WF stability >= 0.7; worst-regime rolling-252 Sharpe >= 0.3; benchmark p <= 0.05 (two-sided) with IR >= 0 vs the passive equal-weight long book of the same universe; OAT +/-20% perturbation min ratio >= 0.5.
+
+**Ablations/falsifiers.** Passive equal-weight long book (benchmark); random ranking (same active leg count, seed 42); inverse signal (anti-revision); coverage / universe diagnostics; borrow-cost sensitivity; estimate-age sensitivity (revisions stale by > N months excluded).
+
+**What will be done only after maintainer authorization:**
+1. Create `run_nf_<date>_01_analyst_revisions.py` (the H202 runner) reusing the H200/H201 gate dict, the statistics helpers from `qtr.validation.statistics`, and the standard 8 gates; `src/qtr` unchanged.
+2. Fetch paid consensus estimates for the broad universe; build the PIT revisions panel with the publication-timestamp availability stamp and `shift(1)` engine delay.
+3. Add focused tests `tests/test_run_nf_<date>_01_analyst_revisions.py`; run `ruff check/format --check` and focused pytest.
+4. Execute for real; record the verdict (REJECT/ACCEPT), gates tally, and artifact under `.experiments/nf_runs/`; do not weaken gates, do not modify frozen artifacts/verdicts.
+5. Update `HYPOTHESIS_SPEC.md` (replace this draft with the executed verdict), `AGENTS.md` (bump high-water H201→H202), and `NEW_FAMILY_RESEARCH_REGISTER.md` together; assign H202 only at this step.
+
+**If no authorization is granted:** the free-data equity/fund cross-section program remains formally closed (Cycle 313/319); H202 stays unassigned; this pre-registration is the single open item; no runner, no artifact, no H-ID, no execution.
+
+**Artifact.** None yet. Runner + artifact to be created only after authorization (see "What will be done only after maintainer authorization"). The free/public-real-data principle does not apply to H202's signal source (paid consensus required); prices remain yfinance daily auto-adjusted Close.
