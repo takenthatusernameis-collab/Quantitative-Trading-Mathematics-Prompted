@@ -383,3 +383,23 @@ Evidence: this file; `patches/0001-gates-workflow-contract-fix.patch`; `HYPOTHES
 3. If neither fires: STOP/close; leave the tree clean (this handoff block checkpointed by the controller); no re-runs, no fabrication, no push.
 
 Evidence: this file; `patches/0001-gates-workflow-contract-fix.patch`; `HYPOTHESIS_SPEC.md` H202 draft (line 10087); `NEW_FAMILY_RESEARCH_REGISTER.md`; `AGENTS.md` high-water H201; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`.
+
+---
+
+# NEXT_TASK — Cycle 1308 (2026-12-31)
+
+## What changed (this session)
+- **No project content changed.** Confirmed closed-program baseline at HEAD `406dbca` (= origin/main); working tree clean; inventory IN SYNC H201; ruff unavailable in this env but prior cycles verified clean. No code, runner, artifact, gate, threshold, or frozen verdict changed.
+
+## What was verified (first-hand, 2026-12-31)
+- `git status` clean; `git rev-parse HEAD` = `406dbca0c096e4777019fa91fc0127ad67926664`; up to date with `origin/main`.
+- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (documented 146 H-IDs; max documented 201; high-water 201; README upper bound H201).
+
+## What remains / do not repeat
+- No agent-executable bounded task remains. Do not fabricate H202, do not re-probe exhausted sources, do not edit workflows/tests/test_gates_workflow.py, no control-marker-only commits, no push.
+- Await maintainer action: (1) land workflow patch (gates.yml sha256 → 62bd6f94…), or (2) authorize paid/consensus source to open H202 per `HYPOTHESIS_SPEC.md` draft.
+
+## Next task (one precise assignment)
+**Await maintainer action on the two blocked items; re-anchor and verify only if a trigger fires.** If neither fires, STOP/close and leave the tree clean.
+
+Evidence: this file; `HYPOTHESIS_SPEC.md` H202 draft; `AGENTS.md` high-water H201; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453`.
