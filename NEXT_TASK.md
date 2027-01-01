@@ -1,6 +1,6 @@
 # NEXT_TASK — Session index (2027-01-01, 16:3xZ)
 
-> **Authoritative newest handoff: the Cycle 1354 block at the bottom of this file.**
+> **Authoritative newest handoff: the Cycle 1355 block at the bottom of this file.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
 > from the top block. The content history is a single flattened snapshot commit
@@ -12,6 +12,8 @@
 > The older header lines that said the 1353 fix was "uncommitted" at
 > `cdb9966`/`2672da9` are superseded by `aa53399`; the fix IS committed there.
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
+> The Cycle 1354 block was committed by the controller as `13ba7a5`
+> (`NEXT_TASK.md` only, +92/−8); the content tip remains `aa53399`.
 > Cycles 1344–1346 were STOP/close and two real planner fixes: the H28
 > contract-blocked classification (1345) and the CWD-dependent existence check
 > (1346, committed in `95cb182` with its regression test). The committed tree
