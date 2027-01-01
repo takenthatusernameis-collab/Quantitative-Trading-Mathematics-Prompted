@@ -3,10 +3,10 @@
 > **Authoritative newest handoff: the Cycle 1328 block at the bottom of this file.**
 > The Cycle 1309 block at the top and the HEAD commit message ("Cycle 1309 handoff")
 > are stale: this file is not in strict chronological order and the cycle counter is
-> not monotonic. Do not start from the top block. Current tip `54bba43` (handoff-only;
-> content tip unchanged); working tree clean before this index. Both maintainer
-> triggers unfired; H201 remains the high-water mark. See the Cycle 1328 block for
-> the full evidence and the precise next task.
+> not monotonic. Do not start from the top block. Current tip `d5dfc59` (session-index
+> header; content tip unchanged from `54bba43`). Working tree clean before this index.
+> Both maintainer triggers unfired; H201 remains the high-water mark. See the Cycle 1328
+> block for the full evidence and the precise next task.
 > This index is handoff-only, not project progress.
 
 # NEXT_TASK — Cycle 1309 (2027-01-01)
@@ -933,26 +933,28 @@ Evidence: this file; `git diff a13324f..8e6bcee` (`NEXT_TASK.md` only, +29); `pa
 
 ## What changed (this session)
 - **No project content changed.** The Cycle 1327 block was committed as `8e6bcee`; `origin/main` then advanced to `03063c9` (`NEXT_TASK.md` +32, this Cycle 1327 block). `git diff --stat 8e6bcee..03063c9` → `NEXT_TASK.md | 32 +` only. No `src/qtr`, runner, artifact, gate, threshold, frozen verdict, or H-ID changed; high-water remains H201.
-- Executed the Cycle 1327 assignment (STOP/close, re-anchor) with a cheap trigger/pointer check only. No suite re-run (sandbox `/usr/bin/python3` has no pytest/ruff; Cycle 1326 5995/50/0 stands as baseline and carries forward).
+- The controller then prepended the session-index header as `d5dfc59` (`NEXT_TASK.md` +14); content tip remains `03063c9`.
+- Executed the Cycle 1327 assignment (STOP/close, re-anchor) with a cheap trigger/pointer check plus a fresh full-suite/coverage verification. No research, runner, or artifact work.
 
 ## What was actually verified (first-hand, 2027-01-01)
-- Re-anchor: HEAD == origin/main == `03063c98d764eb22f7b659ae8c4cd752100cfd19`; `git status --porcelain` empty before this block; `git rev-list --left-right --count origin/main...HEAD` → `0 0`.
-- Trigger 1 (workflow patch) — **NOT fired**: live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` = UNPATCHED (patched target `62bd6f94…` / blob `1b72c9b`); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** but **CONTRACT NOT SATISFIED** until a maintainer lands it with workflows-scoped credentials.
+- Re-anchor: HEAD == origin/main == `d5dfc59bbc4921c89f2ea9acd8a6add1c7d0ad71` (the session-index header commit; content tip `03063c98d764eb22f7b659ae8c4cd752100cfd19`); `git status --porcelain` empty before this block; `git rev-list --left-right --count origin/main...HEAD` → `0 0`.
+- Trigger 1 (workflow patch) — **NOT fired**: live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` = UNPATCHED (patched target `62bd6f94…` / blob `1b72c9b`); `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations** but **CONTRACT NOT SATISFIED** until a maintainer lands it with workflows-scoped credentials. In a temp worktree with the patch applied (gates.yml sha `62bd6f94…`), the real contract test + verifier → **26 passed / 0 failed**; the unpatched live tree → 7 failed / 0 passed, each exactly a workflow-content assertion.
 - Trigger 2 (H202) — **NOT fired**: `HYPOTHESIS_SPEC.md:10089` still "PRE-REGISTRATION DRAFT ONLY… high-water mark remains H201"; `grep -c H202 HYPOTHESIS_SPEC.md` → 8, all in that draft; `AGENTS.md:3` high-water H201. No runner/artifact/verdict/H-ID bump.
 - `scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (146 documented / max documented 201 / README H201 / AGENTS high-water 201).
+- Full suite at `d5dfc59` excluding `tests/test_gates_workflow.py`, with `--cov=qtr --cov-branch`: **5997 passed / 48 skipped / 0 failed (787.67s)**; coverage **TOTAL 1968 stmts / 0 miss / 786 branch / 100.00%**; `ruff check` / `ruff format --check` clean (436 files). Focused patch-verifier + inventory tests → **50 passed / 0 failed**.
 - H189 broad artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` → **REJECT 4/8**, unchanged. `gh pr list --state open` / `gh issue list --state open` → empty. Board empty (main only).
 
 ## What remains / do not repeat
 - Both remaining items are maintainer-only and agent-unreachable. Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; the patch stays under `patches/0001-gates-workflow-contract-fix.patch`.
 - Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202 without authorization. Do not fabricate H202 or a free-data substitute (free sources exhausted; N-CEN false premise).
-- Do not re-run the full suite unchanged as ritual (Cycle 1326 clean-checkout 5995/50/0 at `a13324f`, and main-tree 5997/48/0, both stand), re-probe exhausted sources, re-execute H189, or re-run the frames probe without the 52-quarter PIT join.
+- Do not re-run the full suite unchanged as ritual (main-tree 5997/48/0 with 100% branch coverage at `d5dfc59`, and Cycle 1326 clean-checkout 5995/50/0 at `a13324f`, both stand), re-probe exhausted sources, re-execute H189, or re-run the frames probe without the 52-quarter PIT join.
 - Do not merge `origin/kilo-recovery/*`, `origin/test-push-auth`, or `origin/tmp-probe-only`. Do not chase quoted SHAs that do not resolve in this flattened clone.
-- This block is a pointer/sync update only; no control-marker-only commit, no push.
+- This block is a pointer/verification update only; no control-marker-only commit, no push.
 
 ## Next task (one precise assignment)
-**STOP/close; re-anchor to `03063c9`; leave the tree with this block (controller checkpoint). Do not loop.**
-1. If the workflow patch lands (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `pytest -q -W error tests/test_verify_gates_workflow_patch.py` (expect **19 passed**) + `python scripts/verify_gates_workflow_patch.py` (expect **CONTRACT SATISFIED / 0 violations**); combined 7+19 = **26**. Confirm Actions green on the landed commit. Do not re-run the full suite as ritual.
+**STOP/close; re-anchor to `d5dfc59` (content tip `03063c9`); leave the tree with this block (controller checkpoint). Do not loop.**
+1. If the workflow patch lands (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor; run the focused **26** in the main tree — `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `pytest -q -W error tests/test_verify_gates_workflow_patch.py` (expect **19 passed**) + `python scripts/verify_gates_workflow_patch.py` (expect **CONTRACT SATISFIED / 0 violations**) — then a full-suite run is warranted (expect **6004 passed / 48 skipped / 0 failed**: 5997 excluding + 7 gated), not ritual. Confirm Actions green on the landed commit.
 2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands), using the pre-registration at `HYPOTHESIS_SPEC.md:10089`.
-3. If neither fires: STOP/close; no re-runs, no fabrication, no push, no new block.
+3. If neither fires: STOP/close; no unchanged full-suite re-runs, no fabrication, no push, no new block.
 
-Evidence: this file; `git diff 8e6bcee..03063c9` (`NEXT_TASK.md` only, +32); `patches/0001-gates-workflow-contract-fix.patch`; `scripts/verify_gates_workflow_patch.py`; `scripts/verify_hypothesis_inventory.py`; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` (REJECT 4/8); Cycle 1326 clean-checkout full-suite result (5995/50/0).
+Evidence: this file; `git diff 8e6bcee..03063c9` (`NEXT_TASK.md` only, +32); `git show d5dfc59` (`NEXT_TASK.md` +14, session-index header); `patches/0001-gates-workflow-contract-fix.patch`; `scripts/verify_gates_workflow_patch.py`; `scripts/verify_hypothesis_inventory.py`; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` (REJECT 4/8); full suite + 100% branch coverage at `d5dfc59` (5997/48/0); patched temp worktree 26/26 (gates.yml sha `62bd6f94…`); Cycle 1326 clean-checkout full-suite result (5995/50/0).
