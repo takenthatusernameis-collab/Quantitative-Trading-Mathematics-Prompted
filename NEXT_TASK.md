@@ -1,19 +1,19 @@
 # NEXT_TASK — Session index (2027-01-01, 06:50Z)
 
-> **Authoritative newest handoff: the Cycle 1347 block at the bottom of this file.**
+> **Authoritative newest handoff: the Cycle 1348 block at the bottom of this file.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
 > from the top block. The repository history is a single flattened snapshot commit
 > `b0a3ae9` (== origin/main, 3371 files); historical SHAs quoted in older blocks
-> (e.g. `95cb182`) do not resolve in this clone. The working tree holds only this
-> index/header update.
+> (e.g. `95cb182`) do not resolve in this clone. HEAD is `1378bbf`, a NEXT_TASK-only
+> commit on top of the snapshot; the working tree holds only this index/header update.
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
 > Cycles 1344–1346 were STOP/close and two real planner fixes: the H28
 > contract-blocked classification (1345) and the CWD-dependent existence check
 > (1346, committed in `95cb182` with its regression test). The committed tree
 > re-verifies green: focused 18/0, related 85/0, full suite 6002/51/0 (first-hand
 > at the flattened snapshot, see the Cycle 1348 block), and the
-> planner emits a byte-identical plan from any cwd (0/2/23). See the Cycle 1347
+> planner emits a byte-identical plan from any cwd (0/2/23). See the Cycle 1348
 > block for the terminal status and the precise next task.
 > This index is handoff documentation; the only content change in Cycles 1345–1346
 > is the committed planner fix and its test.
