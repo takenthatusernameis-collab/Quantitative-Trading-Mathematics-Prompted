@@ -5,10 +5,11 @@
 > strict chronological order and the cycle counter is not monotonic. Do not start
 > from the top block. The content history is a single flattened snapshot commit
 > `b0a3ae9` (3371 files); historical SHAs quoted in older blocks (e.g. `95cb182`)
-> do not resolve in this clone. HEAD is `5fe866c`, the commit that appended the
-> Cycle 1350 block (`aa9456d`, `d958e9b` and `1378bbf` are also NEXT_TASK-only), and
-> `origin/main` == HEAD; the working tree was clean before the Cycle 1350 edit and
-> now holds the Cycle 1351 test-only change.
+> do not resolve in this clone. HEAD is `7ac3250`, which commits the Cycle 1351
+> test-only change (`tests/test_plan_artifact_restoration.py`, +56/−0) together with
+> the Cycle 1351 block; `5fe866c` (Cycle 1350) and `aa9456d`/`d958e9b`/`1378bbf` are
+> also NEXT_TASK-only, and `origin/main` == HEAD; the working tree was clean before
+> the controller checkpoint of the Cycle 1351 change.
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
 > Cycles 1344–1346 were STOP/close and two real planner fixes: the H28
 > contract-blocked classification (1345) and the CWD-dependent existence check
@@ -1902,8 +1903,8 @@ clean (437 files); `git diff --check` clean.
 - Plan regeneration: **0 recoverable / 2 excluded / 23 unrecoverable**, md5-identical to the
   committed plan (`md5sum -c` before/after).
 - `ruff check` / `ruff format --check` clean on the changed test; `git diff --check` clean;
-  working tree shows only `tests/test_plan_artifact_restoration.py` modified (+56/−0), left
-  uncommitted for the controller checkpoint.
+  the test-only change is committed as `7ac3250` (HEAD == origin/main), with a clean
+  working tree after that commit.
 
 ## Why this is worth doing
 The `--apply` path is the only code in the remediation contract that writes to the artifact
@@ -1913,20 +1914,23 @@ root, so a future refactor cannot silently weaken them without a red test. No ar
 restored and `--apply` was not run against the real store.
 
 ## Next task (one precise assignment)
-1. Controller/next agent: review the diff (1 test file, +56/−0) and commit/push only if
-   authorized. Do **not** run `--apply` against the real artifact store and do not touch
-   `experiments.jsonl` or the plan files.
+1. The controller checkpointed the Cycle 1351 test-only change as `7ac3250`
+   (HEAD == origin/main), with the working tree clean. No further commit/push
+   authorization is needed or performed by this agent. Do **not** run `--apply`
+   against the real artifact store and do not touch `experiments.jsonl` or the plan
+   files.
 2. If the tree changes further, re-run `python -m pytest -q -W error
    tests/test_plan_artifact_restoration.py tests/test_artifact_restoration_plan.py` and the
    related set.
 3. Maintainer triggers unchanged: workflow patch landing (`gates.yml` sha256 →
    `62bd6f94…` / blob `1b72c9b`) or paid/consensus authorization for H202. If neither fires
-   and no commit/push authorization: STOP/close with the test-only change in the working tree
-   (or committed by the controller); no re-runs, no fabrication, no new block without a genuine
-   maintainer event or new doc/guard drift.
+   and no commit/push authorization: STOP/close with the test-only change committed at
+   `7ac3250`; no re-runs, no fabrication, no new block without a genuine maintainer event
+   or new doc/guard drift.
 
-Evidence: this block; `git diff --stat` → `NEXT_TASK.md` +15/−6 (header/pointer) and
-`tests/test_plan_artifact_restoration.py` +56/−0 (test-only); focused 15/0 (0.41s), related
-90/0 (2.29s), superset 387/0 (30.75s); plan 0/2/23 md5-identical; `ruff check`/`ruff format
---check` clean; `git diff --check` clean; `git status --porcelain` → the modified test file
-plus the `NEXT_TASK.md` handoff edit.
+Evidence: this block; `git show --stat 7ac3250` → `NEXT_TASK.md` +70/−7 and
+`tests/test_plan_artifact_restoration.py` +56/−0; focused 23/0 (0.98s) at HEAD 7ac3250,
+related 139/0 (4.28s), superset 387/0 (30.75s); plan 0/2/23 md5-identical; `ruff check`/
+`ruff format --check` clean; `git diff --check` clean; `git status --porcelain` clean;
+inventory IN SYNC H201; patch verifier PATCH VERIFIED / 0 violations / 7 live; gates sha
+`0ecc409b…` unpatched; no H202 runner/artifact.
