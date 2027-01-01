@@ -12,6 +12,7 @@ import pytest
 from scripts.plan_artifact_restoration import (
     _hash_file,
     _recorded_hash,
+    apply_plan,
     build_plan,
     is_h28_experiment,
 )
@@ -133,3 +134,58 @@ def test_cli_plan_is_cwd_independent(tmp_path: Path):
     root_csv = _run_planner(ROOT, tmp_path / "root")
     foreign_csv = _run_planner(tmp_path, tmp_path / "foreign")
     assert foreign_csv == root_csv
+
+
+def _apply_row(root: Path, source_rel: str, target_rel: str, content: bytes) -> dict:
+    source = root / source_rel
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_bytes(content)
+    digest = hashlib.sha256(content).hexdigest()[:16]
+    return {
+        "artifact_name": source.name,
+        "expected_path": target_rel,
+        "recorded_hash": digest,
+        "source_path": source_rel,
+        "source_hash": digest,
+        "exact_match": True,
+    }
+
+
+def test_apply_plan_copies_hash_exact_source(tmp_path: Path):
+    row = _apply_row(tmp_path, "src/a.json", "missing/a.json", b"payload")
+    applied = apply_plan([row], root=tmp_path)
+    target = tmp_path / "missing" / "a.json"
+    assert target.read_bytes() == b"payload"
+    assert _hash_file(target) == row["recorded_hash"]
+    assert len(applied) == 1
+    assert applied[0]["target"] == str(target)
+
+
+def test_apply_plan_dry_run_writes_nothing(tmp_path: Path):
+    row = _apply_row(tmp_path, "src/a.json", "missing/a.json", b"payload")
+    applied = apply_plan([row], root=tmp_path, dry_run=True)
+    assert not (tmp_path / "missing" / "a.json").exists()
+    assert len(applied) == 1
+
+
+def test_apply_plan_refuses_existing_target(tmp_path: Path):
+    row = _apply_row(tmp_path, "src/a.json", "missing/a.json", b"payload")
+    target = tmp_path / "missing" / "a.json"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"different")
+    with pytest.raises(AssertionError, match="refusing to overwrite"):
+        apply_plan([row], root=tmp_path)
+
+
+def test_apply_plan_refuses_drifted_source(tmp_path: Path):
+    row = _apply_row(tmp_path, "src/a.json", "missing/a.json", b"payload")
+    (tmp_path / "src" / "a.json").write_bytes(b"drifted")
+    with pytest.raises(AssertionError, match="source hash changed"):
+        apply_plan([row], root=tmp_path)
+
+
+def test_apply_plan_refuses_missing_source(tmp_path: Path):
+    row = _apply_row(tmp_path, "src/a.json", "missing/a.json", b"payload")
+    (tmp_path / "src" / "a.json").unlink()
+    with pytest.raises(AssertionError, match="planned source missing"):
+        apply_plan([row], root=tmp_path)

@@ -1,23 +1,26 @@
 # NEXT_TASK — Session index (2027-01-01, 06:50Z)
 
-> **Authoritative newest handoff: the Cycle 1350 block at the bottom of this file.**
+> **Authoritative newest handoff: the Cycle 1351 block at the bottom of this file.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
 > from the top block. The content history is a single flattened snapshot commit
 > `b0a3ae9` (3371 files); historical SHAs quoted in older blocks (e.g. `95cb182`)
-> do not resolve in this clone. HEAD is `aa9456d`, the commit that appended the
-> Cycle 1349 block (`d958e9b` and `1378bbf` are also NEXT_TASK-only), and
-> `origin/main` == HEAD; the working tree is clean before the Cycle 1350 edit.
+> do not resolve in this clone. HEAD is `5fe866c`, the commit that appended the
+> Cycle 1350 block (`aa9456d`, `d958e9b` and `1378bbf` are also NEXT_TASK-only), and
+> `origin/main` == HEAD; the working tree was clean before the Cycle 1350 edit and
+> now holds the Cycle 1351 test-only change.
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
 > Cycles 1344–1346 were STOP/close and two real planner fixes: the H28
 > contract-blocked classification (1345) and the CWD-dependent existence check
 > (1346, committed in `95cb182` with its regression test). The committed tree
-> re-verifies green: focused 18/0, related 85/0, full suite 6002/51/0 (first-hand
+> re-verifies green: focused 18/0, related 90/0, full suite 6002/51/0 (first-hand
 > at the flattened snapshot, see the Cycle 1348 block), and the
 > planner emits a byte-identical plan from any cwd (0/2/23). See the Cycle 1350
-> block for the terminal status and the precise next task.
+> block for the terminal status and the precise next task; Cycle 1351 adds
+> planner `--apply` guard tests (test-only, see the Cycle 1351 block).
 > This index is handoff documentation; the only content change in Cycles 1345–1346
-> is the committed planner fix and its test.
+> is the committed planner fix and its test, and Cycle 1351 adds planner `--apply`
+> guard tests (test-only).
 
 # NEXT_TASK — Cycle 1309 (2027-01-01)
 
@@ -1874,3 +1877,56 @@ clean before the doc edit; focused 18/0 (1.11s), related 85/0 (2.36s); plan 0/2/
 matching md5; inventory IN SYNC H201; patch verifier PATCH VERIFIED / 0 violations / 7 live;
 gates sha `0ecc409b…` unpatched; no H202 runner/artifact; `ruff check`/`ruff format --check`
 clean (437 files); `git diff --check` clean.
+
+# NEXT_TASK — Cycle 1351 (2027-01-01) — real test-only hardening: cover the planner `--apply` write path
+
+## What changed (this session)
+- **Test-only real change:** `tests/test_plan_artifact_restoration.py` now imports and tests
+  `apply_plan`, the only mutating path in the remediation contract, which previously had zero
+  coverage despite its documented guarantees (re-hash source immediately before copy, refuse an
+  existing target, verify the copied hash). Added 5 tests:
+  - `test_apply_plan_copies_hash_exact_source` — copies and verifies the target hash.
+  - `test_apply_plan_dry_run_writes_nothing` — dry run reports the row but writes no file.
+  - `test_apply_plan_refuses_existing_target` — refuses to overwrite a different existing target.
+  - `test_apply_plan_refuses_drifted_source` — refuses when the source hash changed after planning.
+  - `test_apply_plan_refuses_missing_source` — refuses a missing source.
+- No behavior change, no threshold/verdict/H-ID/artifact/`src/qtr` change; the plan remains
+  0/2/23 and byte-identical (md5 verified before/after regeneration).
+
+## What was actually verified (first-hand, 2027-01-01, at 5fe866c + the working-tree test change)
+- Focused planner file: **15 passed / 0 failed (0.41s)** (was 10).
+- Related set (planner + H28 recertification + experiments.jsonl duplicates + reproducibility
+  audit + ruff): **90 passed / 0 failed (2.29s)** (was 85).
+- Focused superset (inventory + H202 guard + H189/H192/H193/H195/H196 entries + gates patch
+  verifier + runner causality inventory): **387 passed / 0 failed (30.75s)**.
+- Plan regeneration: **0 recoverable / 2 excluded / 23 unrecoverable**, md5-identical to the
+  committed plan (`md5sum -c` before/after).
+- `ruff check` / `ruff format --check` clean on the changed test; `git diff --check` clean;
+  working tree shows only `tests/test_plan_artifact_restoration.py` modified (+56/−0), left
+  uncommitted for the controller checkpoint.
+
+## Why this is worth doing
+The `--apply` path is the only code in the remediation contract that writes to the artifact
+store, and its safety invariants (re-hash before copy, no overwrite, post-copy hash) were
+documented but untested. These tests lock the guarantees at the function level using a temp
+root, so a future refactor cannot silently weaken them without a red test. No artifact was
+restored and `--apply` was not run against the real store.
+
+## Next task (one precise assignment)
+1. Controller/next agent: review the diff (1 test file, +56/−0) and commit/push only if
+   authorized. Do **not** run `--apply` against the real artifact store and do not touch
+   `experiments.jsonl` or the plan files.
+2. If the tree changes further, re-run `python -m pytest -q -W error
+   tests/test_plan_artifact_restoration.py tests/test_artifact_restoration_plan.py` and the
+   related set.
+3. Maintainer triggers unchanged: workflow patch landing (`gates.yml` sha256 →
+   `62bd6f94…` / blob `1b72c9b`) or paid/consensus authorization for H202. If neither fires
+   and no commit/push authorization: STOP/close with the test-only change in the working tree
+   (or committed by the controller); no re-runs, no fabrication, no new block without a genuine
+   maintainer event or new doc/guard drift.
+
+Evidence: this block; `git diff --stat` → `NEXT_TASK.md` +15/−6 (header/pointer) and
+`tests/test_plan_artifact_restoration.py` +56/−0 (test-only); focused 15/0 (0.41s), related
+90/0 (2.29s), superset 387/0 (30.75s); plan 0/2/23 md5-identical; `ruff check`/`ruff format
+--check` clean; `git diff --check` clean; `git status --porcelain` → the modified test file
+plus the `NEXT_TASK.md` handoff edit.
