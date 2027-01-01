@@ -10,8 +10,13 @@ refuses to run unless it clears the 40-name minimum and --frames >= 52.
 
 The full backtest (PIT panel build from CY2010-CY2026 frames/submissions,
 yfinance price panel, 16-combo grid, walk-forward selection, 8 gates,
-data_meta.json) is the next bounded step once Assets frames and the broad price
-panel are cached; this runner is the coverage-gated entry point.
+data_meta.json) is implemented by
+run_nf_20261231_02_h189_broad_gross_profitability.py (Cycle 1304, REJECT 4/8:
+OOS Val+Test Sharpe +0.627, PF 1.112, maxDD -6.1%, 44,543 trades, effective
+start 2013-03-29). This runner remains the coverage-gated entry point
+(probe the broad frames coverage and refuse to run unless it clears the
+40-name minimum and --frames >= 52); it is superseded for validation by
+_02_, not deleted.
 """
 
 from __future__ import annotations
