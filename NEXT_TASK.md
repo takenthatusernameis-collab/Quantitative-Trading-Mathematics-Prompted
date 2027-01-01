@@ -1485,3 +1485,25 @@ STOP/close was executed six consecutive times (Cycles 1337–1342) with no maint
 3. If neither fires: STOP/close; leave the tree clean (the Cycle 1343 docstring fix is committed as `3b20f1f`; checkpoint/commit the pending `NEXT_TASK.md` pointer correction if the controller requires); no re-runs, no fabrication, no push, and no new block unless a genuine maintainer event or a new doc/guard drift occurs.
 
 Evidence: this file; `run_nf_20261231_01_h189_broad_gross_profitability.py` docstring (Cycle 1343 diff, 7+/2−); focused H189 pair 21/0 (0.34s); focused superset 387/0 (30.81s); `scripts/verify_hypothesis_inventory.py` (IN SYNC H201); `scripts/verify_gates_workflow_patch.py` (PATCH VERIFIED / 0 violations; 7 live violations); `python generate_experiment_lineage.py --check` → OK/exit 0; canonical `ruff check`/`ruff format --check` clean (437 files); `git diff --check` clean; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 broad artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` (REJECT 4/8); HEAD `3b20f1f56ebb130d1b0946d71c55fe16c774eb3d` (`git show --stat 3b20f1f` → `NEXT_TASK.md` +83/−22 and the one runner docstring 7+/2−).
+
+---
+
+# NEXT_TASK — Cycle 1344 (2027-01-01)
+
+## What changed (this session)
+- No project content changed. Verified invariants only: HEAD == origin/main == a2f1b87; working tree clean; `scripts/verify_hypothesis_inventory.py` → IN SYNC H201; `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED (0 violations, live gates.yml UNPATCHED, sha256 0ecc409b…). Neither maintainer trigger fired (no authorized paid/consensus source; live gates.yml sha unchanged).
+
+## What was actually verified
+- Hypothesis inventory high-water H201 in sync with documented maximum 201.
+- Gates workflow patch applies cleanly and resolves all 7 violations; live workflow still unpatched (maintainer-managed).
+
+## What remains unresolved
+- Two maintainer-gated items: (1) land `patches/0001-gates-workflow-contract-fix.patch` with workflows-scoped credentials; (2) authorize a paid/consensus data source before any H202 work.
+
+## Approaches already failed / do not repeat
+- Do not fabricate H202 or substitute free data (exhausted, Cycle 313/319).
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`.
+- Do not re-run full suite as ritual; baseline 5997 passed / 48 skipped / 0 failed (excluding gated file).
+
+## Next task (one precise assignment)
+Await maintainer action. If neither trigger fires and no commit/push authorization: STOP/close; leave tree clean; no control-marker-only commits, no push, no fabrication, no re-probe of exhausted sources.
