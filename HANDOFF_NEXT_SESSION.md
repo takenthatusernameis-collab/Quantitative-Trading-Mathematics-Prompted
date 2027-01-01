@@ -1,4 +1,4 @@
-# HANDOFF_NEXT_SESSION.md — rolling handoff log; the authoritative current task is the Cycle 1156 block in `NEXT_TASK.md` (HEAD `4324810`, 2026-12-27T07:58:24Z), which executes and closes the Cycle 1155 audit refresh + doc-corpus guard test. The Cycle 1155 block records the guard-test task; the Cycle 1154 block records the prior re-anchor. The opening header below is historical and must not be used as current; the Cycle 1149 block is not authoritative.
+# HANDOFF_NEXT_SESSION.md — rolling handoff log; the authoritative current task is the Cycle 1363 block in `NEXT_TASK.md` (flattened snapshot `68f484e`, 2027-01-01T21:48Z), which executes and closes the Cycle 1362 STOP/close. This log's opening header is historical and must not be used as current; the most recent block in this file is Cycle 1156 (near the top), while the final block at the bottom is Cycle 1155 — the log is not chronological. Use `NEXT_TASK.md` for the current cycle.
 
 ## Cycle 1156 (2026-12-27) — executed Cycle 1155's guard-test option; doc-corpus guard landed and verified; both maintainer-gated triggers still unfired; no implementation work
 
