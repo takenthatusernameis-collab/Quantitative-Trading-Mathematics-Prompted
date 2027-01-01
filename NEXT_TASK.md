@@ -1,21 +1,19 @@
 # NEXT_TASK — Session index (2027-01-01, 06:50Z)
 
-> **Authoritative newest handoff: the Cycle 1343 block at the bottom of this file.**
+> **Authoritative newest handoff: the Cycle 1347 block at the bottom of this file.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
-> from the top block. Current committed tip is `3b20f1f` (the controller checkpoint
-> of the Cycle 1343 block); the content tip remains the flattened snapshot `56b3b58`
-> (historical SHAs such as `7cdd566` do not resolve in this clone). Content for
-> `src tests scripts run_*.py patches .github/workflows` is identical to the prior
-> content tip `74cd0a0` on the checked paths, except for the committed Cycle 1343
-> docstring correction recorded below (the `_01_` H189 coverage entry point's stale
-> "next bounded step" wording now points to `_02_`, the Cycle 1304 full backtest).
-> Both maintainer triggers unfired; H201 remains the high-water mark. STOP/close was
-> executed six consecutive times (Cycles 1337–1342) with no maintainer event; Cycle
-> 1343 applied the one real content correction available (a stale docstring) and
-> re-verified the tree. See the Cycle 1343 block for the terminal status and the
-> precise next task.
-> This index is handoff documentation, plus the committed Cycle 1343 docstring change noted above.
+> from the top block. Current committed tip is `95cb182` (the Cycle 1346 CWD-fix
+> commit, == origin/main); the working tree holds only this index/header update.
+> Both maintainer triggers are still unfired; H201 remains the high-water mark.
+> Cycles 1344–1346 were STOP/close and two real planner fixes: the H28
+> contract-blocked classification (1345) and the CWD-dependent existence check
+> (1346, committed in `95cb182` with its regression test). The committed tree
+> re-verifies green: focused 18/0, related 85/0, full suite 6005/48/0, and the
+> planner emits a byte-identical plan from any cwd (0/2/23). See the Cycle 1347
+> block for the terminal status and the precise next task.
+> This index is handoff documentation; the only content change in Cycles 1345–1346
+> is the committed planner fix and its test.
 
 # NEXT_TASK — Cycle 1309 (2027-01-01)
 
@@ -1603,3 +1601,66 @@ Evidence: this file; `git diff` (2 files, +42/−3); old planner from `/tmp` →
 fixed 0/2/23 and byte-identical CSV; focused 18/0 (0.85s); related 85/0 (2.05s);
 `ruff check`/`ruff format --check` clean (437 files); `git diff --check` clean; committed
 plan regeneration byte-identical; `git status --porcelain` → the two modified files only.
+
+
+# NEXT_TASK — Cycle 1347 (2027-01-01) — execute the prior handoff; verification-only, no new code
+
+## What changed (this session)
+- **No project code changed.** Executed the Cycle 1346 handoff's verification items on the
+  committed tree (`HEAD == origin/main == 95cb182`, clean before this doc edit): confirmed the
+  `_recorded_path` ROOT-resolution fix and its regression test are in the committed artifact,
+  re-ran the focused/related/full suites, re-checked the plan from a foreign cwd against the
+  committed plan, and re-checked the maintainer triggers.
+- **This index header was stale** (it still named the Cycle 1343 block as authoritative and the
+  old tip `3b20f1f`/`56b3b58`). Corrected the pointer to the Cycle 1347 block and the current
+  tip, and appended this block. That is the only working-tree change: `NEXT_TASK.md`
+  (header + handoff), left uncommitted for the controller checkpoint per the repo convention.
+- No runner, artifact, threshold, H-ID, `src/qtr`, gate, or frozen verdict changed; no
+  `--apply` (recoverable is 0); no `experiments.jsonl`/artifact-store edit.
+
+## What was actually verified (first-hand, 2027-01-01, HEAD 95cb182)
+- Focused planner tests: **18 passed / 0 failed (0.84s)**.
+- Related set (planner + H28 recertification + experiments.jsonl duplicates + reproducibility
+  audit + ruff): **85 passed / 0 failed (1.95s)**.
+- Full suite excluding the agent-unreachable `tests/test_gates_workflow.py`:
+  **6005 passed / 48 skipped / 0 failed (476.43s)** — includes the new CWD regression test.
+  The gated file remains the pre-existing maintainer-gated failure (7 workflow-content
+  assertions); not re-run, unchanged.
+- CWD independence: running the planner from `/tmp` yields **0 recoverable / 2 excluded /
+  23 unrecoverable**, with CSV/MD byte-identical to the repo-root run and to the committed
+  `REPRODUCIBILITY_RESTORATION_PLAN.*` (md5 `d140a2524e1b6688422833fc59af7f39` / `f62da439171bcb0c2e12ff98d6c4d6d2`).
+  No plan files were written into the repo by the foreign-cwd run (explicit `/tmp` outputs).
+- Maintainer triggers: live `gates.yml` sha256
+  `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` still UNPATCHED
+  (patched target `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`);
+  `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations**. H202 paid/
+  consensus authorization still absent; `verify_hypothesis_inventory.py` → **IN SYNC H201**.
+- `git diff --check` clean after the doc edit.
+
+## Why this closes the handoff
+The assigned task was "review the diff and commit/push only if authorized; do not run `--apply`;
+re-run focused checks if the tree changes." The fix was already committed by the prior agent, the
+tree was clean, no commit/push authorization existed, and the focused checks pass. The only
+remaining work is maintainer-gated (workflow patch landing or H202 paid-source authorization);
+the free-data research frontier is evidenced exhausted (H1–H201 all REJECTed, H202 draft only).
+
+## Precise next task
+1. **If the maintainer lands the patch** (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`):
+   run `python -m pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) and
+   `python -m pytest -q -W error tests/test_verify_gates_workflow_patch.py` (expect 26 passed),
+   then the full suite with the gated file included (expected ~6006/48/0). Record the result;
+   do not edit `.github/workflows/**` or `tests/test_gates_workflow.py` content in a commit.
+2. **If a paid/consensus source is authorized for H202:** execute the pre-registered H202 draft in
+   `HYPOTHESIS_SPEC.md` with the coverage guard, bump H201→H202 in `AGENTS.md`/
+   `HYPOTHESIS_SPEC.md`/`README.md`/`NEW_FAMILY_RESEARCH_REGISTER.md` together, and only then
+   record a verdict. Do not substitute free data or fabricate a verdict.
+3. **If neither fires and no commit/push authorization:** STOP/close. Do not re-run the full suite
+   unchanged, do not re-probe exhausted sources (N-CEN, 100-name H189, 12-quarter H199), do not
+   fabricate H202, do not edit `.github/workflows/**` or the gated test, do not raise the
+   restoration ratchet without a genuine remediation, and do not re-run H199 with 12 quarters.
+   Preserve the tree; only this handoff doc may remain uncommitted for the controller checkpoint.
+
+Evidence: this file; `git status --porcelain` clean before the doc edit, HEAD == origin/main ==
+`95cb182`; focused 18/0 (0.84s), related 85/0 (1.95s), full 6005/48/0 (476.43s); foreign-cwd
+plan 0/2/23 byte-identical to the committed plan; gates sha `0ecc409b…` unpatched with the patch
+verifier reporting 0 violations; inventory IN SYNC H201; `git diff --check` clean.
