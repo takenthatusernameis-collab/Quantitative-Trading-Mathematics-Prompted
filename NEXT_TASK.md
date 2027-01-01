@@ -1,14 +1,14 @@
 # NEXT_TASK — Session index (2027-01-01, 06:13Z)
 
-> **Authoritative newest handoff: the Cycle 1336 block at the bottom of this file.**
+> **Authoritative newest handoff: the Cycle 1337 block at the bottom of this file.**
 > The Cycle 1309 block at the top and the HEAD commit message ("Cycle 1309 handoff")
 > are stale: this file is not in strict chronological order and the cycle counter is
-> not monotonic. Do not start from the top block. Current committed tip is `79b2139`
-> (the commit containing the Cycle 1335 block; check `git rev-parse HEAD`); content tip
+> not monotonic. Do not start from the top block. Current committed tip is `7cdd566`
+> (the controller commit containing the Cycle 1336 block; check `git rev-parse HEAD`); content tip
 > `74cd0a0` (the H202 guard test; every commit after it is `NEXT_TASK.md`-only). Working
 > tree clean before this block; this block is left uncommitted for the controller checkpoint.
 > Both maintainer triggers unfired; H201 remains the high-water mark. See the Cycle
-> 1336 block for the execution record and the precise next task.
+> 1337 block for the execution record and the precise next task.
 > This index is handoff-only, not project progress.
 
 # NEXT_TASK — Cycle 1309 (2027-01-01)
@@ -1223,3 +1223,36 @@ The only open items remain maintainer-only and agent-unreachable: the workflow p
 3. If neither fires: STOP/close; leave the tree clean; no re-runs, no fabrication, no push, no new block.
 
 Evidence: this file; `git rev-parse HEAD == origin/main == 79b21394a02ff99f730a084b807863bcd49f0918`; `git diff --stat 74cd0a0..79b2139` (`NEXT_TASK.md` only); detached worktree at `79b2139` + patch (gates.yml sha `62bd6f94…`) full suite: **6008 passed / 50 skipped / 0 failed in 792.69s**, TOTAL 1968/0/786/100.00%, after `git worktree remove --force` + `prune`; `tests/test_generated_manifest_contract.py` in that worktree → 9 passed / 2 skipped ("no generated manifest in this working tree", lines 306/351) vs main → 11 passed / 0 skipped; all-`origin/*` branch scan → no branch carries `62bd6f94…`, `origin/fix/restore-research-gates-ci-20261030` = `0ecc409b…`; focused 66/0 (0.76s); ruff clean; `scripts/verify_hypothesis_inventory.py` (IN SYNC H201); `patches/0001-gates-workflow-contract-fix.patch`; `scripts/verify_gates_workflow_patch.py` (PATCH VERIFIED / 0 violations; 7 live violations); `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` (REJECT 4/8); unpatched full-suite baseline at `61ea81a` (6003/48/0, 100% branch coverage, content-identical to `74cd0a0`).
+
+
+# NEXT_TASK — Cycle 1337 (2027-01-01) — terminal re-anchor to controller commit 7cdd566 / STOP-close
+
+## What changed (this session)
+- **No project content changed.** The only new fact since the Cycle 1336 block is that the controller committed that block as `7cdd566` (`NEXT_TASK.md` only, +40/-7). Re-anchored: `HEAD == origin/main == 7cdd566`; content tip for `src tests scripts run_*.py patches .github/workflows` remains `74cd0a0` (H202 guard test). The 1336 block's own "HEAD == 79b2139" reference is superseded by this commit. No runner, artifact, gate, threshold, frozen verdict, or H-ID changed; high-water remains H201. Also corrected this index header's stale tip reference (`79b2139` → `7cdd566`).
+
+## What was actually verified (first-hand, 2027-01-01, HEAD `7cdd566`)
+- Re-anchor: `git rev-parse HEAD == origin/main == 7cdd5667d21caa70a437d821e2977d100749a4aa`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; `git log 74cd0a0..HEAD -- src tests scripts run_*.py patches .github/workflows` → empty (only `NEXT_TASK.md`-only commits since the content tip).
+- Focused set (inventory + H189/H192/H193/H195/H196 entries + patch verifier + H202 guard) → **66 passed / 0 failed (0.75s)**.
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (146 documented / max 201 / README H201 / AGENTS 201).
+- Trigger 1 (workflow patch) — **NOT fired**: live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` = **UNPATCHED** (patched target `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` / blob `1b72c9b`); `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations**, **7 live violations**; `git apply --check` clean; no `origin/*` branch carries the patched sha.
+- Trigger 2 (H202) — **NOT fired**: `HYPOTHESIS_SPEC.md:10089` still "PRE-REGISTRATION DRAFT ONLY… high-water mark remains H201"; `AGENTS.md:3` high-water H201. No runner/artifact/verdict/H-ID bump.
+- `python -m ruff check src tests run_*.py scripts` → clean; `git status --porcelain` → empty before this block; `gh pr list --state open` / `gh issue list --state open` → empty; board empty (main only).
+- H189 broad artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` → **REJECT 4/8**, unchanged.
+
+## Why the session is closed (not a failure)
+The only open items remain maintainer-only and agent-unreachable: the workflow patch needs a `workflows`-scoped credential, and H202 needs paid/consensus authorization. The full-suite baselines are already measured and content-identical at `74cd0a0` (unpatched 6003/48/0 at `61ea81a`; patched 6010/48/0 main-tree-equivalent / 6008/50/0 detached at `79b2139`), so re-running them unchanged would be ritual. The free-data equity/fund cross-section program is formally closed (Cycle 313/319). No agent-executable bounded task remains without one of those authorizations.
+
+## What remains / do not repeat
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; the patch stays under `patches/0001-gates-workflow-contract-fix.patch`.
+- Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202 without authorization. Do not fabricate H202 or a free-data substitute (N-CEN false premise stands).
+- Do not re-run the full suite unchanged as ritual; do not re-probe exhausted sources, re-execute H189, or re-run the frames probe without the 52-quarter PIT join.
+- Do not merge `origin/kilo-recovery/*`, `origin/test-push-auth`, or `origin/tmp-probe-only`. Do not chase quoted SHAs that do not resolve in this flattened clone. Current tip `7cdd566`; content tip `74cd0a0`.
+- This block is an execution/verification record only; no commit/push by this agent (controller checkpoint). If a maintainer event lands, act only on the specific item below; otherwise STOP/close with the tree clean.
+
+## Next task (one precise assignment)
+**STOP/close; wait for a maintainer event. Do not loop.**
+1. If the workflow patch lands (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor to the new tip; run the focused **26** — `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `pytest -q -W error tests/test_verify_gates_workflow_patch.py` (expect **19 passed**) + `python scripts/verify_gates_workflow_patch.py` (expect **CONTRACT SATISFIED / 0 violations**). Confirm Actions green. Run one full suite only if the landed tip differs from `74cd0a0` or Actions is ambiguous; the main-tree-equivalent patched baseline is already measured (6010/48/0, 100% branch coverage).
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands), using the pre-registration at `HYPOTHESIS_SPEC.md:10089`; update the guard/registry in the same change.
+3. If neither fires: STOP/close; leave the tree clean; no re-runs, no fabrication, no push, no new block.
+
+Evidence: this file; `git rev-parse HEAD == origin/main == 7cdd5667d21caa70a437d821e2977d100749a4aa`; `git diff --stat 74cd0a0..HEAD` (`NEXT_TASK.md` only, +40/-7); focused 66/0 (0.75s); `patches/0001-gates-workflow-contract-fix.patch`; `scripts/verify_gates_workflow_patch.py` (PATCH VERIFIED / 0 violations; 7 live violations); `scripts/verify_hypothesis_inventory.py` (IN SYNC H201); `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` (REJECT 4/8); baselines: unpatched 6003/48/0 at `61ea81a`, patched 6010/48/0 main-tree-equivalent / 6008/50/0 detached at `79b2139` (all content-identical to `74cd0a0`).
