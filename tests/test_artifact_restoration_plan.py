@@ -31,15 +31,17 @@ PLANNER = ROOT / "scripts" / "plan_artifact_restoration.py"
 # obsolete depth-one paths recorded in ``experiments.jsonl`` to the real
 # ``h28_causal_recertification/runs/<exp_id>/`` location (each replacement
 # hash-verified). Two residual H28 rows, ``h28_h25_control`` and
-# ``h28_h25_causal``, still record missing depth-one ``summary.json`` paths
-# with no hash-exact copy; those are contract-blocked, not restorable, because
-# restoring them to depth-one would violate the H28 invariant. The remaining
-# 23 non-H28 rows have no hash-matching source anywhere in the artifact store.
-# The ratchet still fires if any of these counts drift without a deliberate
-# remediation + report update.
+# ``h28_h25_causal``, still record missing depth-one ``summary.json`` paths,
+# but they have no hash-exact copy anywhere (verified across the working
+# tree, ``.cache``, and every git blob), so they are unrecoverable -- there
+# is nothing to restore, and the "correct the path" remediation cannot work.
+# The remaining 23 non-H28 rows likewise have no hash-matching source.  The
+# planner therefore reports 0 recoverable / 0 excluded / 25 unrecoverable,
+# matching REPRODUCIBILITY_AUDIT_REPORT.md.  The ratchet still fires if any
+# of these counts drift without a deliberate remediation + report update.
 RECOVERABLE_BASELINE = 0
-EXCLUDED_BASELINE = 2
-UNRECOVERABLE_BASELINE = 23
+EXCLUDED_BASELINE = 0
+UNRECOVERABLE_BASELINE = 25
 
 
 def _load_planner_module():
@@ -66,9 +68,10 @@ def test_plan_row_counts_match_recorded_baseline():
     assert len(excluded) == EXCLUDED_BASELINE, (
         f"excluded rows changed: {len(excluded)} "
         f"(recorded baseline {EXCLUDED_BASELINE}).\n"
-        "Excluded rows are H28 depth-one artifacts that must not be restored "
-        "(see the planner docstring). A change means the H28 corpus or the "
-        "recorded paths drifted."
+        "Excluded rows are H28 depth-one artifacts that have a hash-exact source "
+        "elsewhere but must not be restored (see the planner docstring). A "
+        "non-zero count means an H28 row gained a source that must not be "
+        "restored, or the classification drifted."
     )
     assert len(unrecoverable) == UNRECOVERABLE_BASELINE, (
         f"unrecoverable rows changed: {len(unrecoverable)} "

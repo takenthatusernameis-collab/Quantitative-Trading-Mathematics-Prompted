@@ -26,8 +26,14 @@ never appear as depth-one ``artifacts/exp_<id>/`` directories
 depth-one H28 run silently replaces the published run in every discovery
 helper).  The committed ``experiments.jsonl`` records the old depth-one paths,
 so the audit reports those files as missing; copying them back would satisfy
-the audit while breaking the H28 contract.  Those rows are therefore reported
-as ``excluded`` (contract-blocked) rather than ``recoverable``.
+the audit while breaking the H28 contract.  Such rows are therefore reported
+as ``excluded`` (contract-blocked) rather than ``recoverable`` -- but only
+when a hash-exact copy actually exists elsewhere.  An H28 row with no hash-exact
+source at all has nothing to restore, so it is ``unrecoverable``: labelling it
+contract-blocked would misstate the remediation status (the "correct the path"
+remediation cannot work when the file exists nowhere) and would hide a genuine
+gap.  See ``REPRODUCIBILITY_AUDIT_REPORT.md`` ("0 recoverable / 0 excluded /
+25 unrecoverable").
 """
 
 import argparse
@@ -129,13 +135,16 @@ def build_plan(experiments: list[dict], candidate_index: dict[str, list[Path]]):
                 "source_hash": source_hash or "",
                 "exact_match": source is not None,
             }
-            if is_h28_experiment(exp):
-                # Restoring a missing H28 depth-one artifact is forbidden even
-                # when a hash-exact copy exists elsewhere; such rows are
-                # contract-blocked rather than recoverable (see docstring).
-                excluded.append(row)
-            elif source is None:
+            if source is None:
+                # No hash-exact source: nothing can be restored, so the row is
+                # unrecoverable even for an H28 experiment.  An H28 row with a
+                # source is contract-blocked (see below), not unrecoverable.
                 unrecoverable.append(row)
+            elif is_h28_experiment(exp):
+                # Restoring a hash-exact H28 depth-one artifact is forbidden even
+                # though a copy exists elsewhere; such rows are contract-blocked
+                # rather than recoverable (see docstring).
+                excluded.append(row)
             else:
                 recoverable.append(row)
 
@@ -263,22 +272,15 @@ def main() -> int:
     candidate_index = _build_candidate_index()
     recoverable, unrecoverable, excluded = build_plan(experiments, candidate_index)
 
-    # Every planned restore must be hash-verified; this is the safety gate.
-    # Excluded rows may be contract-blocked without a source (a missing H28
-    # depth-one artifact that must not be restored), so a source is required
-    # only for recoverable rows; when an excluded row has one, it is verified.
-    for r in recoverable:
-        assert r["source_path"], f"recoverable row has no source: {r}"
+    # Every row that is not "unrecoverable" must be hash-verified; this is the
+    # safety gate.  Excluded rows are contract-blocked only when a hash-exact
+    # source exists, so they too must carry a verified source.
+    for r in (*recoverable, *excluded):
+        assert r["source_path"], f"planned row has no source: {r}"
         assert r["source_hash"] == r["recorded_hash"], (
             f"hash verification failed for {r['artifact_name']}: "
             f"recorded {r['recorded_hash']} != source {r['source_hash']}"
         )
-    for r in excluded:
-        if r["source_path"]:
-            assert r["source_hash"] == r["recorded_hash"], (
-                f"hash verification failed for excluded {r['artifact_name']}: "
-                f"recorded {r['recorded_hash']} != source {r['source_hash']}"
-            )
 
     write_md_report(Path(args.report), recoverable, unrecoverable, excluded)
 

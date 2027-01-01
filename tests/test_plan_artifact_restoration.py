@@ -96,18 +96,25 @@ def test_build_plan_h28_excluded(tmp_path: Path):
     assert len(unrecoverable) == 0
 
 
-def test_build_plan_h28_missing_without_source_is_excluded():
+def test_build_plan_h28_missing_without_source_is_unrecoverable():
+    """An H28 row with no hash-exact source is unrecoverable, not excluded.
+
+    Restoring is impossible when no source exists, so the H28 depth-one
+    invariant is irrelevant; labelling it "contract-blocked" would misstate
+    the remediation status.  See REPRODUCIBILITY_AUDIT_REPORT.md
+    ("0 recoverable / 0 excluded / 25 unrecoverable").
+    """
     missing = Path("/tmp/does_not_exist_xyz/artifact.json")
     exp = {
         "metadata": {"experiment_id": "EXP4", "name": "h28_causal_recertification"},
         "artifacts": {"artifact_" + "b" * 16: str(missing)},
     }
     recoverable, unrecoverable, excluded = build_plan([exp], {})
-    assert len(excluded) == 1
+    assert len(unrecoverable) == 1
     assert len(recoverable) == 0
-    assert len(unrecoverable) == 0
-    assert excluded[0]["source_path"] == ""
-    assert excluded[0]["recorded_hash"] == "b" * 16
+    assert len(excluded) == 0
+    assert unrecoverable[0]["source_path"] == ""
+    assert unrecoverable[0]["recorded_hash"] == "b" * 16
 
 
 def _run_planner(cwd: Path, out_dir: Path) -> str:

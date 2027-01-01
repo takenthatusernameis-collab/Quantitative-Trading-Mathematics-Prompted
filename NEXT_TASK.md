@@ -1,6 +1,6 @@
 # NEXT_TASK — Session index (2027-01-01, 16:3xZ)
 
-> **Authoritative newest handoff: the Cycle 1352 block at the bottom of this file.**
+> **Authoritative newest handoff: the Cycle 1353 block at the bottom of this file.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
 > from the top block. The content history is a single flattened snapshot commit
@@ -9,8 +9,9 @@
 > checkpoint on top of `7ac3250`, which commits the Cycle 1351 test-only change
 > (`tests/test_plan_artifact_restoration.py`, +56/−0) together with the Cycle 1351
 > block; `5fe866c` (Cycle 1350) and `aa9456d`/`d958e9b`/`1378bbf` are also
-> NEXT_TASK-only, and `origin/main` == HEAD == `cdb9966`; the working tree was clean
-> before the Cycle 1352 handoff append (uncommitted for the controller checkpoint).
+> NEXT_TASK-only, and `origin/main` == HEAD == `cdb9966` at the Cycle 1352 checkpoint; the
+> controller later advanced the tip to `2672da9` (NEXT_TASK-only) and the
+> working tree now carries the uncommitted Cycle 1353 fix (see the bottom block).
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
 > Cycles 1344–1346 were STOP/close and two real planner fixes: the H28
 > contract-blocked classification (1345) and the CWD-dependent existence check
@@ -2018,3 +2019,41 @@ tree before this append; `git show --stat 7ac3250` → `NEXT_TASK.md` +70/−7 a
 IN SYNC H201; patch verifier PATCH VERIFIED / 0 violations / 7 live; gates sha
 `0ecc409b…` unpatched; `ruff check`/`ruff format --check` clean (437 files);
 `git diff --check` clean; no H202 runner/artifact; `gh pr/issue list` empty.
+
+# NEXT_TASK — Cycle 1353 (2027-01-01) — real fix: H28 rows with no hash-exact source were misclassified as "contract-blocked"
+
+## What changed
+- **`scripts/plan_artifact_restoration.py::build_plan`** — classification order fixed. An H28 row is now `excluded` (contract-blocked) **only when a hash-exact source exists**; with no source it is `unrecoverable`. Previously the `is_h28_experiment` test ran before the source-existence test, so 2 rows that exist nowhere were reported as `excluded / contract-blocked / "Resolve by correcting experiments.jsonl paths"` — a remediation that cannot work when the file is absent.
+- **`scripts/plan_artifact_restoration.py::main`** — the hash-verification gate now requires a verified source for every non-unrecoverable row (`recoverable + excluded`), enforcing the new invariant instead of exempting excluded rows.
+- **`tests/test_plan_artifact_restoration.py`** — replaced `test_build_plan_h28_missing_without_source_is_excluded` with `test_build_plan_h28_missing_without_source_is_unrecoverable` (asserts `unrecoverable == 1`, `excluded == 0`, `source_path == ""`, hash preserved). `test_build_plan_h28_excluded` still pins the positive case (H28 **with** a source → excluded).
+- **`tests/test_artifact_restoration_plan.py`** — `EXCLUDED_BASELINE` 2→0, `UNRECOVERABLE_BASELINE` 23→25; docstring corrected: the 2 residual rows have no hash-exact copy anywhere (working tree, `.cache`, all 2,113 git blobs), so they are unrecoverable, and the audit report's 0/0/25 is the documented target.
+- **Regenerated** `REPRODUCIBILITY_RESTORATION_PLAN.md` / `.csv` — now 0 recoverable / 0 excluded / 25 unrecoverable (was 0/2/23).
+
+## Why this is a real defect, not a ratchet tweak
+- `REPRODUCIBILITY_AUDIT_REPORT.md` (§1, §3, Implications, Recommended Remediation) already documents the correct target as **0 recoverable / 0 excluded / 25 unrecoverable**, and states the 25 rows "have no hash-matching source anywhere in the artifact store".
+- Data check: the 2 rows (`exp_2026-10-19T15-44-25-288950Z/summary_c0185ecddaaf1023`, `exp_2026-10-19T15-46-01-180776Z/summary_8b9724576df03914`) have no hash-exact copy in the working tree, `.cache`, or any of the 2,113 git blobs (full content scan). No path correction can restore them, so "contract-blocked" misstated the remediation status and hid a genuine gap.
+- Root cause: the H28 exclusion short-circuited before the source lookup.
+
+## What was actually verified (first-hand, at this dirty tree)
+- Focused: `pytest -q -W error tests/test_plan_artifact_restoration.py tests/test_artifact_restoration_plan.py` → **23 passed / 0 failed (1.00s)**.
+- Related set (planner, plan baselines, reproducibility audit, H28 invariant, experiments.jsonl duplicates, ruff reproducibility) → **90 passed / 0 failed (2.31s)**.
+- Full suite excluding the maintainer-gated `tests/test_gates_workflow.py` → **6007 passed / 51 skipped / 0 failed (560.85s)**. The 6002→6007 delta is the 5 committed Cycle 1351 `--apply` tests (`7ac3250`); this change adds 0 net.
+- `ruff check` / `ruff format --check` clean on all 3 changed source/test files; `git diff --check` clean.
+- Plan regeneration: 0/0/25; md5 `0a20a58d980bfa76998b9e840786a157` (md) / `a30682406eae75957717369583582431` (csv) — stable across reruns.
+- `scripts/verify_hypothesis_inventory.py` → IN SYNC H201; `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED / 0 violations, live gates sha `0ecc409b…` unpatched (7 live); no H202 runner/artifact; `gh pr/issue list` empty. Neither maintainer trigger fired.
+
+## Not done / constraints
+- **No commit/push** (not authorized). The fix is uncommitted: 5 files —
+  `scripts/plan_artifact_restoration.py`, `tests/test_plan_artifact_restoration.py`,
+  `tests/test_artifact_restoration_plan.py`,
+  `REPRODUCIBILITY_RESTORATION_PLAN.md`, `REPRODUCIBILITY_RESTORATION_PLAN.csv`.
+  Did not run `--apply`; did not touch `experiments.jsonl`, `src/qtr`, gates, thresholds, frozen verdicts, or `.github/workflows/**`.
+- Do not re-run the full suite unchanged as ritual; 6007/51/0 is the new baseline at this dirty tree.
+
+## Precise next task
+1. **Controller/maintainer:** commit the 5 files (e.g. `Fix planner: H28 rows without a hash-exact source are unrecoverable, not contract-blocked`), then re-anchor HEAD and re-run focused 23/0 + related 90/0. Do not re-run the full suite unless the content tip changes. If committed, `git status` should be clean and the plan md5s above should be in the commit.
+2. **Maintainer trigger — workflow patch** (`gates.yml` sha256 → `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` / blob `1b72c9b`): run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `tests/test_verify_gates_workflow_patch.py` (expect 26 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0); run one full suite only if the landed tip differs. Do not edit `.github/workflows/**` or the gated test.
+3. **Maintainer trigger — paid/consensus authorization for H202:** bump H201→H202 in `AGENTS.md`/`HYPOTHESIS_SPEC.md`/`README.md`/`NEW_FAMILY_RESEARCH_REGISTER.md` together, execute the pre-registration at `HYPOTHESIS_SPEC.md:10087` with the coverage guard, and record a verdict only then. Do not substitute free data or fabricate a verdict.
+4. If neither fires and no commit/push authorization: STOP/close. Do not re-probe exhausted sources, do not edit `.github/workflows/**` or the gated test, do not raise any baseline without evidence, and do not append another block without a genuine maintainer event or new defect/doc drift.
+
+Evidence: this block; `git status --porcelain` → 5 modified files (uncommitted); regenerated plan 0/0/25 with the md5s above; focused 23/0 (1.00s), related 90/0 (2.31s), full suite 6007/51/0 (560.85s); `ruff check`/`format --check` clean on changed files; `git diff --check` clean; inventory IN SYNC H201; patch verifier PATCH VERIFIED / 0 violations / 7 live; gates sha `0ecc409b…` unpatched; no H202 runner/artifact.
