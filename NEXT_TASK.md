@@ -1535,3 +1535,71 @@ The planner docstring states H28 rows are "reported as `excluded` (contract-bloc
 3. Maintainer triggers unchanged: workflow patch landing (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`) or paid/consensus authorization for H202. If neither fires and no commit/push authorization: STOP/close with the recorded Cycle 1345 changes; no re-runs, no fabrication, no new block without a genuine maintainer event or a new doc/guard drift.
 
 Evidence: this block (in `NEXT_TASK.md`) plus the 5 code/doc/test files (+51/−19); the full working-tree diff is 6 files, +79/−19; `python scripts/plan_artifact_restoration.py` → 0/2/23; focused planner tests 17/0; focused superset 387/0 (30.75s); ruff clean; `git diff --check` clean; plan regeneration md5-stable. Working tree currently holds these uncommitted changes for the controller checkpoint; HEAD remains `cec1ad5`.
+
+
+# NEXT_TASK — Cycle 1346 (2027-01-01) — real bug fix: CWD-dependent artifact-restoration plan
+
+## What changed (this session)
+- **Bug fix (real content):** `scripts/plan_artifact_restoration.py::build_plan` tested
+  `Path(artifact_path_str).exists()` — CWD-relative — while `_build_candidate_index()`,
+  `_display_path()`, and `apply_plan()` all resolve against `ROOT`. Running the planner
+  from any directory other than the repo root produced a completely different plan:
+  **1149 recoverable / 216 excluded / 32 unrecoverable** from `/tmp`, versus the correct
+  **0 / 2 / 23** from the repo root. The 1149 "recoverable" rows were artifacts that
+  actually exist at the repo root; the plan would have recommended restoring them and
+  `--apply` would then have refused on `target.exists()`. Recorded paths are now resolved
+  against `ROOT` for the existence check (`_recorded_path`), while the reported
+  `expected_path` keeps the recorded literal string, so output is byte-identical from the
+  repo root and correct from any cwd.
+- **Regression test:** `tests/test_plan_artifact_restoration.py::test_cli_plan_is_cwd_independent`
+  runs the CLI twice — once with `cwd=ROOT`, once with `cwd=<tmp_path>` — and asserts the
+  generated CSVs are byte-identical. Demonstrated to fail on the pre-fix code: the old
+  planner from `/tmp` emits 1149/216/32 and a different CSV; the fixed planner emits
+  0/2/23 and a byte-identical CSV.
+- Module docstring updated to state the repo-root resolution rule. No behavior, threshold,
+  verdict, H-ID, artifact, or `src/qtr` change; no restore was applied (`--apply` not run).
+- `REPRODUCIBILITY_RESTORATION_PLAN.md`/`.csv` regenerated and re-diffed: **byte-identical**
+  to the committed versions (0/2/23, md5-stable), confirming the fix preserves the
+  root-invocation output.
+
+## What was actually verified (first-hand, 2027-01-01)
+- Before fix, from `/tmp` (pre-commit script): **1149 / 216 / 32**; from repo root: **0 / 2 / 23**; CSVs differ.
+- After fix, from `/tmp`: **0 / 2 / 23**; CSV byte-identical to the repo-root CSV and to the committed plan (`CSV_IDENTICAL`).
+- Focused: `tests/test_plan_artifact_restoration.py tests/test_artifact_restoration_plan.py` → **18 passed / 0 failed (0.85s)** (includes the new regression test and the ratchet at 0/2/23).
+- Related set (`test_plan_artifact_restoration`, `test_artifact_restoration_plan`,
+  `test_h28_causal_recertification`, `test_experiments_jsonl_no_duplicate_artifact_names`,
+  `test_reproducibility_audit`, `test_ruff_reproducibility`) → **85 passed / 0 failed (2.05s)**.
+- Canonical `ruff check` / `ruff format --check` on `src tests run_*.py scripts` → clean
+  (437 files); `git diff --check` clean.
+- Working tree diff: 2 files, +42/−3 (`scripts/plan_artifact_restoration.py`,
+  `tests/test_plan_artifact_restoration.py`). Temporary `scripts/_tmp_old_planner.py` used
+  for the pre-fix comparison was removed; `git status --porcelain` shows only those two
+  modified files. Changes are uncommitted for the controller checkpoint.
+
+## Why this is worth fixing
+The plan is the remediation contract for the artifact store. A CWD-dependent plan turns a
+zero-backlog repo into a 1149-row restore list (and would make `--apply` refuse on the
+1149 existing targets), i.e. a silent operational error in a committed deliverable, not a
+test-only nit. The fix is the smallest change that removes the dependency: one resolution
+helper for the existence check plus a regression test.
+
+## Next task (one precise assignment)
+1. Controller/next agent: review the diff (2 files, +42/−3) and commit/push only if
+   authorized. Do **not** run `--apply` (recoverable is 0) and do not touch
+   `experiments.jsonl` or the artifact store.
+2. Re-run `python -m pytest -q -W error tests/test_plan_artifact_restoration.py
+   tests/test_artifact_restoration_plan.py` and the related set if the tree changes further.
+3. If any remediation later lowers the unrecoverable count, update
+   `tests/test_artifact_restoration_plan.py::RECOVERABLE_BASELINE/EXCLUDED_BASELINE/
+   UNRECOVERABLE_BASELINE` **and** regenerate both plan files in the same deliberate change
+   (the ratchet must not be raised to hide drift).
+4. Maintainer triggers unchanged: workflow patch landing (`gates.yml` sha256 →
+   `62bd6f94…` / blob `1b72c9b`) or paid/consensus authorization for H202. If neither
+   fires and no commit/push authorization: STOP/close with these two committed-file-ready
+   modifications; no re-runs, no fabrication, no new block without a genuine maintainer
+   event or a new doc/guard drift.
+
+Evidence: this file; `git diff` (2 files, +42/−3); old planner from `/tmp` → 1149/216/32 vs
+fixed 0/2/23 and byte-identical CSV; focused 18/0 (0.85s); related 85/0 (2.05s);
+`ruff check`/`ruff format --check` clean (437 files); `git diff --check` clean; committed
+plan regeneration byte-identical; `git status --porcelain` → the two modified files only.

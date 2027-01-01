@@ -9,7 +9,9 @@ a same-basename candidate.  A candidate is only accepted when its SHA-256
 The planner is read-only by default: without ``--apply`` it never copies,
 moves, or deletes anything.  It emits a deterministic report and exits non-zero
 if any planned row fails hash verification, so the plan cannot silently
-recommend a corrupted restore.
+recommend a corrupted restore.  Recorded artifact paths are resolved against
+the repository root, never the caller's working directory, so the plan is the
+same however the script is invoked.
 
 ``--apply`` is the explicit, opt-in write path (default off).  It re-verifies
 each source hash immediately before copying and never overwrites an existing
@@ -80,6 +82,12 @@ def _build_candidate_index() -> dict[str, list[Path]]:
     return index
 
 
+def _recorded_path(path_str: str) -> Path:
+    """Resolve a recorded experiment path against the repo root, not the CWD."""
+    path = Path(path_str)
+    return path if path.is_absolute() else ROOT / path
+
+
 def _recorded_hash(artifact_name: str) -> str | None:
     parts = artifact_name.rsplit("_", 1)
     if len(parts) == 2 and len(parts[1]) == HASH_LEN:
@@ -95,7 +103,7 @@ def build_plan(experiments: list[dict], candidate_index: dict[str, list[Path]]):
     for exp in experiments:
         exp_id = exp["metadata"]["experiment_id"]
         for artifact_name, artifact_path_str in exp.get("artifacts", {}).items():
-            expected_path = Path(artifact_path_str)
+            expected_path = _recorded_path(artifact_path_str)
             if expected_path.exists():
                 continue  # not missing
 
@@ -115,7 +123,7 @@ def build_plan(experiments: list[dict], candidate_index: dict[str, list[Path]]):
             row = {
                 "experiment_id": exp_id,
                 "artifact_name": artifact_name,
-                "expected_path": str(expected_path),
+                "expected_path": str(artifact_path_str),
                 "recorded_hash": recorded_hash,
                 "source_path": _display_path(source) if source else "",
                 "source_hash": source_hash or "",

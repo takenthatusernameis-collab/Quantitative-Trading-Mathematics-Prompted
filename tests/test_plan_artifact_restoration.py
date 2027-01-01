@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -13,6 +15,9 @@ from scripts.plan_artifact_restoration import (
     build_plan,
     is_h28_experiment,
 )
+
+ROOT = Path(__file__).resolve().parent.parent
+PLANNER = ROOT / "scripts" / "plan_artifact_restoration.py"
 
 
 def test_is_h28_experiment_true():
@@ -102,3 +107,29 @@ def test_build_plan_h28_missing_without_source_is_excluded():
     assert len(unrecoverable) == 0
     assert excluded[0]["source_path"] == ""
     assert excluded[0]["recorded_hash"] == "b" * 16
+
+
+def _run_planner(cwd: Path, out_dir: Path) -> str:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            sys.executable,
+            str(PLANNER),
+            "--report",
+            str(out_dir / "plan.md"),
+            "--csv",
+            str(out_dir / "plan.csv"),
+        ],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return (out_dir / "plan.csv").read_text(encoding="utf-8")
+
+
+def test_cli_plan_is_cwd_independent(tmp_path: Path):
+    """The plan must not depend on the caller's working directory."""
+    root_csv = _run_planner(ROOT, tmp_path / "root")
+    foreign_csv = _run_planner(tmp_path, tmp_path / "foreign")
+    assert foreign_csv == root_csv
