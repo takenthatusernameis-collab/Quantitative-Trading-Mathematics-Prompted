@@ -1,4 +1,6 @@
 category,experiment_id,artifact_name,expected_path,recorded_hash,source_path,source_hash,exact_match
+excluded,exp_2026-10-19T15-44-25-288950Z,summary_c0185ecddaaf1023,.experiments/artifacts/exp_2026-10-19T15-44-25-288950Z/summary.json,c0185ecddaaf1023,,,False
+excluded,exp_2026-10-19T15-46-01-180776Z,summary_8b9724576df03914,.experiments/artifacts/exp_2026-10-19T15-46-01-180776Z/summary.json,8b9724576df03914,,,False
 unrecoverable,exp_2026-10-11T18-36-51-113738Z,summary_110a7e5913ab4d09,.experiments/artifacts/exp_2026-10-11T18-36-51-113738Z/summary.json,110a7e5913ab4d09,,,False
 unrecoverable,exp_2026-10-13T21-46-52-446478Z,benchmark_equity_8a9a5f1dbc13a4cf,.experiments/artifacts/exp_2026-10-13T21-46-52-446478Z/benchmark_equity.parquet,8a9a5f1dbc13a4cf,,,False
 unrecoverable,exp_2026-10-13T21-46-52-446478Z,benchmark_returns_bccb9a91ae7313ae,.experiments/artifacts/exp_2026-10-13T21-46-52-446478Z/benchmark_returns.parquet,bccb9a91ae7313ae,,,False
@@ -20,7 +22,5 @@ unrecoverable,exp_2026-10-13T22-39-55-233900Z,summary_7fbb84376bf750c3,.experime
 unrecoverable,exp_2026-10-13T22-40-15-688927Z,summary_ce6cdaa048c1fd40,.experiments/artifacts/exp_2026-10-13T22-40-15-688927Z/summary.json,ce6cdaa048c1fd40,,,False
 unrecoverable,exp_2026-10-14T19-46-14-356479Z,summary_c56320197c1a01c2,.experiments/artifacts/exp_2026-10-14T19-46-14-356479Z/summary.json,c56320197c1a01c2,,,False
 unrecoverable,exp_2026-10-14T20-00-08-312708Z,summary_3d3e62f7f1fa0965,.experiments/artifacts/exp_2026-10-14T20-00-08-312708Z/summary.json,3d3e62f7f1fa0965,,,False
-unrecoverable,exp_2026-10-19T15-44-25-288950Z,summary_c0185ecddaaf1023,.experiments/artifacts/exp_2026-10-19T15-44-25-288950Z/summary.json,c0185ecddaaf1023,,,False
-unrecoverable,exp_2026-10-19T15-46-01-180776Z,summary_8b9724576df03914,.experiments/artifacts/exp_2026-10-19T15-46-01-180776Z/summary.json,8b9724576df03914,,,False
 unrecoverable,exp_2026-11-05T11-33-50-642571Z,prices_c6df8d053f1226d5,.experiments/artifacts/exp_2026-11-05T11-33-50-642571Z/prices.parquet,c6df8d053f1226d5,,,False
 unrecoverable,exp_2026-11-05T11-33-50-642571Z,summary_3e2792b8b1ffef05,.experiments/artifacts/exp_2026-11-05T11-33-50-642571Z/summary.json,3e2792b8b1ffef05,,,False

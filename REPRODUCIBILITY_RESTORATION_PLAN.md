@@ -3,8 +3,8 @@
 Plan only. No copy has been executed (applying requires the explicit `--apply` flag).
 
 - Recoverable rows (hash-exact): 0
-- Excluded rows (contract-blocked): 0
-- Unrecoverable rows (no hash-exact source): 25
+- Excluded rows (contract-blocked): 2
+- Unrecoverable rows (no hash-exact source): 23
 
 ## Recoverable
 
@@ -13,7 +13,12 @@ Plan only. No copy has been executed (applying requires the explicit `--apply` f
 
 ## Excluded (contract-blocked)
 
-None.
+H28 runs keep artifacts under `.experiments/artifacts/h28_causal_recertification/runs/`; restoring the recorded depth-one copies would violate `tests/test_h28_causal_recertification.py`. Resolve by correcting `experiments.jsonl` paths (requires authorization).
+
+| experiment_id | artifact_name | expected_path | source_path | recorded_hash |
+|---|---|---|---|---|
+| exp_2026-10-19T15-44-25-288950Z | summary_c0185ecddaaf1023 | .experiments/artifacts/exp_2026-10-19T15-44-25-288950Z/summary.json |  | c0185ecddaaf1023 |
+| exp_2026-10-19T15-46-01-180776Z | summary_8b9724576df03914 | .experiments/artifacts/exp_2026-10-19T15-46-01-180776Z/summary.json |  | 8b9724576df03914 |
 
 ## Unrecoverable
 
@@ -40,8 +45,6 @@ None.
 | exp_2026-10-13T22-40-15-688927Z | summary_ce6cdaa048c1fd40 | .experiments/artifacts/exp_2026-10-13T22-40-15-688927Z/summary.json | ce6cdaa048c1fd40 |
 | exp_2026-10-14T19-46-14-356479Z | summary_c56320197c1a01c2 | .experiments/artifacts/exp_2026-10-14T19-46-14-356479Z/summary.json | c56320197c1a01c2 |
 | exp_2026-10-14T20-00-08-312708Z | summary_3d3e62f7f1fa0965 | .experiments/artifacts/exp_2026-10-14T20-00-08-312708Z/summary.json | 3d3e62f7f1fa0965 |
-| exp_2026-10-19T15-44-25-288950Z | summary_c0185ecddaaf1023 | .experiments/artifacts/exp_2026-10-19T15-44-25-288950Z/summary.json | c0185ecddaaf1023 |
-| exp_2026-10-19T15-46-01-180776Z | summary_8b9724576df03914 | .experiments/artifacts/exp_2026-10-19T15-46-01-180776Z/summary.json | 8b9724576df03914 |
 | exp_2026-11-05T11-33-50-642571Z | prices_c6df8d053f1226d5 | .experiments/artifacts/exp_2026-11-05T11-33-50-642571Z/prices.parquet | c6df8d053f1226d5 |
 | exp_2026-11-05T11-33-50-642571Z | summary_3e2792b8b1ffef05 | .experiments/artifacts/exp_2026-11-05T11-33-50-642571Z/summary.json | 3e2792b8b1ffef05 |
 

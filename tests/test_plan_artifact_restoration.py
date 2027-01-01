@@ -87,3 +87,18 @@ def test_build_plan_h28_excluded(tmp_path: Path):
     recoverable, unrecoverable, excluded = build_plan([exp], idx)
     assert len(excluded) == 1
     assert len(recoverable) == 0
+    assert len(unrecoverable) == 0
+
+
+def test_build_plan_h28_missing_without_source_is_excluded():
+    missing = Path("/tmp/does_not_exist_xyz/artifact.json")
+    exp = {
+        "metadata": {"experiment_id": "EXP4", "name": "h28_causal_recertification"},
+        "artifacts": {"artifact_" + "b" * 16: str(missing)},
+    }
+    recoverable, unrecoverable, excluded = build_plan([exp], {})
+    assert len(excluded) == 1
+    assert len(recoverable) == 0
+    assert len(unrecoverable) == 0
+    assert excluded[0]["source_path"] == ""
+    assert excluded[0]["recorded_hash"] == "b" * 16

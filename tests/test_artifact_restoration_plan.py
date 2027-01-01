@@ -30,12 +30,16 @@ PLANNER = ROOT / "scripts" / "plan_artifact_restoration.py"
 # 346 -> 197. On 2026-11-19 the 172 H28 rows were remediated by correcting the
 # obsolete depth-one paths recorded in ``experiments.jsonl`` to the real
 # ``h28_causal_recertification/runs/<exp_id>/`` location (each replacement
-# hash-verified), so no contract-blocked rows remain. The remaining 25 have no
-# hash-matching source anywhere in the artifact store. The ratchet still fires if
-# any of these counts drift without a deliberate remediation + report update.
+# hash-verified). Two residual H28 rows, ``h28_h25_control`` and
+# ``h28_h25_causal``, still record missing depth-one ``summary.json`` paths
+# with no hash-exact copy; those are contract-blocked, not restorable, because
+# restoring them to depth-one would violate the H28 invariant. The remaining
+# 23 non-H28 rows have no hash-matching source anywhere in the artifact store.
+# The ratchet still fires if any of these counts drift without a deliberate
+# remediation + report update.
 RECOVERABLE_BASELINE = 0
-EXCLUDED_BASELINE = 0
-UNRECOVERABLE_BASELINE = 25
+EXCLUDED_BASELINE = 2
+UNRECOVERABLE_BASELINE = 23
 
 
 def _load_planner_module():

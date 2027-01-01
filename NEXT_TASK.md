@@ -1507,3 +1507,31 @@ Evidence: this file; `run_nf_20261231_01_h189_broad_gross_profitability.py` docs
 
 ## Next task (one precise assignment)
 Await maintainer action. If neither trigger fires and no commit/push authorization: STOP/close; leave tree clean; no control-marker-only commits, no push, no fabrication, no re-probe of exhausted sources.
+
+---
+
+# NEXT_TASK — Cycle 1345 (2027-01-01) — real fix: H28 contract-blocked classification in the artifact-restoration planner
+
+## What changed (this session)
+- **Bug fix (real content):** `scripts/plan_artifact_restoration.py::build_plan` now classifies **every** missing artifact belonging to an H28 experiment as `excluded` (contract-blocked), not `unrecoverable`, even when no hash-exact source exists. Previously the two residual H28 rows (`h28_h25_control`, `h28_h25_causal`) with missing depth-one `summary.json` were reported as unrecoverable, which misleadingly implied they were restorable and could invite a depth-one restore that violates `tests/test_h28_causal_recertification.py`.
+- `main()` hash gate now requires a source only for `recoverable` rows; `excluded` rows that do have a source are still hash-verified. Contract-blocked rows without a source are allowed.
+- Added `test_build_plan_h28_missing_without_source_is_excluded`; updated the corpus ratchet in `tests/test_artifact_restoration_plan.py` to **0 recoverable / 2 excluded / 23 unrecoverable** (was 0/0/25).
+- Regenerated `REPRODUCIBILITY_RESTORATION_PLAN.md`/`.csv`; regeneration is deterministic (md5 stable across reruns).
+- No change to the artifact store, `experiments.jsonl`, frozen verdicts, thresholds, H-IDs, or `src/qtr`.
+
+## What was actually verified (first-hand, 2027-01-01)
+- Focused planner tests: **17 passed / 0 failed (0.53s)**.
+- Focused superset (inventory + H202 guard + H189/H192/H193/H195/H196 entries + gates patch verifier + runner causality inventory) → **387 passed / 0 failed (30.75s)**.
+- `python scripts/plan_artifact_restoration.py` → **0 recoverable / 2 excluded / 23 unrecoverable**; md5 of both plan files unchanged on a second run (deterministic).
+- `ruff check` and `ruff format --check` clean on the three changed files; `git diff --check` clean.
+- The two excluded rows are exactly `exp_2026-10-19T15-44-25-288950Z/summary_c0185ecddaaf1023` and `exp_2026-10-19T15-46-01-180776Z/summary_8b9724576df03914` (H28, no hash-exact copy anywhere under `.experiments/artifacts`).
+
+## Why this fix
+The planner docstring states H28 rows are "reported as `excluded` (contract-blocked) rather than `recoverable`"; the implementation only excluded an H28 row when a hash-exact source existed, so a missing H28 row with no source fell into `unrecoverable`. The fix aligns implementation with its documented contract and the H28 depth-one layout invariant, without touching the corpus or attempting any restore.
+
+## Next task (one precise assignment)
+1. Controller/next agent: review the diff (5 files, +51/−19) and commit/push only if authorized. Do **not** run `--apply` (recoverable is 0) and do **not** edit `experiments.jsonl` or attempt either depth-one restore (requires authorization).
+2. Re-run `python -m pytest -q tests/test_plan_artifact_restoration.py tests/test_artifact_restoration_plan.py` and the focused superset if the tree changes further.
+3. Maintainer triggers unchanged: workflow patch landing (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`) or paid/consensus authorization for H202. If neither fires and no commit/push authorization: STOP/close with the recorded Cycle 1345 changes; no re-runs, no fabrication, no new block without a genuine maintainer event or a new doc/guard drift.
+
+Evidence: this block (in `NEXT_TASK.md`) plus the 5 code/doc/test files (+51/−19); the full working-tree diff is 6 files, +79/−19; `python scripts/plan_artifact_restoration.py` → 0/2/23; focused planner tests 17/0; focused superset 387/0 (30.75s); ruff clean; `git diff --check` clean; plan regeneration md5-stable. Working tree currently holds these uncommitted changes for the controller checkpoint; HEAD remains `cec1ad5`.

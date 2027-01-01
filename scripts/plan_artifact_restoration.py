@@ -121,12 +121,13 @@ def build_plan(experiments: list[dict], candidate_index: dict[str, list[Path]]):
                 "source_hash": source_hash or "",
                 "exact_match": source is not None,
             }
-            if source is None:
-                unrecoverable.append(row)
-            elif is_h28_experiment(exp):
-                # Hash-exact, but restoring to the recorded depth-one path would
-                # violate the H28 depth-one invariant (see module docstring).
+            if is_h28_experiment(exp):
+                # Restoring a missing H28 depth-one artifact is forbidden even
+                # when a hash-exact copy exists elsewhere; such rows are
+                # contract-blocked rather than recoverable (see docstring).
                 excluded.append(row)
+            elif source is None:
+                unrecoverable.append(row)
             else:
                 recoverable.append(row)
 
@@ -254,13 +255,22 @@ def main() -> int:
     candidate_index = _build_candidate_index()
     recoverable, unrecoverable, excluded = build_plan(experiments, candidate_index)
 
-    # Every planned row must be hash-verified; this is the safety gate.
-    for r in recoverable + excluded:
+    # Every planned restore must be hash-verified; this is the safety gate.
+    # Excluded rows may be contract-blocked without a source (a missing H28
+    # depth-one artifact that must not be restored), so a source is required
+    # only for recoverable rows; when an excluded row has one, it is verified.
+    for r in recoverable:
         assert r["source_path"], f"recoverable row has no source: {r}"
         assert r["source_hash"] == r["recorded_hash"], (
             f"hash verification failed for {r['artifact_name']}: "
             f"recorded {r['recorded_hash']} != source {r['source_hash']}"
         )
+    for r in excluded:
+        if r["source_path"]:
+            assert r["source_hash"] == r["recorded_hash"], (
+                f"hash verification failed for excluded {r['artifact_name']}: "
+                f"recorded {r['recorded_hash']} != source {r['source_hash']}"
+            )
 
     write_md_report(Path(args.report), recoverable, unrecoverable, excluded)
 
