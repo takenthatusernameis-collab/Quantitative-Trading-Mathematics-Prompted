@@ -1,9 +1,10 @@
 # NEXT_TASK — Session index (2027-01-01, 21:48Z)
 
-> **Authoritative newest handoff: the Cycle 1362 block at the bottom of this file
-> (contained in the flattened snapshot commit `68f484e`, this clone's only commit;
-> the prior controller tip was `1ba4f13`; content tip `aa53399`). The Cycle 1363
-> block appended at the bottom by this session is uncommitted.**
+> **Authoritative newest handoff: the Cycle 1363 block at the bottom of this file
+> (controller checkpoint `9fe14a9`, 2027-01-01T21:52Z; docs-only, parent
+> `68f484e`). The Cycle 1362 block it appends is contained in the flattened
+> content snapshot `68f484e`; the prior controller tip was `1ba4f13`; content
+> tip `aa53399`. The Cycle 1363 block is COMMITTED, not uncommitted.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
 > from the top block. The content history is a single flattened snapshot commit
@@ -17,6 +18,8 @@
 > `7ac3250`; `399296f` is the committed Cycle 1356 block, `2b378c8` the committed
 > Cycle 1359 block, `7691b19` the committed Cycle 1360 block and `1ba4f13` the
 > committed Cycle 1361 block.
+> `9fe14a9` is the controller checkpoint of the committed Cycle 1363 block in
+> this clone (parent `68f484e`); it is docs-only and is the current tip.
 > The older header lines that said the 1353 fix was "uncommitted" at
 > `cdb9966`/`2672da9` are superseded by `aa53399`; the fix IS committed there.
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
