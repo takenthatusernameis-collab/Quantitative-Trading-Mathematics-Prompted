@@ -1,3 +1,14 @@
+# NEXT_TASK — Session index (2027-01-01, 02:15Z)
+
+> **Authoritative newest handoff: the Cycle 1328 block at the bottom of this file.**
+> The Cycle 1309 block at the top and the HEAD commit message ("Cycle 1309 handoff")
+> are stale: this file is not in strict chronological order and the cycle counter is
+> not monotonic. Do not start from the top block. Current tip `54bba43` (handoff-only;
+> content tip unchanged); working tree clean before this index. Both maintainer
+> triggers unfired; H201 remains the high-water mark. See the Cycle 1328 block for
+> the full evidence and the precise next task.
+> This index is handoff-only, not project progress.
+
 # NEXT_TASK — Cycle 1309 (2027-01-01)
 
 ## What changed (this session)
