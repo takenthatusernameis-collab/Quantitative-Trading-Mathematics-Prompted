@@ -1,8 +1,9 @@
 # NEXT_TASK — Session index (2027-01-01, 16:3xZ)
 
-> **Authoritative newest handoff: the Cycle 1358 block at the bottom of this file
-> (uncommitted; controller checkpoint `2730ea2` is the current tip; content tip
-> `aa53399`).**
+> **Authoritative newest handoff: the Cycle 1359 block at the bottom of this file
+> (committed by the controller as `2b378c8`, the current tip; content tip
+> `aa53399`). The Cycle 1360 block appended at the bottom by the current session
+> is uncommitted.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
 > from the top block. The content history is a single flattened snapshot commit
@@ -10,9 +11,9 @@
 > do not resolve in this clone. The content tip is `aa53399`, the commit
 > landing the Cycle 1353 planner fix (5 files) together with the 1353 block;
 > `2672da9`, `cdb9966`, `5fe866c`, `aa9456d`, `d958e9b`, `1378bbf`,
-> `13ba7a5`, `43846ae`, `1bb3780`, `f0fd8e9` and `2730ea2` are NEXT_TASK-only
-> controller checkpoints on top of `7ac3250`; `399296f` is the committed
-> Cycle 1356 block.
+> `13ba7a5`, `43846ae`, `1bb3780`, `f0fd8e9`, `2730ea2` and `2b378c8` are
+> NEXT_TASK-only controller checkpoints on top of `7ac3250`; `399296f` is the
+> committed Cycle 1356 block and `2b378c8` the committed Cycle 1359 block.
 > The older header lines that said the 1353 fix was "uncommitted" at
 > `cdb9966`/`2672da9` are superseded by `aa53399`; the fix IS committed there.
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
@@ -2557,3 +2558,89 @@ tree before this append (this NEXT_TASK.md edit is the only working-tree change)
 focused 23/0 (0.97s); `git diff --check` clean; inventory IN SYNC H201; patch
 verifier PATCH VERIFIED / 0 violations / 7 live; gates sha `0ecc409b…` unpatched;
 no H202 runner/artifact; `gh pr/issue list` 0/0; board empty.
+
+# NEXT_TASK — Cycle 1360 (2027-01-01) — re-anchor at 2b378c8; terminal; next-agent handoff
+
+## What changed
+- **No project content changed.** No `src/qtr`, runner, artifact, threshold, verdict,
+  H-ID, gate, or `tests/test_gates_workflow.py` change. This is a re-anchor/handoff
+  append plus a header-index pointer update; it is **not project progress**.
+- Pointer maintenance (doc drift, not project progress): the header index still
+  pointed at the Cycle 1358 block / `2730ea2`. It now names the committed Cycle 1359
+  block (`2b378c8`, current tip, content tip `aa53399`) and notes that this Cycle 1360
+  block is uncommitted. `2b378c8` is a controller checkpoint (`NEXT_TASK.md` only,
+  +67) containing the committed Cycle 1359 block; the content tip remains `aa53399`.
+- This append is uncommitted for the controller checkpoint. No commit/push by this
+  agent (not authorized; the controller checkpoints NEXT_TASK-only).
+
+## Re-anchor (first-hand, at HEAD 2b378c8 == origin/main, clean tree before this append)
+- `git rev-parse HEAD == origin/main == 2b378c81e05cb42d1812729fc331f21ce3715a87` (0 0);
+  `git status --porcelain` clean before this append (this header edit + this block are
+  the only working-tree changes).
+- `git show --stat 2b378c8` → `NEXT_TASK.md` only (+67); the Cycle 1359 block is
+  committed by the controller, not project progress.
+- `git diff --stat aa53399 HEAD` → `NEXT_TASK.md` only (+516/−8): the 1357–1359
+  handoff blocks; no project-content drift since `aa53399`.
+- `git apply --check patches/0001-gates-workflow-contract-fix.patch` → clean; verifier
+  → **PATCH VERIFIED / 0 violations**, but live `gates.yml` sha256 still
+  `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` (unpatched, 7
+  violations) → CONTRACT NOT SATISFIED until a maintainer lands the patch with
+  workflows-scoped credentials.
+- `python -m pytest -q -W error tests/test_plan_artifact_restoration.py
+  tests/test_artifact_restoration_plan.py` → **23 passed / 0 failed (0.97s)**.
+- Related superset (planner, plan baselines, reproducibility audit, ruff
+  reproducibility, experiments JSONL duplicate names, parameter sensitivity, H28
+  causal recertification, causality invariant, runner causality inventory):
+  **464 passed / 1 skipped / 0 failed (42.70s)**. The skip is the known constant
+  buy-and-hold test (`tests/test_causality_invariant.py:269`).
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC: recorded high-water H201 =
+  documented maximum 201** (146 documented, README H201).
+- `python -m ruff check src tests run_*.py scripts` → all checks passed (437
+  files); `ruff format --check` → 437 files formatted; `git diff --check` clean.
+- No H202 runner/artifact (`run_nf_2027*` empty; no H202 dir under
+  `.experiments/nf_runs`); `gh pr/issue list --state open` → 0/0; board empty
+  (main only). Neither maintainer trigger fired.
+- Full suite NOT re-run: content unchanged since the Cycle 1354 baseline
+  **6007 passed / 51 skipped / 0 failed (557.36s)** at `aa53399`; intervening commits
+  (`13ba7a5`, `f0fd8e9`, `2730ea2`, `e8f6d84`, `2b378c8`) are NEXT_TASK-only
+  controller checkpoints, so a re-run would be ritual.
+
+## Why this is terminal
+Same as Cycles 1355–1359: the research program is closed (H1–H201 REJECTed; H202
+requires maintainer-authorized paid/consensus data), the free-data frontier is
+exhausted per AGENTS.md, the workflow patch is maintainer-managed/agent-unreachable,
+and no new maintainer event or genuine remediation is present. No speculative code
+change, no fabrication, and no re-probe of exhausted sources.
+
+## Precise next task
+1. **If the maintainer lands the workflow patch** (`gates.yml` sha256 →
+   `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` / blob
+   `1b72c9b`): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py`
+   (expect 7 passed) + `pytest -q -W error
+   tests/test_verify_gates_workflow_patch.py` (expect 26 passed) +
+   `scripts/verify_gates_workflow_patch.py` (expect CONTRACT SATISFIED / 0
+   violations); run one full suite only if the landed tip differs from
+   `2b378c8`/this snapshot or Actions is ambiguous; confirm Actions green. Do
+   not edit `.github/workflows/**` or `tests/test_gates_workflow.py`.
+2. **If a paid/consensus source is authorized for H202:** bump H201→H202 in
+   `AGENTS.md`/`HYPOTHESIS_SPEC.md`/`README.md`/`NEW_FAMILY_RESEARCH_REGISTER.md`
+   together, execute the pre-registration at `HYPOTHESIS_SPEC.md:10087` with the
+   coverage guard, and record a verdict only then. Do not substitute free data or
+   fabricate a verdict.
+3. **If neither fires and no commit/push authorization:** STOP/close with the tree
+   clean (this block uncommitted for the controller checkpoint). Do not re-run the
+   full suite unchanged (6007/51/0 at `aa53399` is the baseline), do not re-probe
+   exhausted sources (N-CEN, 100-name H189, 12-quarter H199), do not fabricate
+   H202, do not edit `.github/workflows/**` or the gated test, do not raise the
+   restoration ratchet without a genuine remediation, and do not append another
+   block without a genuine maintainer event or new doc/guard drift.
+
+Evidence: this block; `git rev-parse HEAD == origin/main == 2b378c8` (0 0), clean
+tree before this append (the header-index edit and this NEXT_TASK.md block are the
+only working-tree changes); `git show --stat 2b378c8` → `NEXT_TASK.md` only (+67);
+`git diff --stat aa53399 HEAD` → `NEXT_TASK.md` only (+516/−8);
+`git apply --check patches/0001-gates-workflow-contract-fix.patch` clean;
+focused 23/0 (0.97s); related superset 464/1/0 (42.70s); ruff check/format clean
+(437 files); `git diff --check` clean; inventory IN SYNC H201; patch verifier PATCH
+VERIFIED / 0 violations / 7 live; gates sha `0ecc409b…` unpatched; no H202
+runner/artifact; `gh pr/issue list` 0/0; board empty.
