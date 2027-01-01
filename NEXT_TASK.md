@@ -1,14 +1,18 @@
 # NEXT_TASK — Session index (2027-01-01, 16:3xZ)
 
-> **Authoritative newest handoff: the Cycle 1355 block at the bottom of this file.**
+> **Authoritative newest handoff: the Cycle 1356 block at the bottom of this file
+> (committed as `399296f`; content tip `aa53399`).**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
 > from the top block. The content history is a single flattened snapshot commit
 > `b0a3ae9` (3371 files); historical SHAs quoted in older blocks (e.g. `95cb182`)
-> do not resolve in this clone. HEAD is `aa53399`, which is the content commit
+> do not resolve in this clone. The content tip is `aa53399`, the commit
 > landing the Cycle 1353 planner fix (5 files) together with the 1353 block;
 > `2672da9` and `cdb9966` are NEXT_TASK-only controller checkpoints on top of
 > `7ac3250`, and `5fe866c`/`aa9456d`/`d958e9b`/`1378bbf` are also NEXT_TASK-only.
+> `43846ae` (Cycle 1355 block) and `1bb3780` are NEXT_TASK-only controller
+> checkpoints on top of `aa53399`, and `399296f` (Cycle 1356 block) is the current
+> tip; the content tip remains `aa53399`.
 > The older header lines that said the 1353 fix was "uncommitted" at
 > `cdb9966`/`2672da9` are superseded by `aa53399`; the fix IS committed there.
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
