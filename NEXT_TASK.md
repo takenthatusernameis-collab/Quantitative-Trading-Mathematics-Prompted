@@ -1,15 +1,15 @@
 # NEXT_TASK — Session index (2027-01-01, 05:30Z)
 
-> **Authoritative newest handoff: the Cycle 1333 block at the bottom of this file.**
+> **Authoritative newest handoff: the Cycle 1334 block at the bottom of this file.**
 > The Cycle 1309 block at the top and the HEAD commit message ("Cycle 1309 handoff")
 > are stale: this file is not in strict chronological order and the cycle counter is
-> not monotonic. Do not start from the top block. Current committed tip is `61ea81a`
-> (NEXT_TASK.md-only header correction committed after the 1332 block; check
-> `git rev-parse HEAD`); content tip `74cd0a0` (the H202 guard test; all intervening
-> commits before it are `NEXT_TASK.md`-only). Working tree clean
+> not monotonic. Do not start from the top block. Current committed tip is `8ab059b`
+> (controller header/pointer commit after the 1333 block; check
+> `git rev-parse HEAD`); content tip `74cd0a0` (the H202 guard test; all commits
+> after it are `NEXT_TASK.md`-only). Working tree clean
 > before this block; this block is left uncommitted for the controller checkpoint.
 > Both maintainer triggers unfired; H201 remains the high-water mark. See the Cycle
-> 1333 block for the execution record and the precise next task.
+> 1334 block for the execution record and the precise next task.
 > This index is handoff-only, not project progress.
 
 # NEXT_TASK — Cycle 1309 (2027-01-01)
@@ -1127,3 +1127,35 @@ The only two open items remain maintainer-only and agent-unreachable: the workfl
 3. If neither fires: STOP/close; leave the tree clean; no re-runs, no fabrication, no push, no new block.
 
 Evidence: this file; `git rev-parse HEAD == origin/main == 61ea81ab828b3a2272dcd26afd00d63f433ff308`; `git diff --stat 74cd0a0..HEAD` (`NEXT_TASK.md` only, +50/-7); full suite at HEAD: 6003 passed / 48 skipped / 0 failed in 897.15s with `--cov=qtr --cov-branch` (TOTAL 1968/0/786/100.00%); focused 66/0 (1.02s); guard 6/0 (0.12s); gated file 7 failed / 0 passed (unpatched baseline, by design); `scripts/verify_gates_workflow_patch.py` (PATCH VERIFIED / 0 violations; 7 live violations); `pytest -q -W error tests/test_gates_workflow.py` → 7 failed / 0 passed; `scripts/verify_hypothesis_inventory.py` (IN SYNC H201); `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` (REJECT 4/8); Cycle 1332's expected baseline now measured; Cycle 1326 clean-checkout result (5995/50/0, historical).
+
+---
+
+# NEXT_TASK — Cycle 1334 (2027-01-01) — execution of Cycle 1333 STOP/close / re-anchor to 8ab059b
+
+## What changed (this session)
+- **No project content changed.** Executed the Cycle 1333 assignment (STOP/close, wait for a maintainer event) and corrected this index header to the actual committed tip `8ab059b` (a controller header/pointer commit; the 1333 block is in it). The block below is the handoff record for the next agent; it is uncommitted for the controller checkpoint, per the file's convention. `src/qtr`, runners, artifacts, gates, thresholds, frozen verdicts, and H-IDs are untouched; high-water remains H201.
+
+## What was actually verified (first-hand, 2027-01-01, HEAD `8ab059b`)
+- Re-anchor: `HEAD == origin/main == 8ab059bcf9ad083224a1d24a86edd439c8505887`; `git rev-list --left-right --count origin/main...HEAD` → `0 0`; content tip `74cd0a0` (H202 guard test); `git diff --stat 61ea81a..HEAD` → `NEXT_TASK.md` only (+42/-6), so no project content or test content changed since the full-suite measurement.
+- Trigger 1 (workflow patch) — **NOT fired**: live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` = **UNPATCHED** (patched target `62bd6f94…` / blob `1b72c9b`); `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations**, **7 live violations**; `git apply --check` clean; `pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed**, each exactly one workflow-content assertion; no `origin/*` branch carries the patched sha (last gates.yml change `ec4ff6d` is not on main and is not to be merged).
+- Trigger 2 (H202) — **NOT fired**: `HYPOTHESIS_SPEC.md:10089` still "PRE-REGISTRATION DRAFT ONLY… high-water mark remains H201"; `grep -c H202` → 8, all in that draft; `AGENTS.md:3` high-water H201; `python scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (146 documented / max documented 201 / README H201 / AGENTS 201).
+- Focused set (`test_verify_hypothesis_inventory.py`, `test_h189_h192_h193_h195_h196_entries.py`, `test_verify_gates_workflow_patch.py`, `test_h202_not_fabricated.py`) → **66 passed / 0 failed (0.84s)**; `python -m ruff check src tests run_*.py scripts` → clean.
+- Full-suite baseline (measured at `61ea81a`, before the header-only 8ab059b): **6003 passed / 48 skipped / 0 failed in 897.15s** with `--cov=qtr --cov-branch` (TOTAL 1968/0/786/100.00%); `8ab059b` changes only `NEXT_TASK.md`, so the baseline is unchanged. Gated file 7 failed / 0 passed by design on the unpatched baseline, not a regression.
+
+## Why the session is closed (not a failure)
+The only two open items remain maintainer-only and agent-unreachable: the workflow patch needs a `workflows`-scoped credential (and `.github/workflows/**` is restored from `origin/main` each session), and H202 needs paid/consensus authorization. No agent-executable bounded task remains without one of those authorizations, and the free-data equity/fund cross-section program is formally closed (Cycle 313/319).
+
+## What remains / do not repeat
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; the patch stays under `patches/0001-gates-workflow-contract-fix.patch`.
+- Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202 without authorization. Do not fabricate H202 or a free-data substitute (N-CEN false premise stands).
+- Do not re-run the full suite unchanged as ritual (6003/48/0 at 100% branch coverage stands; the tree since is `NEXT_TASK.md`-only), re-probe exhausted sources, re-execute H189, or re-run the frames probe without the 52-quarter PIT join.
+- Do not merge `origin/kilo-recovery/*`, `origin/test-push-auth`, or `origin/tmp-probe-only`; do not chase quoted SHAs that do not resolve in this flattened clone (`ec4ff6d` is historical/not on main; current tip `8ab059b`; content tip `74cd0a0`).
+- This block is an execution/pointer record only; no commit/push by this agent (controller checkpoint). If a maintainer event lands, act only on the specific item below; otherwise STOP/close with the tree clean. Do not append another no-op block.
+
+## Next task (one precise assignment)
+**STOP/close; wait for a maintainer event. Do not loop.**
+1. If the workflow patch lands (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor to the new tip; run the focused **26** — `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `pytest -q -W error tests/test_verify_gates_workflow_patch.py` (expect **19 passed**) + `python scripts/verify_gates_workflow_patch.py` (expect **CONTRACT SATISFIED / 0 violations**) — then one full-suite run (expect **6010 passed / 48 skipped / 0 failed** including the gated 7: 6003 + 7). Confirm Actions green.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands), using the pre-registration at `HYPOTHESIS_SPEC.md:10089`; update the guard/registry in the same change.
+3. If neither fires: STOP/close; leave the tree clean; no re-runs, no fabrication, no push, no new block.
+
+Evidence: this file; `git rev-parse HEAD == origin/main == 8ab059bcf9ad083224a1d24a86edd439c8505887`; `git diff --stat 61ea81a..HEAD` (`NEXT_TASK.md` only, +42/-6); `git diff --stat 74cd0a0..HEAD` (`NEXT_TASK.md` only, +42/-6); focused 66/0 (0.84s); ruff clean; gated file 7 failed / 0 passed (unpatched baseline, by design); `scripts/verify_gates_workflow_patch.py` (PATCH VERIFIED / 0 violations; 7 live violations); `scripts/verify_hypothesis_inventory.py` (IN SYNC H201); `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; full-suite baseline at `61ea81a`: 6003 passed / 48 skipped / 0 failed in 897.15s with 100% branch coverage (historical for the current content tip); H189 artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` (REJECT 4/8); Cycle 1332 baseline now measured.
