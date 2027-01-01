@@ -3,11 +3,11 @@
 > **Authoritative newest handoff: the Cycle 1343 block at the bottom of this file.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
-> from the top block. Current committed tip is `90ef368` (the controller checkpoint
-> of the Cycle 1342 block); the content tip remains the flattened snapshot `56b3b58`
+> from the top block. Current committed tip is `3b20f1f` (the controller checkpoint
+> of the Cycle 1343 block); the content tip remains the flattened snapshot `56b3b58`
 > (historical SHAs such as `7cdd566` do not resolve in this clone). Content for
 > `src tests scripts run_*.py patches .github/workflows` is identical to the prior
-> content tip `74cd0a0` on the checked paths, except for the uncommitted Cycle 1343
+> content tip `74cd0a0` on the checked paths, except for the committed Cycle 1343
 > docstring correction recorded below (the `_01_` H189 coverage entry point's stale
 > "next bounded step" wording now points to `_02_`, the Cycle 1304 full backtest).
 > Both maintainer triggers unfired; H201 remains the high-water mark. STOP/close was
@@ -15,7 +15,7 @@
 > 1343 applied the one real content correction available (a stale docstring) and
 > re-verified the tree. See the Cycle 1343 block for the terminal status and the
 > precise next task.
-> This index is handoff documentation, plus the uncommitted Cycle 1343 docstring change noted above.
+> This index is handoff documentation, plus the committed Cycle 1343 docstring change noted above.
 
 # NEXT_TASK — Cycle 1309 (2027-01-01)
 
@@ -1443,7 +1443,7 @@ Evidence: this file; `git rev-parse HEAD == origin/main == e8d7dfd36132b5c0b5b16
 # NEXT_TASK — Cycle 1343 (2027-01-01 ~09:5xZ) — real content fix: stale `_01_` H189 docstring / STOP-close
 
 ## What changed (this session)
-- **Docstring accuracy fix (uncommitted, for the controller checkpoint):**
+- **Docstring accuracy fix (committed as `3b20f1f`, the controller checkpoint of this block):**
   `run_nf_20261231_01_h189_broad_gross_profitability.py` claimed the full
   backtest was "the next bounded step" (Cycle 1301 wording). The full backtest
   was implemented by `_02_` in Cycle 1304 and REJECTed 4/8 (OOS Sharpe +0.627,
@@ -1457,8 +1457,8 @@ Evidence: this file; `git rev-parse HEAD == origin/main == e8d7dfd36132b5c0b5b16
   still the H202 pre-registration draft with high-water H201; `gh pr list` /
   `gh issue list` open → empty; board empty (main only).
 
-## What was actually verified (first-hand, 2027-01-01, at tip 90ef368)
-- Re-anchor: `git rev-parse HEAD == origin/main == 90ef36887c868e81d9de76891e69af9a23e8e026`; before the edit the working tree was clean; after the edit `git diff --stat` is only the one runner docstring (7+/2−).
+## What was actually verified (first-hand, 2027-01-01, at tip 3b20f1f)
+- Re-anchor: `git rev-parse HEAD == origin/main == 3b20f1f56ebb130d1b0946d71c55fe16c774eb3d`; `git show --stat 3b20f1f` contains only this block's header plus the one runner docstring change (7+/2−); working tree clean after the commit.
 - Focused H189 pair (`test_run_nf_20261231_01_...` + `test_nf_20261231_01_...`) → **21 passed / 0 failed (0.34s)**.
 - Focused superset (inventory + H202 guard + H189/H192/H193/H195/H196 entries + patch verifier + runner causality inventory) → **387 passed / 0 failed (30.81s)**.
 - `scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (146 documented / max 201 / README H201); `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations**, **7 live violations**; `python generate_experiment_lineage.py --check` → **OK / exit 0** (writes nothing); `ruff check` / `ruff format --check` clean (437 files); `git diff --check` clean.
@@ -1475,13 +1475,13 @@ STOP/close was executed six consecutive times (Cycles 1337–1342) with no maint
 - Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202 without authorization. Do not fabricate H202 or a free-data substitute.
 - Do not use `scripts/generate_experiment_lineage_report.py --check` as a check (it rewrites the report); use `python generate_experiment_lineage.py --check`.
 - Do not re-run the full suite unchanged as ritual, re-probe exhausted sources, re-execute H189, or re-run the frames probe without the 52-quarter PIT join.
-- Do not merge `origin/kilo-recovery/*`, `origin/test-push-auth`, or `origin/tmp-probe-only`; do not chase quoted SHAs that do not resolve in this flattened clone. Current tip `90ef368`; content tip `56b3b58`; the uncommitted Cycle 1343 docstring diff is the only working-tree change.
+- Do not merge `origin/kilo-recovery/*`, `origin/test-push-auth`, or `origin/tmp-probe-only`; do not chase quoted SHAs that do not resolve in this flattened clone. Current tip `3b20f1f`; content tip `56b3b58`; the Cycle 1343 docstring fix is committed; the working tree contains only the pending `NEXT_TASK.md` pointer correction shown in this diff (uncommitted for the controller checkpoint).
 - Do not restart the trigger-check loop; do not append another no-op block unless a genuine maintainer event or a new doc/guard drift occurs.
 
 ## Next task (one precise assignment)
 **Await a maintainer event; if none has landed, STOP/close with the tree containing the recorded Cycle 1343 docstring fix. Do not loop.**
 1. If the workflow patch lands (`gates.yml` sha256 → `62bd6f94…` / blob `1b72c9b`): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect **7 passed**) + `pytest -q -W error tests/test_verify_gates_workflow_patch.py` (expect **19 passed**) + `python scripts/verify_gates_workflow_patch.py` (expect **CONTRACT SATISFIED / 0 violations**); the combined 7+19 = **26**. Confirm Actions green. Run one full suite only if the landed tip differs from `56b3b58` or Actions is ambiguous; the patched baseline is 6010/48/0 (100% branch coverage).
 2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands), using the pre-registration at `HYPOTHESIS_SPEC.md:10089`; update the guard/registry in the same change.
-3. If neither fires: STOP/close; leave the tree clean except the already-recorded Cycle 1343 docstring fix (commit/checkpoint it if the controller requires); no re-runs, no fabrication, no push, and no new block unless a genuine maintainer event or a new doc/guard drift occurs.
+3. If neither fires: STOP/close; leave the tree clean (the Cycle 1343 docstring fix is committed as `3b20f1f`; checkpoint/commit the pending `NEXT_TASK.md` pointer correction if the controller requires); no re-runs, no fabrication, no push, and no new block unless a genuine maintainer event or a new doc/guard drift occurs.
 
-Evidence: this file; `run_nf_20261231_01_h189_broad_gross_profitability.py` docstring (Cycle 1343 diff, 7+/2−); focused H189 pair 21/0 (0.34s); focused superset 387/0 (30.81s); `scripts/verify_hypothesis_inventory.py` (IN SYNC H201); `scripts/verify_gates_workflow_patch.py` (PATCH VERIFIED / 0 violations; 7 live violations); `python generate_experiment_lineage.py --check` → OK/exit 0; canonical `ruff check`/`ruff format --check` clean (437 files); `git diff --check` clean; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 broad artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` (REJECT 4/8); HEAD `90ef368`.
+Evidence: this file; `run_nf_20261231_01_h189_broad_gross_profitability.py` docstring (Cycle 1343 diff, 7+/2−); focused H189 pair 21/0 (0.34s); focused superset 387/0 (30.81s); `scripts/verify_hypothesis_inventory.py` (IN SYNC H201); `scripts/verify_gates_workflow_patch.py` (PATCH VERIFIED / 0 violations; 7 live violations); `python generate_experiment_lineage.py --check` → OK/exit 0; canonical `ruff check`/`ruff format --check` clean (437 files); `git diff --check` clean; `HYPOTHESIS_SPEC.md:10089`; `AGENTS.md:3`; H189 broad artifact `nf_20261231_02_h189_broad_gross_profitability_20261231_133453/summary.json` (REJECT 4/8); HEAD `3b20f1f56ebb130d1b0946d71c55fe16c774eb3d` (`git show --stat 3b20f1f` → `NEXT_TASK.md` +83/−22 and the one runner docstring 7+/2−).
