@@ -1,3 +1,62 @@
+# NEXT_TASK — Cycle 1309 (2027-01-01)
+
+## What changed (this session)
+- **No project content changed.** `src/qtr`, runners, artifacts, gates, thresholds, frozen
+  verdicts, and `tests/test_gates_workflow.py` untouched. Working tree clean at `c238cae`
+  before/after this handoff.
+- Environment only (outside the repo): installed `pytest 9.2.0` / `ruff 0.17.8` plus the
+  `requirements.txt` runtime stack and an editable install so the suite could be re-run
+  from a clean sandbox. Removed the throwaway worktree and pruned it; no repo files added.
+- Re-anchored the current tip with first-hand evidence (see below).
+
+## What was actually verified (first-hand, 2027-01-01, HEAD c238cae == origin/main)
+- `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` →
+  **5997 passed / 48 skipped / 0 failed in 786.27s**. Identical to the Cycle 1306 baseline,
+  so the docs-only commits since `af88ce4` change no test outcome.
+- `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed**,
+  each exactly a workflow-content assertion (2 ruff targets, 2 editable installs,
+  1 perf step, 2 `scripts/**` path triggers). Pre-existing maintainer-gated failure, unchanged.
+- Patch applied to a throwaway worktree at `c238cae` → **26 passed / 0 failed**
+  (7 contract assertions + 19 patch-verifier assertions), 0.47s. The patch still resolves
+  all 7 at the current tip; live `gates.yml` remains UNPATCHED (sha256
+  `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9`).
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC: recorded high-water H201 =
+  documented maximum 201** (146 documented, README H201).
+- `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations**, live still
+  unpatched → `CONTRACT NOT SATISFIED` until a maintainer lands it with workflows-scoped
+  credentials.
+- `ruff check` / `ruff format --check` → clean (436 files).
+- `gh pr list --state open` / `gh issue list --state open` → empty; board empty (main only).
+  Neither maintainer trigger fired. No commit/push by this agent (controller checkpoints).
+
+## What remains / do not repeat
+- **Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202, until
+  maintainer authorization of a paid/consensus source is granted.**
+- **Do not fabricate an H202 result or a free-data substitute.** Free sources are exhausted
+  (Cycle 313/319; N-CEN is a false premise).
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; the workflow patch is
+  maintainer-managed and `.github/workflows/**` is restored from origin/main each session.
+- Do not re-run the full suite unchanged as ritual; the 5997/48/0 result at `c238cae` is the
+  current baseline.
+
+## Next task (one precise assignment)
+**Await maintainer action on the two blocked items.**
+1. If the workflow patch lands (gates.yml sha256 → 62bd6f94… / blob 1b72c9b): re-anchor;
+   run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) +
+   `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations); confirm
+   Actions green. Do not re-run the full suite as ritual.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` +
+   `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md`
+   (N-CEN false premise stands).
+3. If neither fires and no commit/push authorization: STOP/close; leave the tree clean;
+   no fabrication, no re-probe of exhausted sources, no control-marker-only commits, no push.
+
+Evidence: this file; `patches/0001-gates-workflow-contract-fix.patch`;
+`HYPOTHESIS_SPEC.md` H202 draft (line ~10087); `NEW_FAMILY_RESEARCH_REGISTER.md`
+Cycle 313/319/1300/1304; `AGENTS.md` high-water H201.
+
+---
+
 # NEXT_TASK — Cycle 1308 (2026-12-31)
 
 ## What changed (this session)
