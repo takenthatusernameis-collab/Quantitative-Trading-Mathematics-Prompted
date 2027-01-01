@@ -3,13 +3,16 @@
 > **Authoritative newest handoff: the Cycle 1347 block at the bottom of this file.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
-> from the top block. Current committed tip is `95cb182` (the Cycle 1346 CWD-fix
-> commit, == origin/main); the working tree holds only this index/header update.
+> from the top block. The repository history is a single flattened snapshot commit
+> `b0a3ae9` (== origin/main, 3371 files); historical SHAs quoted in older blocks
+> (e.g. `95cb182`) do not resolve in this clone. The working tree holds only this
+> index/header update.
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
 > Cycles 1344–1346 were STOP/close and two real planner fixes: the H28
 > contract-blocked classification (1345) and the CWD-dependent existence check
 > (1346, committed in `95cb182` with its regression test). The committed tree
-> re-verifies green: focused 18/0, related 85/0, full suite 6005/48/0, and the
+> re-verifies green: focused 18/0, related 85/0, full suite 6002/51/0 (first-hand
+> at the flattened snapshot, see the Cycle 1348 block), and the
 > planner emits a byte-identical plan from any cwd (0/2/23). See the Cycle 1347
 > block for the terminal status and the precise next task.
 > This index is handoff documentation; the only content change in Cycles 1345–1346
@@ -1664,3 +1667,73 @@ Evidence: this file; `git status --porcelain` clean before the doc edit, HEAD ==
 `95cb182`; focused 18/0 (0.84s), related 85/0 (1.95s), full 6005/48/0 (476.43s); foreign-cwd
 plan 0/2/23 byte-identical to the committed plan; gates sha `0ecc409b…` unpatched with the patch
 verifier reporting 0 violations; inventory IN SYNC H201; `git diff --check` clean.
+
+
+# NEXT_TASK — Cycle 1348 (2027-01-01) — execute the Cycle 1347 handoff at the flattened snapshot; full-suite re-verification and pointer correction
+
+## What changed
+- **No project content changed.** Executed the Cycle 1347 verification-only assignment
+  first-hand at the actual snapshot tip and recorded a new full-suite result plus a pointer
+  correction. `src/qtr`, runners, artifacts, gates, thresholds, frozen verdicts, H-IDs, and
+  `tests/test_gates_workflow.py` are untouched; no `--apply`, no `experiments.jsonl` edit.
+- **Pointer correction:** this clone's history is a single squashed snapshot commit
+  `b0a3ae9` (3371 files, 3,062,878 insertions) == origin/main. The `95cb182` quoted in the
+  index header does not resolve (`git cat-file -t 95cb182` → fatal; `git rev-list --count
+  HEAD` → 1). The working tree is the Cycle 1346/1347 content tree. The index header was
+  updated to say so, and its full-suite line now carries the first-hand 6002/51/0 below.
+- This block is handoff documentation only; it is not project progress and does not replace
+  the committed Cycle 1346 planner fix.
+
+## What was actually verified (first-hand, 2027-01-01, at b0a3ae9, clean tree)
+- Focused planner tests: **18 passed / 0 failed (0.94s)**.
+- Related set (planner + H28 recertification + experiments.jsonl duplicates + reproducibility
+  audit + ruff): **85 passed / 0 failed (2.74s)**.
+- Focused superset (inventory + H202 guard + H189/H192/H193/H195/H196 entries + gates patch
+  verifier + runner causality inventory): **387 passed / 0 failed (30.87s)**.
+- Full suite excluding the maintainer-gated `tests/test_gates_workflow.py`, with `-W error`:
+  **6002 passed / 51 skipped / 0 failed (558.35s, exit 0)**. All 51 skips are accounted for:
+  1 constant-position (`test_causality_invariant.py:269`), 3 manifest-contract
+  (`test_generated_manifest_contract.py`: 2 missing manifest + 1 `qtr` not installed as a
+  distribution), and 47 H51 artifact-conditional parametrizations (18 default p-value, 8 rounded
+  IR, 21 post-H51 ddof=0). The +3 vs the recorded 6005/48 is entirely H51 artifact-conditional
+  parametrizations; there is no code or artifact failure. The environment is a fresh pytest
+  9.2.0 + latest-requirements install.
+- Plan regeneration from the repo root and from `/tmp` both yield **0/2/23** with md5-identical
+  files (`f62da439171bcb0c2e12ff98d6c4d6d2` / `d140a2524e1b6688422833fc59af7f39`), matching
+  the committed `REPRODUCIBILITY_RESTORATION_PLAN.*`; `git status --porcelain` clean after
+  regeneration.
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC H201**;
+  `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED / 0 violations**, **7 live
+  violations**; live `gates.yml` sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9`
+  still **UNPATCHED**. No H202 runner or artifact exists (8 spec mentions, all in the
+  pre-registration draft).
+- `python -m ruff check` / `ruff format --check` clean (437 files); `git diff --check` clean.
+
+## Why this is not a loop
+The prior assignment was verification-only and is now executed with first-hand evidence at the
+actual snapshot tip. The full-suite delta (6005/48 → 6002/51) is fully explained by H51
+artifact-conditional skips, so the next agent must not re-run the suite unchanged as ritual.
+The single open action is a one-shot maintainer-trigger check, not a recurring loop.
+
+## Precise next task
+1. Check the two maintainer triggers **once**. If the workflow patch has landed (`gates.yml`
+   sha256 → `62bd6f94…` / blob `1b72c9b`): run the focused 26 (`tests/test_gates_workflow.py`
+   expect 7 passed + `tests/test_verify_gates_workflow_patch.py` expect 26 passed) and, only if
+   the landed tip differs from this snapshot or Actions is ambiguous, one full suite; record
+   the result. Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py` content.
+2. If a paid/consensus source is authorized for H202: execute the pre-registration in
+   `HYPOTHESIS_SPEC.md` with the coverage guard, bump H201→H202 in `AGENTS.md`/
+   `HYPOTHESIS_SPEC.md`/`README.md`/`NEW_FAMILY_RESEARCH_REGISTER.md` together, and record a
+   verdict only then. Do not substitute free data or fabricate a verdict.
+3. If neither fires: STOP/close with the tree clean. Do not re-run the full suite, do not
+   re-probe exhausted sources (N-CEN, 100-name H189, 12-quarter H199), do not fabricate H202,
+   do not edit `.github/workflows/**` or the gated test, do not raise the restoration ratchet
+   without a genuine remediation, and do not append another block without a genuine maintainer
+   event or new doc/guard drift.
+
+Evidence: this block; `git rev-parse HEAD == origin/main == b0a3ae9`; `git status --porcelain`
+clean; full 6002/51/0 (558.35s, exit 0); focused 18/0 (0.94s), related 85/0 (2.74s), superset
+387/0 (30.87s); `git cat-file -t 95cb182` → fatal, `git rev-list --count HEAD` → 1; plan md5
+identical root/tmp and committed; inventory IN SYNC H201; patch verifier PATCH VERIFIED / 0
+violations / 7 live; gates sha `0ecc409b…` unpatched; no H202 runner/artifact; `ruff check`/
+`ruff format --check` clean (437 files); `git diff --check` clean.
