@@ -1,15 +1,16 @@
-# NEXT_TASK — Session index (2027-01-01, 06:50Z)
+# NEXT_TASK — Session index (2027-01-01, 16:3xZ)
 
-> **Authoritative newest handoff: the Cycle 1351 block at the bottom of this file.**
+> **Authoritative newest handoff: the Cycle 1352 block at the bottom of this file.**
 > The Cycle 1309 block at the top and older blocks are stale: this file is not in
 > strict chronological order and the cycle counter is not monotonic. Do not start
 > from the top block. The content history is a single flattened snapshot commit
 > `b0a3ae9` (3371 files); historical SHAs quoted in older blocks (e.g. `95cb182`)
-> do not resolve in this clone. HEAD is `7ac3250`, which commits the Cycle 1351
-> test-only change (`tests/test_plan_artifact_restoration.py`, +56/−0) together with
-> the Cycle 1351 block; `5fe866c` (Cycle 1350) and `aa9456d`/`d958e9b`/`1378bbf` are
-> also NEXT_TASK-only, and `origin/main` == HEAD; the working tree was clean before
-> the controller checkpoint of the Cycle 1351 change.
+> do not resolve in this clone. HEAD is `cdb9966`, a NEXT_TASK-only controller
+> checkpoint on top of `7ac3250`, which commits the Cycle 1351 test-only change
+> (`tests/test_plan_artifact_restoration.py`, +56/−0) together with the Cycle 1351
+> block; `5fe866c` (Cycle 1350) and `aa9456d`/`d958e9b`/`1378bbf` are also
+> NEXT_TASK-only, and `origin/main` == HEAD == `cdb9966`; the working tree was clean
+> before the Cycle 1352 handoff append (uncommitted for the controller checkpoint).
 > Both maintainer triggers are still unfired; H201 remains the high-water mark.
 > Cycles 1344–1346 were STOP/close and two real planner fixes: the H28
 > contract-blocked classification (1345) and the CWD-dependent existence check
@@ -1934,3 +1935,86 @@ related 139/0 (4.28s), superset 387/0 (30.75s); plan 0/2/23 md5-identical; `ruff
 `ruff format --check` clean; `git diff --check` clean; `git status --porcelain` clean;
 inventory IN SYNC H201; patch verifier PATCH VERIFIED / 0 violations / 7 live; gates sha
 `0ecc409b…` unpatched; no H202 runner/artifact.
+
+
+# NEXT_TASK — Cycle 1352 (2027-01-01 ~16:3xZ) — execute the Cycle 1351 handoff; verification-only, no project content change
+
+## What changed (this session)
+- **No project content changed.** Executed the Cycle 1351 assignment (test-only
+  hardening of the planner `--apply` write path) first-hand at the current tip. The
+  content commit `7ac3250` is intact; `cdb9966` is a NEXT_TASK-only controller
+  checkpoint on top of it.
+- **Pointer correction (doc/guard drift):** the index header still named `7ac3250`
+  as HEAD, but the controller has advanced the tip to `cdb9966` (NEXT_TASK-only).
+  The header and this block are corrected to say so. This is handoff documentation
+  only, not project progress.
+- No runner, artifact, threshold, verdict, H-ID, `src/qtr`, gate, or
+  `tests/test_gates_workflow.py` change; no `--apply`; no `experiments.jsonl` or
+  plan-file edit.
+
+## What was actually verified (first-hand, 2027-01-01, at HEAD cdb9966 == origin/main)
+- Re-anchor: `git status --porcelain` → clean before this append;
+  `git rev-parse HEAD == origin/main == cdb9966`; `git rev-list --left-right
+  --count origin/main...HEAD` → **0 0**; `git fetch origin main` clean.
+- Focused planner tests (`test_plan_artifact_restoration.py`,
+  `test_artifact_restoration_plan.py`): **23 passed / 0 failed (0.99s)**.
+- Related set (planner + H28 recertification + experiments.jsonl duplicates +
+  reproducibility audit + ruff): **90 passed / 0 failed (2.38s)**.
+- Focused superset (inventory + H202-not-fabricated guard +
+  H189/H192/H193/H195/H196 entries + gates patch verifier + runner causality
+  inventory): **387 passed / 0 failed (30.55s)**.
+- `python scripts/plan_artifact_restoration.py` → **0 recoverable / 2 excluded /
+  23 unrecoverable**, md5-identical to the committed plan
+  (`f62da439171bcb0c2e12ff98d6c4d6d2` md / `d140a2524e1b6688422833fc59af7f39`
+  csv); no plan files were modified on disk.
+- `scripts/verify_hypothesis_inventory.py` → **IN SYNC H201** (146 documented /
+  max documented 201 / recorded high-water 201 / README H201).
+- `scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0 violations**, but
+  live `gates.yml` still fails all 7 contract assertions (2 ruff targets missing
+  `scripts/**`, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers) →
+  **CONTRACT NOT SATISFIED** until a maintainer lands it with workflows-scoped
+  credentials; sha256 `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9`.
+- `python -m ruff check src tests run_*.py scripts` → all checks passed (437 files);
+  `ruff format --check` → 437 files formatted; `git diff --check` clean.
+- `gh pr list --state open` / `gh issue list --state open` → empty. No H202 runner
+  or artifact exists (`ls run_nf_2027*` empty; no H202 artifact under
+  `.experiments`). Neither maintainer trigger fired.
+
+## Why this closes the handoff
+The assigned task was verification of the committed Cycle 1351 change, which is
+now proven at the current tip: the `--apply` safety invariants are covered by 5
+new tests and the focused/related/superset sets are green. The only open actions
+remain maintainer-gated (workflow patch landing with `workflows` credentials, or
+paid/consensus authorization for H202). Re-running the full suite unchanged or
+re-probing exhausted sources would be ritual, not progress.
+
+## Precise next task
+1. **If the maintainer lands the workflow patch** (`gates.yml` sha256 →
+   `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b` / blob
+   `1b72c9b`): re-anchor; run `python -m pytest -q -W error
+   tests/test_gates_workflow.py` (expect **7 passed**) and
+   `python -m pytest -q -W error tests/test_verify_gates_workflow_patch.py`
+   (expect **26 passed**), then `scripts/verify_gates_workflow_patch.py` (expect
+   **CONTRACT SATISFIED / 0 violations**); run one full suite only if the landed
+   tip differs from this snapshot or Actions is ambiguous; confirm Actions green.
+   Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py` content.
+2. **If a paid/consensus source is authorized for H202:** bump H201→H202 in
+   `AGENTS.md`/`HYPOTHESIS_SPEC.md`/`README.md`/`NEW_FAMILY_RESEARCH_REGISTER.md`
+   together, execute the pre-registration at `HYPOTHESIS_SPEC.md:10087` with the
+   coverage guard, and record a verdict only then. Do not substitute free data or
+   fabricate a verdict.
+3. **If neither fires and no commit/push authorization:** STOP/close with the tree
+   clean (this handoff block uncommitted for the controller checkpoint). Do not
+   re-run the full suite unchanged, do not re-probe exhausted sources (N-CEN,
+   100-name H189, 12-quarter H199), do not fabricate H202, do not edit
+   `.github/workflows/**` or the gated test, do not raise the restoration ratchet
+   without a genuine remediation, and do not append another block without a
+   genuine maintainer event or new doc/guard drift.
+
+Evidence: this block; `git rev-parse HEAD == origin/main == cdb9966` (0 0); clean
+tree before this append; `git show --stat 7ac3250` → `NEXT_TASK.md` +70/−7 and
+`tests/test_plan_artifact_restoration.py` +56/−0; focused 23/0 (0.99s), related
+90/0 (2.38s), superset 387/0 (30.55s); plan 0/2/23 md5-identical; inventory
+IN SYNC H201; patch verifier PATCH VERIFIED / 0 violations / 7 live; gates sha
+`0ecc409b…` unpatched; `ruff check`/`ruff format --check` clean (437 files);
+`git diff --check` clean; no H202 runner/artifact; `gh pr/issue list` empty.
