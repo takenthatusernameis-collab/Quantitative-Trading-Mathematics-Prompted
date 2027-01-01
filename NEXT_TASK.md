@@ -3,13 +3,16 @@
 > **Authoritative newest handoff: the Cycle 1341 block at the bottom of this file.**
 > The Cycle 1309 block at the top and the HEAD commit message ("Cycle 1309 handoff")
 > are stale: this file is not in strict chronological order and the cycle counter is
-> not monotonic. Do not start from the top block. Current committed tip is `0a01ce9`
-> (the controller checkpoint of the Cycle 1340 handoff block); the content tip remains
+> not monotonic. Do not start from the top block. Current committed tip is `fb2803c`
+> (the controller checkpoint of the Cycle 1341 handoff block); the content tip remains
 > the flattened snapshot `56b3b58` (historical SHAs such as `7cdd566` do not resolve in
 > this clone); content for `src tests scripts run_*.py patches .github/workflows` is
 > identical to the prior content tip `74cd0a0` on the checked paths (H202 guard test
-> present; focused 66/0; pytest collection 6058 = 6003 + 48 + 7). Working tree clean
-> before this block; this block is left uncommitted for the controller checkpoint.
+> present; focused 66/0; pytest collection 6058 = 6003 + 48 + 7). The Cycle 1341 block
+> was committed as `fb2803c` by the controller; its own `0a01ce9` reference is superseded.
+> A post-1341 re-anchor found no maintainer event (no open PR/issue, no remote branch
+> carrying the patch, no new commit), both triggers still unfired, and the working tree
+> clean at `fb2803c`; this is a pointer correction only, not project progress.
 > Both maintainer triggers unfired; H201 remains the high-water mark. See the Cycle
 > 1341 block for the execution record and the precise next task.
 > This index is handoff-only, not project progress.
