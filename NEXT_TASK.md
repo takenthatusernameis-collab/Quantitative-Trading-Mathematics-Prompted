@@ -1,15 +1,21 @@
-# NEXT_TASK — Session index (2027-01-02, 01:52Z)
+# NEXT_TASK — Session index (2027-01-02, 01:59Z)
 
 > **Authoritative newest handoff: the Cycle 1368 block at the bottom, COMMITTED by
-> controller checkpoint `3f5c233` (2027-01-02T01:50:48Z; `NEXT_TASK.md` only,
+> controller checkpoint `3f5c233` (2027-01-02T01:50:48Z; `NEXT_TASK.md`-only,
 > parent `af129c4`, which commits the Cycle 1367 block) and header-only
-> checkpoint `8fa5a5d` (2027-01-02T01:54:34Z). Current HEAD ==
-> `origin/main` == `8fa5a5d`; the tree was clean at that checkpoint. The last content-touching
-> commit is `68f484e` (2027-01-01T20:26:09Z; the 3,371-file restore/snapshot
-> including `.cache/data`); every commit after it is `NEXT_TASK.md`/handoff-only.
-> `aa53399` does not resolve in this clone — do not quote it. Do not re-anchor
-> on a harness checkpoint; the authoritative research block is Cycle 1368.
-> Both maintainer triggers remain unfired: live `gates.yml` sha256
+> checkpoints `8fa5a5d` (2027-01-02T01:54:34Z) and `28d807d` (2027-01-02T01:58:26Z,
+> header-only). Current HEAD == `origin/main` == `28d807d`; the tree was clean
+> before this header correction. The last content-touching commit is `68f484e`
+> (2027-01-01T20:26:09Z; the 3,371-file restore/snapshot including `.cache/data`);
+> every commit after it is `NEXT_TASK.md`/handoff-only. `aa53399` does not resolve
+> in this clone — do not quote it. Do not re-anchor on a harness checkpoint; the
+> authoritative research block is Cycle 1368.
+> Fresh 2027-01-02 full-suite re-run at content tip `68f484e` (HEAD `28d807d`):
+> **6010 passed / 48 skipped / 0 failed** excluding `tests/test_gates_workflow.py`
+> (627.01s, `-W error`); that file retains its 7 expected unpatched failures.
+> This supersedes the unresolvable `aa53399` baseline (6007/51/0) and resolves the
+> "current tree not re-verified" gap. Both maintainer triggers remain unfired: live
+> `gates.yml` sha256
 > `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` is
 > UNPATCHED (patched would be `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`
 > / blob `1b72c9b`), and there is still no H202 runner/artifact. High-water
@@ -20,8 +26,9 @@
 > monotonic. Do not start from the top block.
 > The Cycle 1368 block at the bottom was committed by controller checkpoint `3f5c233`
 > (2027-01-02T01:50:48Z; `NEXT_TASK.md`-only), and this Session-index header
-> correction by `8fa5a5d` (2027-01-02T01:54:34Z; header-only); the working tree
-> is clean before this correction (docs-only; no manual commit per standing rule).
+> correction by `8fa5a5d` (2027-01-02T01:54:34Z; header-only); this full-suite
+> evidence + HEAD pointer correction is the only working-tree change (docs-only;
+> no manual commit per standing rule — the controller checkpoint should commit it).
 
 # NEXT_TASK — Cycle 1309 (2027-01-01)
 
