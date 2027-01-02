@@ -35,6 +35,44 @@
 > The older blocks above this line (including Cycle 1309) are stale by design.
 > The newest block is the last one. Do not start from the top block.
 
+# NEXT_TASK — Cycle 1310 (2027-01-02)
+
+## What changed (this session)
+- **No project content changed by this agent.** `src/qtr`, runners, artifacts, gates, thresholds, and frozen verdicts untouched. Working tree clean at `b07a139` before this handoff edit.
+- Re-anchored with first-hand evidence: `git fetch origin main` clean; HEAD == origin/main == **b07a139**; `git status --short` empty.
+- Content tip has moved since the last full-suite baseline `c238cae`: 9 non-doc commits (H202 not-fabricated guard `74cd0a0`; planner repo-root resolution + "excluded only when a hash-exact source exists" classification `95cb182`/`e40deaf`/`aa53399` with ratchet 0/0/25; H189 runner docstring `3b20f1f`; HANDOFF_NEXT_SESSION/PLAN doc updates). So the full suite was re-run rather than treated as ritual; the prior 5997/48/0 at `c238cae` is superseded for the current tip.
+
+## What was actually verified (first-hand, 2027-01-02, HEAD b07a139)
+- `python -m pytest -q -W error --ignore=tests/test_gates_workflow.py` → **6010 passed / 48 skipped / 0 failed in 782.47s**. This includes the new H202 guard and the restoration-plan ratchet tests (the +13 vs the `c238cae` 5997 baseline).
+- `python -m pytest -q -W error tests/test_gates_workflow.py` → **7 failed / 0 passed**, each exactly a workflow-content assertion (2 ruff targets missing `scripts/**`, 2 editable installs, 1 perf step, 2 `scripts/**` path triggers). Pre-existing maintainer-gated failure, unchanged at this tip.
+- `python scripts/backtest_perf_regression_gate.py` → **PASSED** (0.771s < 5s, 10.7MB, 13668 trades).
+- `python scripts/verify_hypothesis_inventory.py` → **IN SYNC: H201 == documented maximum 201** (146 documented, README H201).
+- `python scripts/plan_artifact_restoration.py` (from repo root) → **0 recoverable / 0 excluded / 25 unrecoverable**, exit 0; regenerated `.md`/`.csv` byte-identical (git clean), matching `REPRODUCIBILITY_AUDIT_REPORT.md` §1/§3/Recommended Remediation. CWD-independence and the ratchet are pinned by `tests/test_plan_artifact_restoration.py` / `tests/test_artifact_restoration_plan.py` (29 focused tests passed).
+- `python scripts/verify_gates_workflow_patch.py` → **PATCH VERIFIED: 0 violations**; patch still applies to live `gates.yml`, but live sha256 remains **0ecc409b…** (UNPATCHED) → `CONTRACT NOT SATISFIED` until a maintainer lands it with workflows-scoped credentials. Patched target sha256 `62bd6f94…`/blob `1b72c9b`.
+- `ruff check` / `ruff format --check` clean on the changed files (planner, its 2 test files, H202 guard, H189 runner); full suite run under `-W error` with zero new warnings.
+- `gh pr list --state open` / `gh issue list --state open` → empty; board empty (main only). Neither maintainer trigger fired. No commit/push by this agent (controller checkpoints).
+
+## What remains / do not repeat
+- **Do not create the H202 runner, fetch paid data, execute H202, or bump H201→H202, until maintainer authorization of a paid/consensus source is granted.**
+- **Do not fabricate an H202 result or a free-data substitute.** Free sources are exhausted (Cycle 313/319; N-CEN is a false premise). `tests/test_h202_not_fabricated.py` is the regression guard for this boundary.
+- Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`; the workflow patch is maintainer-managed and `.github/workflows/**` is restored from `origin/main` each session.
+- Do not re-run the full suite unchanged as ritual; the 6010/48/0 at `b07a139` is the current baseline. Re-run only if the content tip moves.
+- This handoff block is uncommitted for the controller checkpoint; no commit/push by this agent.
+
+## Next task (one precise assignment)
+**Await maintainer action on the two blocked items.**
+1. If the workflow patch lands (gates.yml sha256 → 62bd6f94… / blob 1b72c9b): re-anchor; run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) + `scripts/verify_gates_workflow_patch.py` (CONTRACT SATISFIED / 0 violations); confirm Actions green. Do not re-run the full suite as ritual.
+2. If a paid/consensus source is authorized: bump H201→H202 in `AGENTS.md` + `HYPOTHESIS_SPEC.md` together and open H202 per `NEW_FAMILY_RESEARCH_REGISTER.md` (N-CEN false premise stands); update `tests/test_h202_not_fabricated.py` in the same change.
+3. If neither fires and no commit/push authorization: STOP/close; leave the tree clean; no fabrication, no re-probe of exhausted sources, no control-marker-only commits, no push.
+
+Evidence: this file; `patches/0001-gates-workflow-contract-fix.patch`;
+`HYPOTHESIS_SPEC.md` H202 draft (line ~10087); `NEW_FAMILY_RESEARCH_REGISTER.md`
+Cycle 313/319/1300/1304; `AGENTS.md` high-water H201; H189 artifact
+`nf_20261231_02_h189_broad_gross_profitability_20261231_133453/`; restoration
+plan 0/0/25 vs `REPRODUCIBILITY_AUDIT_REPORT.md`.
+
+---
+
 # NEXT_TASK — Cycle 1309 (2027-01-01)
 
 ## What changed (this session)
