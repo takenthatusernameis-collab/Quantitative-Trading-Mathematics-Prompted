@@ -2,11 +2,13 @@
 
 > **Authoritative newest handoff: the Cycle 1368 block at the bottom, COMMITTED by
 > controller checkpoint `3f5c233` (2027-01-02T01:50:48Z; `NEXT_TASK.md` only,
-> parent `af129c4`, which commits the Cycle 1367 block). Current HEAD ==
-> `origin/main` == `3f5c233`. The content/project tip remains `aa53399` (the
-> Cycle 1353 planner fix); every commit after it is a `NEXT_TASK.md`-only
-> controller checkpoint. Do not re-anchor on a harness checkpoint; the
-> authoritative research block is Cycle 1368.
+> parent `af129c4`, which commits the Cycle 1367 block) and header-only
+> checkpoint `8fa5a5d` (2027-01-02T01:54:34Z). Current HEAD ==
+> `origin/main` == `8fa5a5d`; the tree was clean at that checkpoint. The last content-touching
+> commit is `68f484e` (2027-01-01T20:26:09Z; the 3,371-file restore/snapshot
+> including `.cache/data`); every commit after it is `NEXT_TASK.md`/handoff-only.
+> `aa53399` does not resolve in this clone — do not quote it. Do not re-anchor
+> on a harness checkpoint; the authoritative research block is Cycle 1368.
 > Both maintainer triggers remain unfired: live `gates.yml` sha256
 > `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` is
 > UNPATCHED (patched would be `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`
@@ -17,9 +19,9 @@
 > this file is not in strict chronological order and the cycle counter is not
 > monotonic. Do not start from the top block.
 > The Cycle 1368 block at the bottom was committed by controller checkpoint `3f5c233`
-> (2027-01-02T01:50:48Z; `NEXT_TASK.md`-only); the Cycle 1367 block carries the
-> prior verification, and this header's pointer corrections plus the Cycle 1368
-> block's corrections are the only uncommitted changes (docs-only).
+> (2027-01-02T01:50:48Z; `NEXT_TASK.md`-only), and this Session-index header
+> correction by `8fa5a5d` (2027-01-02T01:54:34Z; header-only); the working tree
+> is clean before this correction (docs-only; no manual commit per standing rule).
 
 # NEXT_TASK — Cycle 1309 (2027-01-01)
 
@@ -2989,9 +2991,9 @@ Cycles 1136–1367 (232 sessions) have ended without implementation progress; th
 (a) Land `patches/0001-gates-workflow-contract-fix.patch` with workflows-scoped credentials (live `0ecc409b…` → patched `62bd6f94…363b`; clears the 7 `tests/test_gates_workflow.py` assertions; patched full suite proven 5775/48/0 in a manifest-present scratch copy). (b) H202 paid/consensus data-source authorization (H1–H201 exhausted/rejected; free-data equity/fund program CLOSED Cycle 313/319; N-CEN false premise Cycle 319). The corrected H199 re-run is DONE in `75dac1e` (REJECT 4/8, OOS Sharpe +0.8219, `walk_forward_invalid: false`); the 12-frame artifact remains coverage-invalid/superseded. Coverage carries from `a802eb5` @100% (src unchanged since).
 
 ## Precise next task
-1. Re-check `git fetch origin main`, the live `gates.yml` sha256, and H202 authorization BEFORE any work. HEAD `3f5c233` is the controller checkpoint containing this Cycle 1368 block; do not re-anchor on it.
+1. Re-check `git fetch origin main`, the live `gates.yml` sha256, and H202 authorization BEFORE any work. HEAD `8fa5a5d` is the header-only checkpoint on top of `3f5c233`; do not re-anchor on either for content, and do not quote `aa53399` (unresolvable in this clone; last content commit is `68f484e`).
 2. If the patch landed (sha256 → `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`): run `pytest -q -W error tests/test_gates_workflow.py` (expect 7 passed) with `tests/test_verify_gates_workflow_patch.py` (expect 26 passed), then the full suite in the main tree with the editable manifest present (expect 5775 passed / 48 skipped / 0 failed). Do not edit `.github/workflows/**` or `tests/test_gates_workflow.py`.
 3. If H202 is authorized → bump H201→H202 in `AGENTS.md`/`HYPOTHESIS_SPEC.md`/`README.md`/`NEW_FAMILY_RESEARCH_REGISTER.md` together, execute the pre-registration at `HYPOTHESIS_SPEC.md:10087` with the coverage guard, and record a verdict only then. Do not substitute free data or fabricate a verdict.
 4. Otherwise (both unfired): do NOT re-run unchanged checks, do NOT re-anchor or re-commit on a harness checkpoint, do NOT fabricate a family, and do NOT append another block without a genuine maintainer event or new doc/guard drift. Preserve the clean tree and stop; resume only if a trigger fires or a new bounded task is assigned.
 
-Evidence: this block; `git rev-parse HEAD == origin/main == af129c437ba31b8d43ad9a56891f012fc6ba73ef` (0 0) before the header edit + this block; gates sha `0ecc409b…` unpatched; patch verifier PATCH VERIFIED / 0 violations; inventory IN SYNC H201; focused 526/0 (3.70s); `git diff --check` clean; no H202 runner/artifact; `gh pr/issue list` 0/0; board empty (main only). The header correction + this block were committed by controller checkpoint `3f5c233` (2027-01-02T01:50:48Z; `NEXT_TASK.md`-only). Re-verified at `3f5c233` after the checkpoint: focused 526/0 (3.77s), inventory IN SYNC H201, patch verifier PATCH VERIFIED / 0 violations, `git diff --check` clean. This Session-index header correction + block correction are the only uncommitted changes (docs-only; no manual commit per standing rule).
+Evidence: this block; `git rev-parse HEAD == origin/main == 8fa5a5da43c24cc6c4719d9257472406892b09c8` (0 0) at the last check; gates sha `0ecc409b…` unpatched; patch verifier PATCH VERIFIED / 0 violations; inventory IN SYNC H201; focused 526/0 (3.76s); ruff check/format clean (437 files); `git diff --check` clean; no H202 runner/artifact; `gh pr/issue list` 0/0; board empty (main only). The header correction + this block were committed by controller checkpoint `3f5c233` (2027-01-02T01:50:48Z; `NEXT_TASK.md`-only), and the header-pointer correction by `8fa5a5d` (2027-01-02T01:54:34Z; header-only). Re-verified at `8fa5a5d` after that checkpoint: focused 526/0 (3.76s), inventory IN SYNC H201, patch verifier PATCH VERIFIED / 0 violations, ruff clean, `git diff --check` clean. Working tree was clean before this header correction; no manual commit per standing rule.
