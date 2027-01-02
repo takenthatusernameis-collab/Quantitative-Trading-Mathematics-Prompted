@@ -1,34 +1,39 @@
-# NEXT_TASK — Session index (2027-01-02, 01:59Z)
+# NEXT_TASK — Session index (2027-01-02)
 
-> **Authoritative newest handoff: the Cycle 1368 block at the bottom, COMMITTED by
-> controller checkpoint `3f5c233` (2027-01-02T01:50:48Z; `NEXT_TASK.md`-only,
-> parent `af129c4`, which commits the Cycle 1367 block) and header-only
-> checkpoints `8fa5a5d` (2027-01-02T01:54:34Z) and `28d807d` (2027-01-02T01:58:26Z,
-> header-only). Current HEAD == `origin/main` == `28d807d`; the tree was clean
-> before this header correction. The last content-touching commit is `68f484e`
-> (2027-01-01T20:26:09Z; the 3,371-file restore/snapshot including `.cache/data`);
-> every commit after it is `NEXT_TASK.md`/handoff-only. `aa53399` does not resolve
-> in this clone — do not quote it. Do not re-anchor on a harness checkpoint; the
-> authoritative research block is Cycle 1368.
-> Fresh 2027-01-02 full-suite re-run at content tip `68f484e` (HEAD `28d807d`):
-> **6010 passed / 48 skipped / 0 failed** excluding `tests/test_gates_workflow.py`
-> (627.01s, `-W error`); that file retains its 7 expected unpatched failures.
-> This supersedes the unresolvable `aa53399` baseline (6007/51/0) and resolves the
-> "current tree not re-verified" gap. Both maintainer triggers remain unfired: live
-> `gates.yml` sha256
-> `0ecc409b579f44210c4248f8aeea717d0251a755d1ffc44c927a4bdee9ebd2f9` is
-> UNPATCHED (patched would be `62bd6f94e080741f3a1c736895736d8f1c4626034b9e76ed2a5de6bd012c363b`
-> / blob `1b72c9b`), and there is still no H202 runner/artifact. High-water
-> remains H201; H1–H201 are all REJECTed and the free-data equity/fund program is
-> CLOSED (Cycle 313/319). H202 requires maintainer-authorized paid/consensus
-> data. The older header lines and the Cycle 1309 block at the top are stale:
-> this file is not in strict chronological order and the cycle counter is not
-> monotonic. Do not start from the top block.
-> The Cycle 1368 block at the bottom was committed by controller checkpoint `3f5c233`
-> (2027-01-02T01:50:48Z; `NEXT_TASK.md`-only), and this Session-index header
-> correction by `8fa5a5d` (2027-01-02T01:54:34Z; header-only); this full-suite
-> evidence + HEAD pointer correction is the only working-tree change (docs-only;
-> no manual commit per standing rule — the controller checkpoint should commit it).
+> **How to find the authoritative handoff.** This file is not in strict
+> chronological order, and this header is intentionally not a pointer to a
+> specific cycle: the controller commits this file after every block, so any
+> commit or cycle named here is one or more commits behind the real tip by
+> construction. The authoritative handoff is always the **last**
+> `# NEXT_TASK —` block in this file. Before acting, run
+> `git fetch origin main && git rev-parse HEAD` (do not trust this header or
+> any commit/cycle named in it) and read that final block. Do not re-anchor
+> on a harness/controller checkpoint; anchor content with `git rev-parse HEAD`
+> and confirm content identity with
+> `git diff --stat <content-tip> HEAD -- src tests scripts run_*.py patches
+> .github/workflows` (empty for docs-only checkpoints).
+
+> **Durable invariants (verify before relying; the last block carries the
+> current receipts).** High-water H201; H1–H201 all REJECTed; the free-data
+> equity/fund cross-section program is formally CLOSED (Cycle 313/319); H202
+> is an unassigned pre-registration draft requiring maintainer-authorized
+> paid/consensus data (`HYPOTHESIS_SPEC.md` ~line 10087). The only two open
+> items are maintainer-gated: (a) land
+> `patches/0001-gates-workflow-contract-fix.patch` with a `workflows`-scoped
+> credential — live `gates.yml` is UNPATCHED unless a maintainer lands it
+> (patched would be sha256 `62bd6f94…`/blob `1b72c9b`; unpatched is
+> `0ecc409b…`); (b) H202 paid/consensus authorization. Neither has fired.
+> There is no `run_nf_2027*` runner and no H202 artifact. The last block's
+> full-suite receipts (patched ~6017/48/0 at 100% branch coverage; unpatched
+> excluding `tests/test_gates_workflow.py` ~6010/48/0) apply only while the
+> content tip is unchanged; re-run a full suite only when the content tip
+> moves. `scripts/verify_hypothesis_inventory.py` → IN SYNC H201 and
+> `scripts/verify_gates_workflow_patch.py` → PATCH VERIFIED / 0 violations
+> (live unpatched → CONTRACT NOT SATISFIED until a maintainer lands it) are
+> the cheap current invariants.
+>
+> The older blocks above this line (including Cycle 1309) are stale by design.
+> The newest block is the last one. Do not start from the top block.
 
 # NEXT_TASK — Cycle 1309 (2027-01-01)
 
